@@ -45,13 +45,13 @@ class ProductController extends Controller
              'name_en' => 'required',
              'desc_ar' => 'required',
              'desc_en' => 'required',
-             'code' => 'required',
+             
              'price' => 'required',
              'supplier_price' => 'required',
              'category_id' => 'required',
              'supplier_id' => 'required',
-             'variants' => 'nullable|array',
-             'variants.*.color_id' => 'nullable|exists:colors,id',
+            //  'variants' => 'nullable|array',
+            //  'variants.*.color_id' => 'nullable|exists:colors,id',
              'images' => 'required',
          ]);
      
@@ -63,11 +63,11 @@ class ProductController extends Controller
             $product->desc_en = $request->desc_en;
             $product->category_id = $request->category_id;
             $product->supplier_id = $request->supplier_id;
-            $product->code = $request->code;
+           
             $product->supplier_price = $request->supplier_price;
             $product->price = $request->price;
             $product->discount = $request->discount;
-            $product->warranty_period = $request->warranty_period;
+            // $product->warranty_period = $request->warranty_period;
             if($request->file('images'))
             {
                 $images = '';
@@ -84,12 +84,12 @@ class ProductController extends Controller
             $product->image_link_1 = $request->image_link_1;
             $product->save();
      
-             foreach ($request->variants as $variantData) {
-				$variant = new ProductColor();
-				$variant->product_id = $product->id;
-				$variant->color_id = $variantData['color_id'];
-				$variant->save();
-			}
+            //  foreach ($request->variants as $variantData) {
+			// 	$variant = new ProductColor();
+			// 	$variant->product_id = $product->id;
+			// 	$variant->color_id = $variantData['color_id'];
+			// 	$variant->save();
+			//}
 
      
                 $log = new Log();
@@ -122,8 +122,8 @@ class ProductController extends Controller
         $product = Product::findOrFail($id);
         $categories = Category::latest()->get();
         $suppliers = Supplier::latest()->get();
-        $colors = Color::latest()->get();
-        return view('admin.product.edit',compact('product','categories','suppliers','colors'));
+        // $colors = Color::latest()->get();
+        return view('admin.product.edit',compact('product','categories','suppliers'));
     }
 
     /**
@@ -142,7 +142,7 @@ class ProductController extends Controller
             'name_en' => 'required',
             'desc_ar' => 'required',
             'desc_en' => 'required',
-            'code' => 'required',
+            // 'code' => 'required',
             'price' => 'required',
             'supplier_price' => 'required',
             'category_id' => 'required',
@@ -158,11 +158,11 @@ class ProductController extends Controller
             'desc_en' => $request->desc_en,
             'category_id' => $request->category_id,
             'supplier_id' => $request->supplier_id,
-            'code' => $request->code,
+            // 'code' => $request->code,
             'supplier_price' => $request->supplier_price,
             'price' => $request->price,
             'discount' => $request->discount,
-            'warranty_period' => $request->warranty_period,
+            // 'warranty_period' => $request->warranty_period,
             'image_link_1' => $request->image_link_1,
             'image_link_1' => $request->image_link_1,
             'image_link_1' => $request->image_link_1,
@@ -186,16 +186,16 @@ class ProductController extends Controller
         ProductColor::where('product_id', $product->id)->delete();
 
         // حفظ الألوان الجديدة
-        if ($request->variants) {
-            foreach ($request->variants as $variant) {
-                if (!empty($variant['color_id'])) {
-                    ProductColor::create([
-                        'product_id' => $product->id,
-                        'color_id' => $variant['color_id']
-                    ]);
-                }
-            }
-        }
+        // if ($request->variants) {
+        //     foreach ($request->variants as $variant) {
+        //         if (!empty($variant['color_id'])) {
+        //             ProductColor::create([
+        //                 'product_id' => $product->id,
+        //                 'color_id' => $variant['color_id']
+        //             ]);
+        //         }
+        //     }
+        // }
 
         // سجل العمليات
         $log = new Log();

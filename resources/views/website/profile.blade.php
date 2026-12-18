@@ -726,6 +726,7 @@
             <strong>Street:</strong> {{ $address->address }}<br>
             <strong>Details:</strong> Building {{ $address->building_no }}, Floor {{ $address->floor_no }}, Flat {{ $address->flat_no }}
         </p>
+    
 <div class="profile-tab-content" id="tab-addresses">
     
     <div class="address-grid">
@@ -737,6 +738,7 @@
             <strong>Street:</strong> {{ $address->address }}<br>
             <strong>Details:</strong> Building {{ $address->building_no }}, Floor {{ $address->floor_no }}, Flat {{ $address->flat_no }}
         </p>
+    </div>
 <div class="profile-tab-content" id="tab-addresses">
     
     <div class="address-grid">
@@ -822,7 +824,7 @@
             <button class="address-delete-btn" title="Delete Address"><i class="fas fa-trash"></i></button>
         </form>
     </div>
-    @endforeach
+    
     </div>
 
     <!-- Add New Address Panel -->

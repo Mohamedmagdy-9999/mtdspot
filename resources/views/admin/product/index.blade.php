@@ -84,7 +84,7 @@
                                                                                 <th class="wd-15p border-bottom-0">#</th>
                                                                                 <th class="wd-15p border-bottom-0">{{trans('main.arabic_name')}}</th>
                                                                                 <th class="wd-15p border-bottom-0">{{trans('main.english_name')}}</th>
-                                                                                <th class="wd-15p border-bottom-0">{{trans('main.code')}}</th>
+                                                                                {{-- <th class="wd-15p border-bottom-0">{{trans('main.code')}}</th> --}}
                                                                                 <th class="wd-15p border-bottom-0">{{trans('main.supplier_price')}}</th>
                                                                                 <th class="wd-15p border-bottom-0">{{trans('main.price')}}</th>
                                                                                 <th class="wd-15p border-bottom-0">{{trans('main.category')}}</th>
@@ -101,7 +101,7 @@
                                                                                             <td>{{$key+1}}</td>
                                                                                             <td> {{ $product->name_ar}}</td>
                                                                                             <td> {{ $product->name_en}}</td>
-                                                                                            <td>{{ $product->code}}</td>
+                                                                                            {{-- <td>{{ $product->code}}</td> --}}
                                                                                             <td>{{ $product->supplier_price}}</td>
                                                                                             <td>{{ $product->price}}</td>
                                                                                             <td>{{ $product->category->name_ar ?? ''}}</td>

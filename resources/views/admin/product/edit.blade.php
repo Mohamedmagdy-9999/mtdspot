@@ -72,7 +72,7 @@
                                                             
                                                         </div>
 
-                                                        <div class="col-md-4">
+                                                        {{-- <div class="col-md-4">
                                                             <label for="name">{{trans('main.code')}}</label>
                                                             
                                                             <input type="text" class="form-control" name="code" value="{{$product->code}}">
@@ -80,7 +80,7 @@
                                                                     <div class="invalid-feedback">{{ $message }}</div>
                                                             @enderror
                                                             
-                                                        </div>
+                                                        </div> --}}
 
                                                         <div class="col-md-4">
                                                             <label for="name">{{trans('main.supplier_price')}}</label>
@@ -112,7 +112,7 @@
                                                             
                                                         </div>
 
-                                                        <div class="col-md-4">
+                                                        {{-- <div class="col-md-4">
                                                             <label for="name">{{trans('main.warranty_period')}}</label>
                                                             
                                                             <input type="text" class="form-control" name="warranty_period" value="{{$product->warranty_period}}">
@@ -120,7 +120,7 @@
                                                                     <div class="invalid-feedback">{{ $message }}</div>
                                                             @enderror
                                                             
-                                                        </div>
+                                                        </div> --}}
 
                                                         <div class="col-md-6">
                                                             <label for="">{{trans('main.arabic_desc')}}</label>
@@ -206,7 +206,7 @@
                                                         
 
                                                     </div>
-                                                    <hr>
+                                                    {{-- <hr>
                                                     <div id="variant-container">
                                                         @php $index = 0; @endphp
                                                         @foreach($product->colors as $color)
@@ -238,7 +238,7 @@
                                                     <!-- Add Variant Button -->
                                                     <div class="text-end mt-3">
                                                         <button type="button" id="add-variant" class="btn btn-primary"><i class="fa fa-plus"></i></button>
-                                                    </div>
+                                                    </div> --}}
                                                     
                                                     
                                                     
