@@ -20,7 +20,7 @@
     </div>
 
     <div class="ms-auto">
-        <a href="{{ route('abandoned-carts.index') }}"
+        <a href="{{ route('admin.abandoned-carts.index') }}"
            class="btn btn-light">
             <i class="zmdi zmdi-arrow-left"></i> Back
         </a>

@@ -111,7 +111,7 @@
             <div class="card-body">
 
                 <!-- SEARCH -->
-                <form action="{{ route('abandoned-carts.index') }}"
+                <form action="{{ route('admin.abandoned-carts.index') }}"
                       method="GET"
                       class="row mb-4">
 
@@ -130,7 +130,7 @@
                     </div>
 
                     <div class="col-md-2">
-                        <a href="{{ route('abandoned-carts.index') }}"
+                        <a href="{{ route('admin.abandoned-carts.index') }}"
                            class="btn btn-light w-100">
                             Reset
                         </a>
@@ -223,7 +223,7 @@
                                     </td>
 
                                     <td>
-                                        <a href="{{ route('abandoned-carts.show', $cart->id) }}"
+                                        <a href="{{ route('admin.abandoned-carts.show', $cart->id) }}"
                                            class="btn btn-sm btn-primary">
                                             <i class="zmdi zmdi-eye"></i>
                                             View Details
