@@ -661,17 +661,28 @@
         }
 
 .vv-content {
-    width: 90% !important;
-    max-width: none !important;
-    margin: 0 auto !important;
-    padding: 24px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 28px !important;
     box-sizing: border-box;
 }
 
+/* Make Bootstrap containers use the available space */
+.vv-content .container,
+.vv-content .container-sm,
+.vv-content .container-md,
+.vv-content .container-lg,
+.vv-content .container-xl,
+.vv-content .container-xxl {
+    width: 100% !important;
+    max-width: 100% !important;
+}
+
+/* Responsive */
 @media (max-width: 768px) {
     .vv-content {
-        width: 96% !important;
-        padding: 14px !important;
+        padding: 15px !important;
     }
 }
 
