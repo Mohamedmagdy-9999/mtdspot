@@ -75,4 +75,5 @@ return [
      'stock' => 'Stock',
      'delivered' => 'Delivered',
      'transefer' => 'Transefer',
+     'expire_date' => 'Expire Date',
 ];

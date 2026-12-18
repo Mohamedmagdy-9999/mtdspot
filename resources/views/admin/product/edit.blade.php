@@ -137,6 +137,14 @@
                                                                     <div class="invalid-feedback">{{ $message }}</div>
                                                             @enderror
                                                         </div>
+
+                                                        <div class="col-md-6">
+                                                            <label for="">{{trans('main.expire_date')}}</label>
+                                                            <input type="date" name="expire_date" class="form-control" value="{{$product->expire_date}}">
+                                                            @error('expire_date')
+                                                                    <div class="invalid-feedback">{{ $message }}</div>
+                                                            @enderror
+                                                        </div>
                                                       
                                                         
                                                         <div class="col-md-6">

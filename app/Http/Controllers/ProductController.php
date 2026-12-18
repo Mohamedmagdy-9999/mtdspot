@@ -67,6 +67,7 @@ class ProductController extends Controller
             $product->supplier_price = $request->supplier_price;
             $product->price = $request->price;
             $product->discount = $request->discount;
+            $product->expire_date = $request->expire_date;
             // $product->warranty_period = $request->warranty_period;
             if($request->file('images'))
             {
@@ -162,6 +163,7 @@ class ProductController extends Controller
             'supplier_price' => $request->supplier_price,
             'price' => $request->price,
             'discount' => $request->discount,
+            'expire_date' => $request->expire_date;
             // 'warranty_period' => $request->warranty_period,
             'image_link_1' => $request->image_link_1,
             'image_link_1' => $request->image_link_1,
