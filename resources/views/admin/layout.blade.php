@@ -1020,7 +1020,7 @@
                 class="vv-menu-link {{ request()->routeIs('admin.abandoned-carts.*') ? 'active' : '' }}">
 
                     <i class="fa fa-shopping-basket"></i>
-                    <span>Abandoned Carts</span>
+                    <span>{{trans('main.abandoned_carts')}}</span>
                 </a>
             </li>
 

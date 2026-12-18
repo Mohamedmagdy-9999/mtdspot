@@ -1,3 +1,4 @@
+```php
 @extends('admin.layout')
 
 @section('content')
@@ -5,18 +6,26 @@
 <!-- PAGE HEADER -->
 <div class="page-header">
     <div>
-        <h1 class="page-title">Abandoned Carts</h1>
+        <h1 class="page-title">
+            {{ trans('main.abandoned_carts') }}
+        </h1>
+
         <p class="text-muted mb-0">
-            Users who added products to their cart but didn't complete checkout.
+            {{ trans('main.abandoned_carts_desc') }}
         </p>
     </div>
 
     <div class="ms-auto pageheader-btn">
         <ol class="breadcrumb">
             <li class="breadcrumb-item">
-                <a href="{{ url('/admin/dashboard') }}">Home</a>
+                <a href="{{ route('admin.dashboard') }}">
+                    {{ trans('main.dashboard') }}
+                </a>
             </li>
-            <li class="breadcrumb-item active">Abandoned Carts</li>
+
+            <li class="breadcrumb-item active">
+                {{ trans('main.abandoned_carts') }}
+            </li>
         </ol>
     </div>
 </div>
@@ -29,9 +38,14 @@
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <p class="text-muted mb-1">Abandoned Carts</p>
-                        <h3 class="fw-bold mb-0">{{ number_format($totalCarts) }}</h3>
+                        <p class="text-muted mb-1">
+                            {{ trans('main.total_abandoned_carts') }}
+                        </p>
+                        <h3 class="fw-bold mb-0">
+                            {{ number_format($totalCarts) }}
+                        </h3>
                     </div>
+
                     <div class="counter-icon bg-primary text-white">
                         <i class="zmdi zmdi-shopping-cart"></i>
                     </div>
@@ -45,9 +59,14 @@
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <p class="text-muted mb-1">Users</p>
-                        <h3 class="fw-bold mb-0">{{ number_format($totalUsers) }}</h3>
+                        <p class="text-muted mb-1">
+                            {{ trans('main.total_users') }}
+                        </p>
+                        <h3 class="fw-bold mb-0">
+                            {{ number_format($totalUsers) }}
+                        </h3>
                     </div>
+
                     <div class="counter-icon bg-success text-white">
                         <i class="zmdi zmdi-accounts"></i>
                     </div>
@@ -61,9 +80,14 @@
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <p class="text-muted mb-1">Products Quantity</p>
-                        <h3 class="fw-bold mb-0">{{ number_format($totalItems) }}</h3>
+                        <p class="text-muted mb-1">
+                            {{ trans('main.products_quantity') }}
+                        </p>
+                        <h3 class="fw-bold mb-0">
+                            {{ number_format($totalItems) }}
+                        </h3>
                     </div>
+
                     <div class="counter-icon bg-warning text-white">
                         <i class="zmdi zmdi-shopping-basket"></i>
                     </div>
@@ -77,12 +101,18 @@
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <p class="text-muted mb-1">Potential Revenue</p>
+                        <p class="text-muted mb-1">
+                            {{ trans('main.potential_revenue') }}
+                        </p>
+
                         <h3 class="fw-bold mb-0">
                             {{ number_format($potentialRevenue, 2) }}
-                            <small class="fs-12">LE</small>
+                            <small class="fs-12">
+                                {{ trans('main.le') }}
+                            </small>
                         </h3>
                     </div>
+
                     <div class="counter-icon bg-info text-white">
                         <i class="zmdi zmdi-money"></i>
                     </div>
@@ -101,9 +131,12 @@
 
             <div class="card-header border-bottom">
                 <div>
-                    <h3 class="card-title">Abandoned Carts List</h3>
+                    <h3 class="card-title">
+                        {{ trans('main.abandoned_carts_list') }}
+                    </h3>
+
                     <span class="text-muted fs-12">
-                        Manage users with uncompleted shopping carts.
+                        {{ trans('main.manage_abandoned_carts') }}
                     </span>
                 </div>
             </div>
@@ -119,20 +152,21 @@
                         <input type="text"
                                name="search"
                                class="form-control"
-                               placeholder="Search by user name, email or phone..."
+                               placeholder="{{ trans('main.search_user_cart') }}"
                                value="{{ request('search') }}">
                     </div>
 
                     <div class="col-md-2">
                         <button type="submit" class="btn btn-primary w-100">
-                            <i class="fe fe-search"></i> Search
+                            <i class="fe fe-search"></i>
+                            {{ trans('main.search') }}
                         </button>
                     </div>
 
                     <div class="col-md-2">
                         <a href="{{ route('admin.abandoned-carts.index') }}"
                            class="btn btn-light w-100">
-                            Reset
+                            {{ trans('main.reset') }}
                         </a>
                     </div>
 
@@ -145,14 +179,14 @@
                         <thead class="bg-light">
                             <tr>
                                 <th>#</th>
-                                <th>User</th>
-                                <th>Email</th>
-                                <th>Phone</th>
-                                <th>Products</th>
-                                <th>Total Quantity</th>
-                                <th>Cart Value</th>
-                                <th>Last Activity</th>
-                                <th>Actions</th>
+                                <th>{{ trans('main.user') }}</th>
+                                <th>{{ trans('main.email') }}</th>
+                                <th>{{ trans('main.phone') }}</th>
+                                <th>{{ trans('main.products') }}</th>
+                                <th>{{ trans('main.total_quantity') }}</th>
+                                <th>{{ trans('main.cart_value') }}</th>
+                                <th>{{ trans('main.last_activity') }}</th>
+                                <th>{{ trans('main.action') }}</th>
                             </tr>
                         </thead>
 
@@ -174,7 +208,9 @@
 
                                 <tr>
 
-                                    <td>{{ $carts->firstItem() + $loop->index }}</td>
+                                    <td>
+                                        {{ $carts->firstItem() + $loop->index }}
+                                    </td>
 
                                     <td>
                                         <div class="d-flex align-items-center">
@@ -192,19 +228,24 @@
                                             @endif
 
                                             <strong>
-                                                {{ $user->name ?? 'Unknown User' }}
+                                                {{ $user->name ?? trans('main.unknown_user') }}
                                             </strong>
 
                                         </div>
                                     </td>
 
-                                    <td>{{ $user->email ?? '-' }}</td>
+                                    <td>
+                                        {{ $user->email ?? '-' }}
+                                    </td>
 
-                                    <td>{{ $user->phone ?? '-' }}</td>
+                                    <td>
+                                        {{ $user->phone ?? '-' }}
+                                    </td>
 
                                     <td>
                                         <span class="badge bg-info">
-                                            {{ $itemsCount }} Products
+                                            {{ $itemsCount }}
+                                            {{ trans('main.products') }}
                                         </span>
                                     </td>
 
@@ -214,7 +255,8 @@
 
                                     <td>
                                         <strong class="text-success">
-                                            {{ number_format($cartTotal, 2) }} LE
+                                            {{ number_format($cartTotal, 2) }}
+                                            {{ trans('main.le') }}
                                         </strong>
                                     </td>
 
@@ -225,8 +267,11 @@
                                     <td>
                                         <a href="{{ route('admin.abandoned-carts.show', $cart->id) }}"
                                            class="btn btn-sm btn-primary">
+
                                             <i class="zmdi zmdi-eye"></i>
-                                            View Details
+
+                                            {{ trans('main.view_details') }}
+
                                         </a>
                                     </td>
 
@@ -236,13 +281,17 @@
 
                                 <tr>
                                     <td colspan="9" class="text-center py-5">
+
                                         <i class="zmdi zmdi-shopping-cart fs-40 text-muted"></i>
 
-                                        <h5 class="mt-3">No Abandoned Carts Found</h5>
+                                        <h5 class="mt-3">
+                                            {{ trans('main.no_abandoned_carts') }}
+                                        </h5>
 
                                         <p class="text-muted mb-0">
-                                            There are currently no users with uncompleted carts.
+                                            {{ trans('main.no_abandoned_carts_desc') }}
                                         </p>
+
                                     </td>
                                 </tr>
 
@@ -267,3 +316,4 @@
 </div>
 
 @endsection
+```
