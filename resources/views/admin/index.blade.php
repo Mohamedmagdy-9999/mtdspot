@@ -1,299 +1,276 @@
 @extends('admin.layout')
+
 @section('content')
-		
 
-<div class="app-content main-content mt-0">
-    <div class="side-app">
+@php
+    use App\Models\User;
+    use App\Models\Product;
+    use App\Models\UserPurchase;
+    use App\Models\Supplier;
+    use App\Models\Category;
 
-        <!-- CONTAINER -->
-        <div class="main-container container-fluid">
+    // Main Statistics
+    $totalUsers = User::count();
+    $totalProducts = Product::count();
+    $totalSuppliers = Supplier::count();
+    $totalCategories = Category::count();
 
-                
-            <!-- PAGE-HEADER -->
-            <div class="page-header">
-                <div>
-                    <h1 class="page-title">Dashboard</h1>
-                </div>
-                <div class="ms-auto pageheader-btn">
-                    <ol class="breadcrumb">
-                        <li class="breadcrumb-item"><a href="javascript:void(0);">Home</a></li>
-                        <li class="breadcrumb-item active" aria-current="page">Dashboard</li>
-                    </ol>
-                </div>
-            </div>
-            <!-- PAGE-HEADER END -->
-            <div class="row">
-                <div class="col-lg-6 col-sm-12 col-md-6 col-xl-6">
-                    <div class="card bg-primary overflow-hidden">
-                        <div class="card-body">
-                            <div class="row">
-                            <div class="col">
-                                <div class="row">
-                                <div class="col-6">
-                                    <h2 class="mb-2 fw-semibold">Total Users</h2>
-                                </div>
-                                <div class="col-6">
-                                    @php $users = App\Models\User::count();  @endphp
-                                    <h3 class="mb-2 fw-semibold">{{$users}}</h3>                                                    
-                                </div>
-                                </div>
-                            </div>
-                                <div class="col col-auto top-icn dash">
-                                    <div class="counter-icon bg-primary dash ms-auto box-shadow-primary">
-                                        <i class="zmdi zmdi-account" data-bs-toggle="tooltip" title="Total User" ></i>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-6 col-sm-12 col-md-6 col-xl-6">
-                    <div class="card bg-azure overflow-hidden">
-                        <div class="card-body">
-                            <div class="row">
-                                <div class="col">
-                                <div class="row">
-                                <div class="col-6">
-                                    <h2 class="mb-2 fw-semibold">Total Sales</h2>
-                                    </div>
-                                <div class="col-6">
-                                    @php
-                                        $orders = App\Models\UserPurchase::sum('total');
-                                       
-                                    @endphp
-                                    <h3 class="mb-2 fw-semibold">{{$orders}} LE</h3>                                                    
-                                </div>
-                                </div>
-                            </div>
-                                <div class="col col-auto top-icn dash">
-                                    <div class="counter-icon bg-azure dash ms-auto box-shadow-primary">
-                                        <i class="zmdi zmdi-money" data-bs-toggle="tooltip" title="Total Sales" ></i>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-3 col-sm-12 col-md-3 col-xl-3">
-                    <div class="card overflow-hidden">
-                        <div class="card-body">
-                            <div class="row">
-                                {{-- <div class="col">
-                                   <h4 class="mb-2 fw-semibold"># of Books Sales </h4>
-                                    @php
-                                        $books = App\Models\UserOrder::where('book_id', '!=', null)->count();
-                                    
-                                    @endphp
-                                    <h3 class="mb-2 fw-semibold">{{$books}} Books</h3> 
-                                </div> --}}
-                                <div class="col col-auto top-icn dash">
-                                    <div class="counter-icon bg-azure-dark dash ms-auto box-shadow-info">
-                                        <i class="zmdi zmdi-book" data-bs-toggle="tooltip" title="Books Sales " ></i>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-3 col-sm-12 col-md-3 col-xl-3">
-                    <div class="card overflow-hidden">
-                        <div class="card-body">
-                            <div class="row">
-                                {{-- <div class="col">
-                                   <h4 class="mb-2 fw-semibold">Books Sales out</h4>
-                                    @php
-                                        $totalsalesbooks = App\Models\UserOrder::where('book_id', '!=', null)->sum('price');
-                                    
-                                    @endphp
-                                    <h3 class="mb-2 fw-semibold">{{$totalsalesbooks}} LE</h3> 
-                                </div> --}}
-                                <div class="col col-auto top-icn dash">
-                                    <div class="counter-icon bg-blue dash ms-auto box-shadow-info">
-                                        <i class="zmdi zmdi-money-box" data-bs-toggle="tooltip" title="Books Sales Out" ></i>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-6 col-sm-12 col-md-6 col-xl-3">
-                    <div class="card overflow-hidden">
-                        <div class="card-body">
-                            <div class="row">
-                                {{-- <div class="col">
-                                    <h4 class="mb-2 fw-semibold"># of Courses Sales</h4>
-                                    @php
-                                    $courses = App\Models\UserOrder::where('course_id', '!=', null)->count();
-                                
-                                    @endphp
-                                    <h3 class="mb-2 fw-semibold">{{$courses}}</h3> 
-                                </div> --}}
-                                <div class="col col-auto top-icn dash">
-                                    <div class="counter-icon bg-warning dash ms-auto box-shadow-warning">
-                                        <i class="zmdi zmdi-badge-check"></i>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                {{-- <div class="col-lg-6 col-sm-12 col-md-6 col-xl-3">
-                    <div class="card overflow-hidden">
-                        <div class="card-body">
-                            <div class="row">
-                                <div class="col">
-                                    <h4 class="mb-2 fw-semibold">Courses Sales Out</h4>
-                                    @php
-                                        $totalsalescourses = App\Models\UserOrder::where('course_id', '!=', null)->sum('price');
-                                
-                                    @endphp
-                                    <h3 class="mb-2 fw-semibold">{{$totalsalescourses}} LE</h3> 
-                                </div>
-                                <div class="col col-auto top-icn dash">
-                                    <div class="counter-icon bg-warning-gradient dash ms-auto box-shadow-warning">
-                                        <i class="zmdi zmdi-money-box"></i>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-6 col-sm-12 col-md-6 col-xl-4">
-                    <div class="card overflow-hidden">
-                        <div class="card-body">
-                            <div class="row">
-                                <div class="col">
-                                    <h3 class="mb-2 fw-semibold"># of Teacher Package Sales</h3>
-                                    @php
-                                        $packages = App\Models\UserOrder::where('package_id', '!=', null)->count();
-                                
-                                    @endphp
-                                    <h3 class="mb-2 fw-semibold">{{$packages}}</h3> 
-                                </div>
-                                <div class="col col-auto top-icn dash">
-                                    <div class="counter-icon bg-teal dash ms-auto box-shadow-warning">
-                                        <i class="zmdi zmdi-assignment-account"></i>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-6 col-sm-12 col-md-6 col-xl-4">
-                    <div class="card overflow-hidden">
-                        <div class="card-body">
-                            <div class="row">
-                                <div class="col">
-                                    <h3 class="mb-2 fw-semibold"> Package Sales Out</h3>
-                                    @php
-                                        $totalsalespackages = App\Models\UserOrder::where('package_id', '!=', null)->sum('price');
-                                
-                                    @endphp
-                                    <h3 class="mb-2 fw-semibold">{{$totalsalespackages}} LE</h3> 
-                                </div>
-                                <div class="col col-auto top-icn dash">
-                                    <div class="counter-icon bg-teal-dark dash ms-auto box-shadow-warning">
-                                        <i class="zmdi zmdi-money-box"></i>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-6 col-sm-12 col-md-6 col-xl-4">
-                    <div class="card bg-purple overflow-hidden">
-                        <div class="card-body">
-                            <div class="row">
-                                <div class="col">
-                                    <h3 class="mb-2 fw-semibold">Free Books Downloads</h3>
-                                    @php $downloads = App\Models\Download::count(); @endphp
-                                    <h3 class="mb-2 fw-semibold">{{$downloads}}</h3> 
-                                </div>
-                                <div class="col col-auto top-icn dash">
-                                    <div class="counter-icon bg-purple dash ms-auto box-shadow-warning">
-                                        <i class="zmdi zmdi-download"></i>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div> --}}
-            </div>
-            <!-- ROW-1 END-->
+    // Orders Statistics
+    $totalOrders = UserPurchase::count();
+    $totalSales = UserPurchase::sum('total');
 
+    // Current Month
+    $monthlyOrders = UserPurchase::whereMonth('created_at', now()->month)
+        ->whereYear('created_at', now()->year);
 
-            <!-- ROW-3 -->
-            <div class="row">
-                
-                <div class="col-xl-12 col-md-12">
-                    <div class="card">
-                        {{-- <div class="card-header border-bottom">
-                            <h5 class="card-title fw-semibold">Top Pages Visits</h5>
-                            
-                        </div> --}}
-                        {{-- <div class="card-body pb-0">
-                            <ul class="task-list">
-                                @php $visits = App\Models\Visits::take(10)->orderBy('views', 'DESC')->get(); @endphp
-                                
-                                @foreach($visits as $visit)
-                                <li>
-                                    <i class="task-icon bg-primary"></i>
-                                    <p class="fw-semibold mb-1 fs-13">{{$visit->free_book_name}}<span class="text-muted fs-12 ms-2 ms-auto float-end">{{$visit->views}}</span></p>
-                                    
-                                </li>
-                                @endforeach
-                                                                              
-                                                                              
-                            </ul>
-                        </div> --}}
-                    </div>
-                    
-                </div>
-                {{-- <div class="col-xl-6 col-sm-12">
-                    <div class="card">
-                            <div class="card-header border-bottom">
-                                <h5 class="card-title fw-semibold">Countries Visits Counter</h5>
-                            </div>
-                            <div class="card-body pb-0">
-                                <ul class="task-list">
-                                
-                                                                            
-                                </ul>
-                            </div>
-                        </div>
-                                                                                    
-                </div> --}}
-                {{-- <div class="col-lg-6 col-sm-12">
-                   <livewire:book-report />
-                </div>
-                <div class="col-lg-6 col-sm-12">
-                    <livewire:package-report />
-                </div>
-                <div class="col-lg-6 col-sm-12">
-                    <livewire:course-report />
-                </div>
-                <div class="col-lg-6 col-sm-12">
-                    <livewire:user-report />
-                </div> --}}
-            </div>
-            <!-- ROW-1 -->
-           
-            <!-- ROW-3 END -->
+    $monthlyOrdersCount = (clone $monthlyOrders)->count();
+    $monthlySales = (clone $monthlyOrders)->sum('total');
 
-         
-            
-        </div>
+    // Average Order Value
+    $averageOrder = $totalOrders > 0
+        ? $totalSales / $totalOrders
+        : 0;
+
+    // Product Statistics
+    $productsWithPrices = Product::whereNotNull('price')->count();
+
+    $productsWithoutPrices = Product::whereNull('price')->count();
+@endphp
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Dashboard</h1>
+        <p class="text-muted mb-0">Welcome to Vibe Vamp Admin Panel</p>
+    </div>
+
+    <div class="ms-auto">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item active">Dashboard</li>
+        </ol>
     </div>
 </div>
 
-              
-                    <!-- CONTAINER CLOSED -->
-            
+{{-- MAIN STATISTICS --}}
+<div class="row">
+
+    {{-- Total Users --}}
+    <div class="col-xl-3 col-lg-6 col-md-6 col-sm-12 mb-4">
+        <div class="card border-0 shadow-sm overflow-hidden">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-2">Total Users</p>
+                        <h2 class="fw-bold mb-1">{{ number_format($totalUsers) }}</h2>
+                        <small class="text-success">Registered Users</small>
+                    </div>
+                    <div class="counter-icon bg-primary-transparent rounded-circle">
+                        <i class="zmdi zmdi-account text-primary"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Total Orders --}}
+    <div class="col-xl-3 col-lg-6 col-md-6 col-sm-12 mb-4">
+        <div class="card border-0 shadow-sm overflow-hidden">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-2">Total Orders</p>
+                        <h2 class="fw-bold mb-1">{{ number_format($totalOrders) }}</h2>
+                        <small class="text-info">All Orders</small>
+                    </div>
+                    <div class="counter-icon bg-info-transparent rounded-circle">
+                        <i class="zmdi zmdi-shopping-cart text-info"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Total Sales --}}
+    <div class="col-xl-3 col-lg-6 col-md-6 col-sm-12 mb-4">
+        <div class="card border-0 shadow-sm overflow-hidden">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-2">Total Sales</p>
+                        <h2 class="fw-bold mb-1">
+                            {{ number_format($totalSales, 2) }}
+                        </h2>
+                        <small class="text-success">LE - All Time</small>
+                    </div>
+                    <div class="counter-icon bg-success-transparent rounded-circle">
+                        <i class="zmdi zmdi-money text-success"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Monthly Sales --}}
+    <div class="col-xl-3 col-lg-6 col-md-6 col-sm-12 mb-4">
+        <div class="card border-0 shadow-sm overflow-hidden">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-2">Monthly Sales</p>
+                        <h2 class="fw-bold mb-1">
+                            {{ number_format($monthlySales, 2) }}
+                        </h2>
+                        <small class="text-warning">
+                            {{ now()->format('F Y') }}
+                        </small>
+                    </div>
+                    <div class="counter-icon bg-warning-transparent rounded-circle">
+                        <i class="zmdi zmdi-calendar text-warning"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Total Products --}}
+    <div class="col-xl-3 col-lg-6 col-md-6 col-sm-12 mb-4">
+        <div class="card border-0 shadow-sm overflow-hidden">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-2">Total Products</p>
+                        <h2 class="fw-bold mb-1">{{ number_format($totalProducts) }}</h2>
+                        <small class="text-primary">Products Available</small>
+                    </div>
+                    <div class="counter-icon bg-primary-transparent rounded-circle">
+                        <i class="zmdi zmdi-shopping-basket text-primary"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Suppliers --}}
+    <div class="col-xl-3 col-lg-6 col-md-6 col-sm-12 mb-4">
+        <div class="card border-0 shadow-sm overflow-hidden">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-2">Total Suppliers</p>
+                        <h2 class="fw-bold mb-1">{{ number_format($totalSuppliers) }}</h2>
+                        <small class="text-info">Registered Suppliers</small>
+                    </div>
+                    <div class="counter-icon bg-info-transparent rounded-circle">
+                        <i class="zmdi zmdi-truck text-info"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Categories --}}
+    <div class="col-xl-3 col-lg-6 col-md-6 col-sm-12 mb-4">
+        <div class="card border-0 shadow-sm overflow-hidden">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-2">Total Categories</p>
+                        <h2 class="fw-bold mb-1">{{ number_format($totalCategories) }}</h2>
+                        <small class="text-success">Product Categories</small>
+                    </div>
+                    <div class="counter-icon bg-success-transparent rounded-circle">
+                        <i class="zmdi zmdi-view-dashboard text-success"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Average Order --}}
+    <div class="col-xl-3 col-lg-6 col-md-6 col-sm-12 mb-4">
+        <div class="card border-0 shadow-sm overflow-hidden">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-2">Average Order Value</p>
+                        <h2 class="fw-bold mb-1">
+                            {{ number_format($averageOrder, 2) }}
+                        </h2>
+                        <small class="text-warning">LE / Order</small>
+                    </div>
+                    <div class="counter-icon bg-warning-transparent rounded-circle">
+                        <i class="zmdi zmdi-chart text-warning"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{{-- ADDITIONAL STATISTICS --}}
+<div class="row">
+
+    <div class="col-xl-6 col-md-6 mb-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header border-bottom">
+                <h4 class="card-title mb-0">Monthly Performance</h4>
+            </div>
+
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-3">
+                    <span class="text-muted">Orders This Month</span>
+                    <strong>{{ number_format($monthlyOrdersCount) }}</strong>
+                </div>
+
+                <div class="d-flex justify-content-between mb-3">
+                    <span class="text-muted">Sales This Month</span>
+                    <strong>{{ number_format($monthlySales, 2) }} LE</strong>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted">Average Order Value</span>
+                    <strong>
+                        {{ number_format(
+                            $monthlyOrdersCount > 0
+                                ? $monthlySales / $monthlyOrdersCount
+                                : 0,
+                            2
+                        ) }} LE
+                    </strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-6 col-md-6 mb-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header border-bottom">
+                <h4 class="card-title mb-0">Products Overview</h4>
+            </div>
+
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-3">
+                    <span class="text-muted">Total Products</span>
+                    <strong>{{ number_format($totalProducts) }}</strong>
+                </div>
+
+                <div class="d-flex justify-content-between mb-3">
+                    <span class="text-muted">Products With Prices</span>
+                    <strong class="text-success">
+                        {{ number_format($productsWithPrices) }}
+                    </strong>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted">Products Without Prices</span>
+                    <strong class="text-danger">
+                        {{ number_format($productsWithoutPrices) }}
+                    </strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
 @endsection
-         
-
-            
-		
-
-        
-      

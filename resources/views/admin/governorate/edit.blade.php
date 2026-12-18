@@ -4,12 +4,6 @@
 
               
 
-                <!--app-content open-->
-                <div class="app-content main-content mt-0">
-                    <div class="side-app">
-
-                        <!-- CONTAINER -->
-                        <div class="main-container container-fluid">
 
                                 
                             <!-- PAGE-HEADER -->
@@ -89,11 +83,7 @@
                             </div>
                           
 
-                            
-                        </div>
-                    </div>
-                </div>
-                    <!-- CONTAINER CLOSED -->
+                    
             
 @endsection
          

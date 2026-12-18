@@ -2,9 +2,7 @@
 
 @section('content')
 
-<div class="app-content main-content mt-0">
-    <div class="side-app">
-        <div class="main-container container-fluid">
+
 
             {{-- PAGE HEADER --}}
             <div class="page-header">
@@ -501,9 +499,6 @@
                 </a>
             </div>
 
-        </div>
-    </div>
-</div>
 
 @endsection
 
