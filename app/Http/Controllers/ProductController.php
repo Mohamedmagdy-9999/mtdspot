@@ -163,7 +163,7 @@ class ProductController extends Controller
             'supplier_price' => $request->supplier_price,
             'price' => $request->price,
             'discount' => $request->discount,
-            'expire_date' => $request->expire_date;
+            'expire_date' => $request->expire_date,
             // 'warranty_period' => $request->warranty_period,
             'image_link_1' => $request->image_link_1,
             'image_link_1' => $request->image_link_1,
