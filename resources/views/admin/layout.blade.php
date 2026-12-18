@@ -659,6 +659,66 @@
             background: var(--vv-border);
             border-radius: 10px;
         }
+
+/* =========================================
+   FULL WIDTH DASHBOARD FIX
+========================================= */
+
+/* Main layout */
+.vv-main {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 100vh;
+    box-sizing: border-box;
+}
+
+/* Main content area */
+.vv-content {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    box-sizing: border-box;
+}
+
+/* Dashboard page wrappers */
+.app-content,
+.main-content,
+.main-container,
+.side-app,
+.page,
+.page-main {
+    max-width: none !important;
+    box-sizing: border-box;
+}
+
+/* Remove old template width restrictions */
+.app-content.main-content,
+.app-content.main-content.mt-0 {
+    width: 100% !important;
+}
+
+/* Bootstrap containers */
+.vv-content .container,
+.vv-content .container-fluid,
+.vv-content .main-container {
+    width: 100% !important;
+    max-width: 100% !important;
+}
+
+/* Keep reasonable inner spacing */
+.vv-content {
+    padding: 24px !important;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .vv-content {
+        padding: 14px !important;
+    }
+}
+
     </style>
 </head>
 
