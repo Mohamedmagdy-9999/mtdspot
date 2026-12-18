@@ -101,5 +101,63 @@ class UserPurchaseController extends Controller
 
         return back()->with('message', 'تم البدأ بنجاح');
     }
+    use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+    public function updateQuantity(Request $request, $id)
+    {
+        $request->validate([
+            'quantities' => 'required|array',
+            'quantities.*' => 'required|integer|min:1',
+        ]);
+
+        DB::beginTransaction();
+
+        try {
+
+            $order = Order::with('details')->lockForUpdate()->findOrFail($id);
+
+            // Only pending orders can be edited
+            if ($order->order_status !== 'pending') {
+                return redirect()
+                    ->back()
+                    ->with('error', 'You can only edit quantities for pending orders.');
+            }
+
+            $total = 0;
+
+            foreach ($order->details as $detail) {
+
+                if (!isset($request->quantities[$detail->id])) {
+                    continue;
+                }
+
+                $quantity = (int) $request->quantities[$detail->id];
+
+                $detail->quantity = $quantity;
+                $detail->save();
+
+                $total += $quantity * (float) $detail->price;
+            }
+
+            // Update order total
+            $order->total = $total;
+            $order->save();
+
+            DB::commit();
+
+            return redirect()
+                ->back()
+                ->with('message', 'Order quantities updated successfully.');
+
+        } catch (\Throwable $e) {
+
+            DB::rollBack();
+
+            return redirect()
+                ->back()
+                ->with('error', 'Something went wrong: ' . $e->getMessage());
+        }
+    }
 
 }

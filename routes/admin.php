@@ -19,6 +19,8 @@
           Route::resource('color', 'ColorController');
           Route::resource('product', 'ProductController');
           Route::resource('order', 'UserPurchaseController');
+          Route::put('orders/{id}/update-quantity', 'UserPurchaseController@updateQuantity')
+         ->name('order.updateQuantity');
           Route::resource('coupon', 'CouponController');
           Route::resource('governorate', 'GovernorateController');
           Route::resource('city', 'CityController');

@@ -1,4 +1,4 @@
- @extends('admin.layout')
+@extends('admin.layout')
 
 @section('content')
 
@@ -38,6 +38,17 @@
                 <div class="alert alert-danger alert-dismissible fade show">
                     <i class="fe fe-alert-circle me-2"></i>
                     {{ session('error') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            @endif
+
+            @if($errors->any())
+                <div class="alert alert-danger alert-dismissible fade show">
+                    <ul class="mb-0">
+                        @foreach($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
                     <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                 </div>
             @endif
@@ -319,6 +330,13 @@
 
                 <div class="card-body">
 
+                    @if($order->order_status === 'pending')
+                        <form action="{{ route('admin.order.updateQuantity', $order->id) }}"
+                              method="POST">
+                            @csrf
+                            @method('PUT')
+                    @endif
+
                     <div class="table-responsive">
 
                         <table id="file-datatable"
@@ -355,10 +373,25 @@
 
                                         <td>{{ $detail->transefer ?? '-' }}</td>
 
+                                        {{-- QUANTITY --}}
                                         <td>
-                                            <span class="badge bg-info-transparent text-info p-2">
-                                                {{ $detail->quantity }}
-                                            </span>
+                                            @if($order->order_status === 'pending')
+
+                                                <input type="number"
+                                                       name="quantities[{{ $detail->id }}]"
+                                                       value="{{ old('quantities.' . $detail->id, $detail->quantity) }}"
+                                                       min="1"
+                                                       required
+                                                       class="form-control text-center"
+                                                       style="width: 100px;">
+
+                                            @else
+
+                                                <span class="badge bg-info-transparent text-info p-2">
+                                                    {{ $detail->quantity }}
+                                                </span>
+
+                                            @endif
                                         </td>
 
                                         <td>
@@ -398,6 +431,27 @@
                         </table>
 
                     </div>
+
+                    {{-- SAVE QUANTITIES BUTTON --}}
+                    @if($order->order_status === 'pending')
+
+                        <div class="d-flex justify-content-end mt-3">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fe fe-save me-2"></i>
+                                Save Quantities
+                            </button>
+                        </div>
+
+                        </form>
+
+                    @endif
+
+                    @if($order->order_status !== 'pending')
+                        <div class="alert alert-info mt-3 mb-0">
+                            <i class="fe fe-info me-2"></i>
+                            Quantities can only be edited while the order is pending.
+                        </div>
+                    @endif
 
                 </div>
 
