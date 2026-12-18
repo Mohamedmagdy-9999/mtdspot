@@ -12,6 +12,11 @@ class Cart extends Model
     protected $table = "carts";
     protected $guarded=[];
 
+     public function user()
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+    
     public function items()
     {
         return $this->hasMany(CartItem::class, 'cart_id')->where('type', 0);

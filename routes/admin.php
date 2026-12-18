@@ -37,6 +37,13 @@
            Route::resource('user', 'UserController');
            Route::put('suspend/{id}', 'UserController@suspend')->name('suspend_user');
           Route::post('start_order/{id}' , 'UserPurchaseController@start_order')->name('start_order');
+
+
+            Route::get('/abandoned-carts', 'AbandonedCartController@index')
+                ->name('abandoned-carts.index');
+
+            Route::get('/abandoned-carts/{id}', 'AbandonedCartController@show')
+                ->name('abandoned-carts.show');
       });
       
       

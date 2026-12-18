@@ -994,26 +994,39 @@
             </ul>
         </div>
 
-        {{-- ORDERS --}}
-        <div class="vv-sidebar-section">
+        
+    {{-- ORDERS --}}
+    <div class="vv-sidebar-section">
 
-            <div class="vv-sidebar-title">
-                {{ trans('main.orders') }}
-            </div>
-
-            <ul class="vv-menu">
-
-                <li>
-                    <a href="{{ route('admin.order.index') }}"
-                       class="vv-menu-link {{ request()->routeIs('admin.order.*') ? 'active' : '' }}">
-
-                        <i class="fa fa-shopping-cart"></i>
-                        <span>{{ trans('main.orders') }}</span>
-                    </a>
-                </li>
-
-            </ul>
+        <div class="vv-sidebar-title">
+            {{ trans('main.orders') }}
         </div>
+
+        <ul class="vv-menu">
+
+            {{-- ORDERS --}}
+            <li>
+                <a href="{{ route('admin.order.index') }}"
+                class="vv-menu-link {{ request()->routeIs('admin.order.*') ? 'active' : '' }}">
+
+                    <i class="fa fa-shopping-cart"></i>
+                    <span>{{ trans('main.orders') }}</span>
+                </a>
+            </li>
+
+            {{-- ABANDONED CARTS --}}
+            <li>
+                <a href="{{ route('admin.abandoned-carts.index') }}"
+                class="vv-menu-link {{ request()->routeIs('admin.abandoned-carts.*') ? 'active' : '' }}">
+
+                    <i class="fa fa-shopping-basket"></i>
+                    <span>Abandoned Carts</span>
+                </a>
+            </li>
+
+        </ul>
+    </div>
+
 
     </aside>
 
