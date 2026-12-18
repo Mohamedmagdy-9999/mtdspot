@@ -15,15 +15,33 @@
 <!-- PAGE HEADER -->
 <div class="page-header">
     <div>
-        <h1 class="page-title">Cart Details</h1>
-        <p class="text-muted mb-0">Abandoned cart information and products.</p>
+        <h1 class="page-title">
+            {{ trans('main.cart_details') }}
+        </h1>
+
+        <p class="text-muted mb-0">
+            {{ trans('main.cart_details_desc') }}
+        </p>
     </div>
 
-    <div class="ms-auto">
-        <a href="{{ route('admin.abandoned-carts.index') }}"
-           class="btn btn-light">
-            <i class="zmdi zmdi-arrow-left"></i> Back
-        </a>
+    <div class="ms-auto pageheader-btn">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a href="{{ route('admin.dashboard') }}">
+                    {{ trans('main.dashboard') }}
+                </a>
+            </li>
+
+            <li class="breadcrumb-item">
+                <a href="{{ route('admin.abandoned-carts.index') }}">
+                    {{ trans('main.abandoned_carts') }}
+                </a>
+            </li>
+
+            <li class="breadcrumb-item active">
+                {{ trans('main.cart_details') }}
+            </li>
+        </ol>
     </div>
 </div>
 
@@ -32,8 +50,11 @@
 
     <div class="col-xl-8 col-lg-7">
         <div class="card">
+
             <div class="card-header border-bottom">
-                <h3 class="card-title">Customer Information</h3>
+                <h3 class="card-title">
+                    {{ trans('main.customer_information') }}
+                </h3>
             </div>
 
             <div class="card-body">
@@ -54,38 +75,54 @@
 
                     <div>
                         <h4 class="mb-1">
-                            {{ $user->name ?? 'Unknown User' }}
+                            {{ $user->name ?? trans('main.unknown_user') }}
                         </h4>
-                        <span class="text-muted">Customer</span>
+
+                        <span class="text-muted">
+                            {{ trans('main.customer') }}
+                        </span>
                     </div>
 
                 </div>
+                
 
                 <div class="row">
 
                     <div class="col-md-6 mb-3">
-                        <label class="text-muted">Email</label>
+                        <label class="text-muted">
+                            {{ trans('main.email') }}
+                        </label>
+
                         <p class="fw-semibold mb-0">
                             {{ $user->email ?? '-' }}
                         </p>
                     </div>
 
                     <div class="col-md-6 mb-3">
-                        <label class="text-muted">Phone</label>
+                        <label class="text-muted">
+                            {{ trans('main.phone') }}
+                        </label>
+
                         <p class="fw-semibold mb-0">
                             {{ $user->phone ?? '-' }}
                         </p>
                     </div>
 
                     <div class="col-md-6 mb-3">
-                        <label class="text-muted">Cart Created At</label>
+                        <label class="text-muted">
+                            {{ trans('main.cart_created_at') }}
+                        </label>
+
                         <p class="fw-semibold mb-0">
                             {{ optional($cart->created_at)->format('Y-m-d h:i A') }}
                         </p>
                     </div>
 
                     <div class="col-md-6 mb-3">
-                        <label class="text-muted">Last Activity</label>
+                        <label class="text-muted">
+                            {{ trans('main.last_activity') }}
+                        </label>
+
                         <p class="fw-semibold mb-0">
                             {{ optional($cart->updated_at)->format('Y-m-d h:i A') }}
                         </p>
@@ -101,28 +138,45 @@
     <div class="col-xl-4 col-lg-5">
 
         <div class="card">
+
             <div class="card-header border-bottom">
-                <h3 class="card-title">Cart Summary</h3>
+                <h3 class="card-title">
+                    {{ trans('main.cart_summary') }}
+                </h3>
             </div>
 
             <div class="card-body">
 
                 <div class="d-flex justify-content-between mb-3">
-                    <span class="text-muted">Products</span>
-                    <strong>{{ $cart->items->count() }}</strong>
+                    <span class="text-muted">
+                        {{ trans('main.products') }}
+                    </span>
+
+                    <strong>
+                        {{ $cart->items->count() }}
+                    </strong>
                 </div>
 
                 <div class="d-flex justify-content-between mb-3">
-                    <span class="text-muted">Total Quantity</span>
-                    <strong>{{ $totalQuantity }}</strong>
+                    <span class="text-muted">
+                        {{ trans('main.total_quantity') }}
+                    </span>
+
+                    <strong>
+                        {{ $totalQuantity }}
+                    </strong>
                 </div>
 
                 <hr>
 
                 <div class="d-flex justify-content-between">
-                    <h5>Potential Total</h5>
+                    <h5>
+                        {{ trans('main.potential_total') }}
+                    </h5>
+
                     <h4 class="text-success">
-                        {{ number_format($cartTotal, 2) }} LE
+                        {{ number_format($cartTotal, 2) }}
+                        {{ trans('main.le') }}
                     </h4>
                 </div>
 
@@ -140,7 +194,9 @@
         <div class="card">
 
             <div class="card-header border-bottom">
-                <h3 class="card-title">Cart Products</h3>
+                <h3 class="card-title">
+                    {{ trans('main.cart_products') }}
+                </h3>
             </div>
 
             <div class="card-body">
@@ -152,11 +208,26 @@
                         <thead class="bg-light">
                             <tr>
                                 <th>#</th>
-                                <th>Product</th>
-                                <th>Product ID</th>
-                                <th>Unit Price</th>
-                                <th>Quantity</th>
-                                <th>Subtotal</th>
+
+                                <th>
+                                    {{ trans('main.product') }}
+                                </th>
+
+                                <th>
+                                    {{ trans('main.product_id') }}
+                                </th>
+
+                                <th>
+                                    {{ trans('main.unit_price') }}
+                                </th>
+
+                                <th>
+                                    {{ trans('main.quantity') }}
+                                </th>
+
+                                <th>
+                                    {{ trans('main.subtotal') }}
+                                </th>
                             </tr>
                         </thead>
 
@@ -178,7 +249,9 @@
 
                                 <tr>
 
-                                    <td>{{ $loop->iteration }}</td>
+                                    <td>
+                                        {{ $loop->iteration }}
+                                    </td>
 
                                     <td>
                                         <div class="d-flex align-items-center">
@@ -198,11 +271,12 @@
 
                                             <div>
                                                 <strong>
-                                                    {{ $product->name_ar ?? $product->name ?? 'Unknown Product' }}
+                                                    {{ $product->name_ar ?? $product->name ?? trans('main.unknown_product') }}
                                                 </strong>
 
                                                 @if($product)
                                                     <br>
+
                                                     <small class="text-muted">
                                                         {{ $product->name_en ?? '' }}
                                                     </small>
@@ -212,10 +286,13 @@
                                         </div>
                                     </td>
 
-                                    <td>{{ $item->product_id }}</td>
+                                    <td>
+                                        {{ $item->product_id }}
+                                    </td>
 
                                     <td>
-                                        {{ number_format($price, 2) }} LE
+                                        {{ number_format($price, 2) }}
+                                        {{ trans('main.le') }}
                                     </td>
 
                                     <td>
@@ -226,7 +303,8 @@
 
                                     <td>
                                         <strong class="text-success">
-                                            {{ number_format($subtotal, 2) }} LE
+                                            {{ number_format($subtotal, 2) }}
+                                            {{ trans('main.le') }}
                                         </strong>
                                     </td>
 
@@ -236,7 +314,7 @@
 
                                 <tr>
                                     <td colspan="6" class="text-center py-4">
-                                        No products found in this cart.
+                                        {{ trans('main.no_products_in_cart') }}
                                     </td>
                                 </tr>
 
@@ -248,11 +326,15 @@
                             <tfoot>
                                 <tr>
                                     <td colspan="5" class="text-end">
-                                        <strong>Total</strong>
+                                        <strong>
+                                            {{ trans('main.total') }}
+                                        </strong>
                                     </td>
+
                                     <td>
                                         <strong class="text-success">
-                                            {{ number_format($cartTotal, 2) }} LE
+                                            {{ number_format($cartTotal, 2) }}
+                                            {{ trans('main.le') }}
                                         </strong>
                                     </td>
                                 </tr>
