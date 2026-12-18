@@ -101,8 +101,7 @@ class UserPurchaseController extends Controller
 
         return back()->with('message', 'تم البدأ بنجاح');
     }
-    use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+  
 
     public function updateQuantity(Request $request, $id)
     {
