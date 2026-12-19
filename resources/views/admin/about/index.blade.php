@@ -201,14 +201,7 @@
         {{-- SAVE BUTTON --}}
         <div class="save-section">
 
-            <button type="submit"
-                    class="btn save-btn">
-
-                <i class="fe fe-save me-2"></i>
-
-                {{ trans('main.save') }}
-
-            </button>
+           <button type="submit" id="plus" class="btn btn-sm btn-primary">{{trans('main.save')}}</button>
 
         </div>
 
