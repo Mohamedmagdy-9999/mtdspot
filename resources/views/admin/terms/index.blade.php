@@ -126,31 +126,9 @@
         {{-- SAVE FOOTER --}}
         <div class="terms-save-footer">
 
-            <div class="terms-footer-info">
+            
 
-                <div class="terms-footer-icon">
-                    <i class="fe fe-settings"></i>
-                </div>
-
-                <div>
-
-                    <h6>{{ trans('main.terms') }}</h6>
-
-                    <small>
-                        Save your changes
-                    </small>
-
-                </div>
-
-            </div>
-
-            <button type="submit" class="terms-save-btn">
-
-                <i class="fe fe-save"></i>
-
-                <span>{{ trans('main.save') }}</span>
-
-            </button>
+             <button type="submit" id="plus" class="btn btn-sm btn-primary">{{trans('main.save')}}</button>
 
         </div>
 
