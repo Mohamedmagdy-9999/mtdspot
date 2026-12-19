@@ -19,6 +19,7 @@
 
         <div class="ms-auto pageheader-btn">
             <ol class="breadcrumb">
+
                 <li class="breadcrumb-item">
                     {{ trans('main.dashboard') }}
                 </li>
@@ -26,6 +27,7 @@
                 <li class="breadcrumb-item active">
                     {{ trans('main.about_us') }}
                 </li>
+
             </ol>
         </div>
 
@@ -35,6 +37,7 @@
     @if(session()->has('message'))
 
         <div class="alert alert-success alert-dismissible fade show">
+
             <i class="fe fe-check-circle me-2"></i>
 
             {{ session('message') }}
@@ -43,6 +46,7 @@
                     class="btn-close"
                     data-bs-dismiss="alert">
             </button>
+
         </div>
 
     @endif
@@ -51,6 +55,7 @@
     @if($errors->any())
 
         <div class="alert alert-danger">
+
             <ul class="mb-0">
 
                 @foreach($errors->all() as $error)
@@ -60,6 +65,7 @@
                 @endforeach
 
             </ul>
+
         </div>
 
     @endif
@@ -87,11 +93,13 @@
                             </div>
 
                             <div>
+
                                 <h5>Page Content</h5>
 
                                 <small>
                                     Edit the About Us description
                                 </small>
+
                             </div>
 
                         </div>
@@ -102,11 +110,12 @@
 
                         <div class="form-group">
 
-                            <label class="form-label">
+                            <label for="text" class="form-label">
                                 {{ trans('main.text') }}
                             </label>
 
                             <textarea
+                                id="text"
                                 name="text"
                                 class="form-control ckeditor"
                                 rows="15"
@@ -134,11 +143,13 @@
                             </div>
 
                             <div>
+
                                 <h5>Page Image</h5>
 
                                 <small>
                                     Update the page image
                                 </small>
+
                             </div>
 
                         </div>
@@ -186,9 +197,7 @@
 
                         </div>
 
-                        <div id="fileName"
-                             class="file-name">
-                        </div>
+                        <div id="fileName" class="file-name"></div>
 
                     </div>
 
@@ -198,15 +207,36 @@
 
         </div>
 
-        {{-- SAVE BUTTON --}}
-        <div class="save-section">
+        {{-- SAVE FOOTER --}}
+        <div class="save-footer">
 
-            <button type="submit"
-                    class="btn save-btn">
+            <div class="footer-info">
 
-                <i class="fe fe-save me-2"></i>
+                <div class="footer-icon">
+                    <i class="fe fe-settings"></i>
+                </div>
 
-                {{ trans('main.save') }}
+                <div>
+
+                    <h6>
+                        {{ trans('main.about_us') }}
+                    </h6>
+
+                    <small>
+                        Save your changes
+                    </small>
+
+                </div>
+
+            </div>
+
+            <button type="submit" class="about-save-btn">
+
+                <i class="fe fe-save"></i>
+
+                <span>
+                    {{ trans('main.save') }}
+                </span>
 
             </button>
 
@@ -223,7 +253,9 @@
 
 <style>
 
-    /* PAGE CONTAINER */
+    /* =========================
+       PAGE CONTAINER
+    ========================= */
 
     .about-page {
         width: 90%;
@@ -231,17 +263,18 @@
         padding-bottom: 30px;
     }
 
-    /* PAGE TITLE */
-
     .about-page .page-title {
         font-size: 28px;
         font-weight: 700;
         margin-bottom: 5px;
     }
 
-    /* CARDS */
 
-    .about-card {
+    /* =========================
+       CARDS
+    ========================= */
+
+    .about-page .about-card {
         border: none;
         border-radius: 15px;
         overflow: hidden;
@@ -249,150 +282,263 @@
         margin-bottom: 25px;
     }
 
-    .about-card-header {
-        background: #fff;
-        border-bottom: 1px solid #eee;
+    .about-page .about-card-header {
+        background: #ffffff;
+        border-bottom: 1px solid #eeeeee;
         padding: 20px;
     }
 
-    .about-card .card-body {
+    .about-page .card-body {
         padding: 22px;
     }
 
-    /* SECTION HEADER */
 
-    .section-heading {
+    /* =========================
+       SECTION HEADER
+    ========================= */
+
+    .about-page .section-heading {
         display: flex;
         align-items: center;
         gap: 14px;
     }
 
-    .section-icon {
+    .about-page .section-icon {
         width: 48px;
         height: 48px;
         flex-shrink: 0;
         border-radius: 12px;
         background: #eaf0ff;
         color: #4263eb;
+
         display: flex;
         align-items: center;
         justify-content: center;
+
         font-size: 23px;
     }
 
-    .section-heading h5 {
+    .about-page .section-heading h5 {
         font-size: 18px;
         font-weight: 600;
         margin: 0 0 4px;
+        color: #252b36;
     }
 
-    .section-heading small {
-        color: #888;
+    .about-page .section-heading small {
+        color: #888888;
         font-size: 13px;
     }
 
-    /* IMAGE PREVIEW */
 
-    .image-preview {
+    /* =========================
+       IMAGE PREVIEW
+    ========================= */
+
+    .about-page .image-preview {
         width: 100%;
         height: 230px;
         border-radius: 12px;
         background: #f5f6f8;
         border: 1px solid #e5e7eb;
+
         display: flex;
         align-items: center;
         justify-content: center;
+
         overflow: hidden;
         margin-bottom: 20px;
     }
 
-    .image-preview img {
+    .about-page .image-preview img {
         width: 100%;
         height: 100%;
         object-fit: contain;
     }
 
-    /* UPLOAD AREA */
 
-    .upload-label {
+    /* =========================
+       UPLOAD IMAGE
+    ========================= */
+
+    .about-page .upload-label {
         width: 100%;
         min-height: 130px;
+
         border: 2px dashed #cbd5e1;
         border-radius: 12px;
+
         background: #f8fafc;
+
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
+
         cursor: pointer;
         padding: 20px;
+
         transition: all 0.3s ease;
     }
 
-    .upload-label:hover {
+    .about-page .upload-label:hover {
         background: #eef2ff;
         border-color: #4263eb;
     }
 
-    .upload-label i {
+    .about-page .upload-label i {
         font-size: 30px;
         color: #4263eb;
         margin-bottom: 10px;
     }
 
-    .upload-label strong {
+    .about-page .upload-label strong {
         font-size: 15px;
-        color: #333;
+        color: #333333;
     }
 
-    .upload-label small {
+    .about-page .upload-label small {
         font-size: 12px;
-        color: #888;
+        color: #888888;
         margin-top: 5px;
     }
 
-    .file-name {
+    .about-page .file-name {
         font-size: 12px;
-        color: #777;
+        color: #777777;
         text-align: center;
         margin-top: 10px;
         overflow-wrap: anywhere;
     }
 
-    /* SAVE BUTTON */
 
-    .save-section {
+    /* =========================
+       SAVE FOOTER
+    ========================= */
+
+    .about-page .save-footer {
+        background: #ffffff;
+
+        border: 1px solid #e5e7eb;
+        border-radius: 14px;
+
+        padding: 18px 25px;
+
         display: flex;
-        justify-content: flex-end;
+        align-items: center;
+        justify-content: space-between;
+
+        box-shadow: 0 3px 15px rgba(0, 0, 0, 0.04);
+
         margin-top: 5px;
     }
 
-    .save-btn {
-        background: #4263eb;
-        color: #fff;
-        border: none;
+    .about-page .footer-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .about-page .footer-icon {
+        width: 42px;
+        height: 42px;
+
         border-radius: 10px;
-        padding: 12px 35px;
+
+        background: #f1f5f9;
+        color: #64748b;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        font-size: 20px;
+    }
+
+    .about-page .footer-info h6 {
         font-size: 15px;
         font-weight: 600;
-        transition: all 0.3s ease;
+        color: #334155;
+        margin: 0 0 3px;
     }
 
-    .save-btn:hover {
-        background: #364fc7;
-        color: #fff;
+    .about-page .footer-info small {
+        color: #94a3b8;
+        font-size: 12px;
+    }
+
+
+    /* =========================
+       SAVE BUTTON
+    ========================= */
+
+    .about-page .about-save-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        gap: 9px;
+
+        min-width: 145px;
+        height: 44px;
+
+        padding: 0 24px;
+
+        background: #2563eb;
+        color: #ffffff;
+
+        border: 1px solid #2563eb;
+        border-radius: 9px;
+
+        font-size: 15px;
+        font-weight: 600;
+
+        cursor: pointer;
+
+        box-shadow: 0 3px 8px rgba(37, 99, 235, 0.20);
+
+        transition: all 0.25s ease;
+    }
+
+    .about-page .about-save-btn i {
+        font-size: 17px;
+    }
+
+    .about-page .about-save-btn:hover {
+        background: #1d4ed8;
+        border-color: #1d4ed8;
+
+        color: #ffffff;
+
         transform: translateY(-2px);
-        box-shadow: 0 5px 12px rgba(66, 99, 235, 0.25);
+
+        box-shadow: 0 5px 12px rgba(37, 99, 235, 0.30);
     }
 
-    /* CKEDITOR */
+    .about-page .about-save-btn:active {
+        transform: translateY(0);
+        box-shadow: none;
+    }
+
+    .about-page .about-save-btn:focus-visible {
+        outline: 3px solid #93c5fd;
+        outline-offset: 3px;
+    }
+
+
+    /* =========================
+       CKEDITOR
+    ========================= */
 
     .about-page .cke {
         border-radius: 8px !important;
         overflow: hidden;
     }
 
-    /* MOBILE */
+
+    /* =========================
+       RESPONSIVE
+    ========================= */
 
     @media (max-width: 768px) {
 
@@ -400,11 +546,18 @@
             width: 100%;
         }
 
-        .save-btn {
+        .about-page .save-footer {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 15px;
+            padding: 15px;
+        }
+
+        .about-page .about-save-btn {
             width: 100%;
         }
 
-        .image-preview {
+        .about-page .image-preview {
             height: 200px;
         }
 
@@ -424,14 +577,12 @@
     $(document).ready(function () {
 
         // Initialize CKEditor
-
         CKEDITOR.replace('text', {
             height: 350
         });
 
 
         // Preview selected image
-
         $('#image').on('change', function () {
 
             let file = this.files[0];
@@ -442,7 +593,10 @@
 
                 reader.onload = function (e) {
 
-                    $('#previewImage').attr('src', e.target.result);
+                    $('#previewImage').attr(
+                        'src',
+                        e.target.result
+                    );
 
                 };
 
