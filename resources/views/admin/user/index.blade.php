@@ -68,9 +68,15 @@
                                                                                           
                                                                                             <td>
                                                                                                 @if($user->status == 0)
-                                                                                                    {{trans('main.active')}}
+                                                                                                    <span class="status-badge active-status">
+                                                                                                        <i class="fe fe-check-circle"></i>
+                                                                                                        {{ trans('main.active') }}
+                                                                                                    </span>
                                                                                                 @else
-                                                                                                    {{trans('main.not_active')}}
+                                                                                                    <span class="status-badge inactive-status">
+                                                                                                        <i class="fe fe-slash"></i>
+                                                                                                        {{ trans('main.not_active') }}
+                                                                                                    </span>
                                                                                                 @endif
                                                                                             </td>
                                                                                            
