@@ -87,7 +87,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
         var text = JSON.parse(body.dataset.tableText || '{}');
         var table = $('#file-datatable');
-        var exported = { columns: ':not(:last-child)' };
+        // Report tables (data-plain) have no action column, so every column sorts and exports
+        var plain = table.is('[data-plain]');
+        var exported = plain ? {} : { columns: ':not(:last-child)' };
         var item = function (type, label) { return { extend: type, text: label, exportOptions: exported }; };
 
         // Keeps the theme from turning the "rows per page" list into a select2
@@ -99,7 +101,7 @@ document.addEventListener('DOMContentLoaded', function () {
             dom: '<"vv-toolbar"f<"vv-toolbar__end"lB>><"table-responsive"t><"vv-tablefoot"ip>',
             autoWidth: false,
             order: [],
-            columnDefs: [{ targets: -1, orderable: false, searchable: false, className: 'vv-col-actions' }],
+            columnDefs: plain ? [] : [{ targets: -1, orderable: false, searchable: false, className: 'vv-col-actions' }],
             buttons: [
                 {
                     extend: 'collection',

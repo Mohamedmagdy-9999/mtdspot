@@ -563,13 +563,6 @@ class HomeController extends Controller
 
     
    
-    public function dashbaord()
-    {
-        
-       
-        return view('admin.index');
-    }
-
     public function supplier_dashbaord()
     {
         

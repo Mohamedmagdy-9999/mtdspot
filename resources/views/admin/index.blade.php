@@ -2,19 +2,10 @@
 
 @section('content')
 @php
-    $thisMonth = App\Models\UserPurchase::whereYear('created_at', now()->year)->whereMonth('created_at', now()->month);
-    $stats = [
-        ['total_sales', number_format((float) App\Models\UserPurchase::sum('total'), 2) . ' ' . trans('main.le'), 'fa-money'],
-        ['sales_this_month', number_format((float) (clone $thisMonth)->sum('total'), 2) . ' ' . trans('main.le'), 'fa-calendar'],
-        ['total_orders', number_format(App\Models\UserPurchase::count()), 'fa-shopping-cart'],
-        ['total_users', number_format(App\Models\User::count()), 'fa-users'],
-    ];
-    $pending = App\Models\UserPurchase::where('order_status', 'pending')->count();
-    $recentOrders = App\Models\UserPurchase::with('user')->latest()->take(6)->get();
     $shortcuts = [
         ['admin.product.create', 'fa-plus', 'add_new_product'],
+        ['admin.report.index', 'fa-bar-chart', 'reports'],
         ['admin.order.index', 'fa-shopping-cart', 'orders'],
-        ['admin.abandoned-carts.index', 'fa-shopping-basket', 'abandoned_carts'],
         ['admin.coupon.index', 'fa-ticket', 'coupon'],
         ['admin.slider.index', 'fa-picture-o', 'slider'],
     ];
@@ -32,21 +23,67 @@
     </div>
 </div>
 
-@if($pending)
-    <div class="alert alert-warning d-flex justify-content-between align-items-center">
-        <span><i class="fa fa-clock-o"></i> {{ trans('main.pending_orders_notice', ['count' => $pending]) }}</span>
-        <a href="{{ route('admin.order.index') }}" class="btn btn-sm btn-primary">{{ trans('main.view_details') }}</a>
-    </div>
-@endif
-
 <div class="vv-stats">
-    @foreach($stats as [$label, $value, $icon])
-        <div class="vv-card d-flex justify-content-between align-items-center">
-            <div><span>{{ trans('main.' . $label) }}</span><strong>{{ $value }}</strong></div>
-            <div class="counter-icon bg-primary-transparent"><i class="fa {{ $icon }} text-primary"></i></div>
+    @foreach($kpis as [$label, $value, $current, $previous, $compare])
+        <div class="vv-card">
+            <span>{{ trans('main.' . $label) }}</span>
+            <strong>{{ $value }}</strong>
+            @if($previous > 0)
+                @php($change = ($current - $previous) / $previous * 100)
+                <small class="vv-change {{ $change >= 0 ? 'vv-change--up' : 'vv-change--down' }}">
+                    <i class="fa {{ $change >= 0 ? 'fa-arrow-up' : 'fa-arrow-down' }}"></i> <bdi>{{ number_format(abs($change), 1) }}%</bdi> {{ trans('main.' . $compare) }}
+                </small>
+            @else
+                <small class="vv-change">{{ trans('main.rp_no_comparison') }}</small>
+            @endif
         </div>
     @endforeach
 </div>
+
+<h2 class="vv-section-title">{{ trans('main.rp_needs_attention') }}</h2>
+<div class="vv-stats">
+    @foreach($attention as [$label, $count, $url, $icon])
+        <a href="{{ $url }}" class="vv-card vv-todo {{ $count ? 'vv-todo--active' : '' }}">
+            <i class="fa {{ $icon }}"></i>
+            <div><span>{{ trans('main.' . $label) }}</span><strong>{{ number_format($count) }}</strong></div>
+        </a>
+    @endforeach
+</div>
+
+@include('admin.partials.chart-columns', ['title' => trans('main.rp_sales_chart_30'), 'points' => $trend])
+
+<div class="vv-grid">
+    @foreach($breakdowns as $title => $items)
+        @include('admin.partials.chart-bars', ['title' => trans('main.' . $title), 'items' => $items])
+    @endforeach
+</div>
+
+<h2 class="vv-section-title">{{ trans('main.rp_store_totals') }}</h2>
+<div class="vv-stats">
+    @foreach($totals as $label => $value)
+        <div class="vv-card"><span>{{ trans('main.' . $label) }}</span><strong>{{ $value }}</strong></div>
+    @endforeach
+</div>
+
+@if($lowStock->count())
+    <div class="vv-card">
+        <h2>{{ trans('main.rp_low_stock_list') }}</h2>
+        <div class="table-responsive">
+            <table class="table w-100">
+                <thead><tr><th>{{ trans('main.product') }}</th><th>{{ trans('main.rp_stock') }}</th><th></th></tr></thead>
+                <tbody>
+                    @foreach($lowStock as $product)
+                        <tr>
+                            <td dir="auto">{{ app()->isLocale('ar') ? $product->name_ar : $product->name_en }}</td>
+                            <td><span class="status-badge {{ $product->stock <= 0 ? 'inactive-status' : 'warning-status' }}">{{ (float) $product->stock }}</span></td>
+                            <td class="text-end"><a href="{{ route('admin.product.edit', $product->id) }}" class="btn btn-sm btn-light">{{ trans('main.edit') }}</a></td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    </div>
+@endif
 
 <div class="vv-card">
     <h2>{{ trans('main.recent_orders') }}</h2>

@@ -8,7 +8,8 @@
                 \App::setLocale(session()->get('locale'));
                 return redirect()->back();
             })->name('switch_language');
-           Route::get('dashboard', 'HomeController@dashbaord')->name('dashboard');
+           Route::get('dashboard', 'ReportController@dashboard')->name('dashboard');
+           Route::get('reports/{type?}', 'ReportController@index')->name('report.index');
           Route::post('logout', 'HomeController@logout_admin')->name('logout_admin');
           Route::post('update_database', 'SliderController@updateDatabase')->name('update_database');
           Route::put('slider/{id}/toggle', 'SliderController@toggle')->name('slider.toggle');

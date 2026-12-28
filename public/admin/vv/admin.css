@@ -364,3 +364,46 @@ html[dir="rtl"] .vv-back i { transform: scaleX(-1); }
 .vv-reply__tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; }
 .vv-reply__tools input[type="file"] { width: auto; max-width: 100%; }
 .vv-reply__tools .btn { margin-inline-start: auto; }
+
+/* Dashboard and reports */
+.vv-section-title { margin: 8px 0 12px; font-size: 15px; font-weight: 700; color: var(--vv-text); }
+.vv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); gap: 16px; margin-bottom: 20px; }
+.vv-grid > * { margin: 0; }
+.vv-change { display: block; margin-top: 6px; font-size: 12px; color: var(--vv-muted); }
+.vv-change--up { color: #1d7a4f; }
+.vv-change--down { color: #c0262d; }
+.vv-todo { display: flex; align-items: center; gap: 14px; color: inherit; }
+.vv-todo > i { width: 42px; height: 42px; border-radius: 12px; background: var(--vv-hover); color: var(--vv-muted); font-size: 18px; line-height: 42px; text-align: center; }
+.vv-todo--active > i { background: var(--vv-primary); color: #fff; }
+.vv-todo:hover { border-color: var(--vv-primary); color: inherit; }
+.vv-columns { position: relative; }
+.vv-columns__max { display: block; margin-bottom: 4px; font-size: 11.5px; color: var(--vv-muted); }
+.vv-columns__plot { display: flex; align-items: stretch; gap: 2px; height: 190px; border-top: 1px solid var(--vv-border); border-bottom: 1px solid var(--vv-border); }
+.vv-columns__item { position: relative; display: flex; flex: 1 1 0; flex-direction: column; justify-content: flex-end; min-width: 0; }
+.vv-columns__item i { display: block; width: 100%; max-width: 34px; margin: 0 auto; border-radius: 4px 4px 0 0; background: var(--vv-primary); }
+.vv-columns__item:hover, .vv-columns__item:focus { background: var(--vv-hover); outline: none; }
+.vv-columns__item:hover::after, .vv-columns__item:focus::after { content: attr(data-tip); position: absolute; z-index: 5; bottom: 100%; left: 50%; padding: 5px 10px; border-radius: 8px; background: var(--vv-text); color: var(--vv-card); font-size: 12px; white-space: nowrap; transform: translateX(-50%); pointer-events: none; }
+.vv-columns__item:nth-child(-n+4):hover::after, .vv-columns__item:nth-child(-n+4):focus::after { left: 0; transform: none; }
+.vv-columns__item:nth-last-child(-n+4):hover::after, .vv-columns__item:nth-last-child(-n+4):focus::after { right: 0; left: auto; transform: none; }
+.vv-columns__axis { display: flex; justify-content: space-between; margin-top: 6px; font-size: 11.5px; color: var(--vv-muted); }
+.vv-chart-data { margin-top: 10px; }
+.vv-chart-data summary { font-size: 12.5px; color: var(--vv-muted); cursor: pointer; }
+.vv-chart-data table { display: block; max-width: 420px; max-height: 260px; overflow: auto; margin: 8px 0 0; }
+.vv-bar { margin-bottom: 12px; }
+.vv-bar__text { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 4px; line-height: 1.5; }
+.vv-bar__text span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vv-bar__text b { flex: none; color: var(--vv-text); }
+.vv-bar__track { height: 8px; border-radius: 4px; background: var(--vv-hover); }
+.vv-bar__track i { display: block; height: 100%; border-radius: 4px; background: var(--vv-primary); }
+.vv-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+.vv-tabs a { padding: 7px 14px; border: 1px solid var(--vv-border); border-radius: 999px; background: var(--vv-card); color: var(--vv-text); font-weight: 600; }
+.vv-tabs a.active { border-color: var(--vv-primary); background: var(--vv-primary); color: #fff; }
+.vv-filter { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.vv-filter__presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.vv-filter__dates { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+.vv-card .vv-filter__dates label { width: auto; margin: 0; }
+.vv-note { margin: 12px 0 0; font-size: 12.5px; color: var(--vv-muted); }
+@media print {
+    .vv-tabs, .vv-filter, .vv-chart-data, .vv-toolbar, .vv-tablefoot { display: none !important; }
+    .vv-columns__plot, .vv-bar__track, .vv-bar__track i, .vv-columns__item i { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

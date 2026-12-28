@@ -3,6 +3,7 @@
     $menu = [
         '' => [
             ['admin.dashboard', 'admin.dashboard', 'fa-dashboard', 'dashboard'],
+            ['admin.report.index', 'admin.report.*', 'fa-bar-chart', 'reports'],
         ],
         'orders' => [
             ['admin.order.index', 'admin.order.*', 'fa-shopping-cart', 'orders'],
@@ -55,7 +56,7 @@
     <link href="{{ asset('admin/assets/plugins/datatable/css/dataTables.bootstrap5.css') }}" rel="stylesheet">
     <link href="{{ asset('admin/assets/plugins/datatable/css/buttons.bootstrap5.min.css') }}" rel="stylesheet">
     <link href="{{ asset('admin/assets/plugins/datatable/responsive.bootstrap5.min.css') }}" rel="stylesheet">
-    <link href="{{ asset('admin/vv/admin.css') }}?v=7" rel="stylesheet">
+    <link href="{{ asset('admin/vv/admin.css') }}?v=8" rel="stylesheet">
     @livewireStyles
     @stack('styles')
 
@@ -179,7 +180,7 @@
     <script src="{{ asset('admin/assets/plugins/datatable/js/buttons.html5.min.js') }}"></script>
     <script src="{{ asset('admin/assets/plugins/datatable/js/buttons.print.min.js') }}"></script>
     <script src="{{ asset('admin/assets/plugins/datatable/js/buttons.colVis.min.js') }}"></script>
-    <script src="{{ asset('admin/vv/admin.js') }}?v=3"></script>
+    <script src="{{ asset('admin/vv/admin.js') }}?v=4"></script>
     @livewireScripts
     @stack('scripts')
 </body>
