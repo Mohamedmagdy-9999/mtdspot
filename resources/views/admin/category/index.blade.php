@@ -47,7 +47,7 @@
                             <td>{{ $category->name_en }}</td>
                             <td>
                                 <div class="d-flex gap-2">
-                                    <a href="{{ route('admin.category.edit', $category->id) }}" class="btn btn-sm btn-primary"><i class="fa fa-pencil"></i> {{ trans('main.edit') }}</a>
+                                    @include('admin.partials.row-actions', ['edit' => route('admin.category.edit', $category->id), 'delete' => route('admin.category.destroy', $category->id), 'name' => $category->name_ar])
                                 </div>
                             </td>
                         </tr>

@@ -41,7 +41,7 @@
                             <td>{{ $item->name_en }}</td>
                             <td>
                                 <div class="d-flex gap-2">
-                                    <a href="{{ route('admin.governorate.edit', $item->id) }}" class="btn btn-sm btn-primary"><i class="fa fa-pencil"></i> {{ trans('main.edit') }}</a>
+                                    @include('admin.partials.row-actions', ['edit' => route('admin.governorate.edit', $item->id), 'delete' => route('admin.governorate.destroy', $item->id), 'name' => $item->name_ar])
                                 </div>
                             </td>
                         </tr>

@@ -27,7 +27,8 @@
                             <td><span class="status-badge {{ $user->status == 0 ? 'active-status' : 'inactive-status' }}">{{ $user->status == 0 ? trans('main.active') : trans('main.not_active') }}</span></td>
                             <td>
                                 <div class="d-flex gap-2">
-                                    <form action="{{ $user->status == 0 ? route('admin.suspend_user', $user->id) : route('admin.user.update', $user->id) }}" method="POST" data-confirm="{{ $user->status == 0 ? trans('main.suspend') : trans('main.activate') }}: {{ $user->name }}">
+                                    @include('admin.partials.row-actions', ['edit' => route('admin.user.edit', $user->id), 'delete' => route('admin.user.destroy', $user->id), 'name' => $user->name])
+                                    <form action="{{ $user->status == 0 ? route('admin.suspend_user', $user->id) : route('admin.activate_user', $user->id) }}" method="POST" data-confirm="{{ $user->status == 0 ? trans('main.suspend') : trans('main.activate') }}: {{ $user->name }}">
                                         @csrf
                                         @method('PUT')
                                         <button type="submit" class="btn btn-sm {{ $user->status == 0 ? 'btn-danger' : 'btn-success' }}">{{ $user->status == 0 ? trans('main.suspend') : trans('main.activate') }}</button>

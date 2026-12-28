@@ -117,13 +117,19 @@ class ColorController extends Controller
      */
     public function destroy($id)
     {
-            $color = Color::findOrFail($id);
-           
-            $log = new Log();
-            $log->username = auth()->user()->name;
-            $log->details = "حذف لون" .' '. $color->name;
-            $log->save();
-            $color->delete();
-            return back()->with('message', trans('main.deleted_successfully'));
+        $color = Color::findOrFail($id);
+
+        // Used by products or past orders
+        if (\DB::table('product_colors')->where('color_id', $id)->exists() || \App\Models\UserPurchaseDetail::where('color_id', $id)->exists()) {
+            return back()->with('error', trans('main.cannot_delete_used'));
+        }
+
+        $log = new Log();
+        $log->username = auth()->guard('admin')->user()->name;
+        $log->details = "حذف لون" . ' ' . $color->name;
+        $log->save();
+        $color->delete();
+
+        return back()->with('message', trans('main.deleted_successfully'));
     }
 }

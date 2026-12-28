@@ -58,6 +58,7 @@
                         <th>{{ trans('main.unit_price') }}</th>
                         <th>{{ trans('main.quantity') }}</th>
                         <th class="text-end">{{ trans('main.line_total') }}</th>
+                        @if($pending)<th class="vv-col-actions">{{ trans('main.action') }}</th>@endif
                     </tr>
                 </thead>
                 <tbody>
@@ -92,6 +93,16 @@
                                 @endif
                             </td>
                             <td class="text-end fw-bold" dir="ltr">{{ number_format((float) $detail->quantity * (float) $detail->price, 2) }}</td>
+                            @if($pending)
+                                <td class="vv-col-actions">
+                                    <div class="d-flex gap-2">
+                                        <button type="button" class="vv-icon-btn" title="{{ trans('main.edit') }}" aria-label="{{ trans('main.edit') }}" onclick="this.closest('tr').querySelector('.vv-qty').select()"><i class="fa fa-pencil"></i></button>
+                                        @if($order->details->count() > 1)
+                                            <button type="submit" form="remove-line-{{ $detail->id }}" class="vv-icon-btn vv-icon-btn--danger" title="{{ trans('main.delete') }}" aria-label="{{ trans('main.delete') }}"><i class="fa fa-trash"></i></button>
+                                        @endif
+                                    </div>
+                                </td>
+                            @endif
                         </tr>
                     @empty
                         <tr><td colspan="5" class="vv-empty">{{ trans('main.no_items') }}</td></tr>
@@ -113,6 +124,12 @@
                     <button type="submit" class="btn btn-outline-primary"><i class="fa fa-save"></i> {{ trans('main.save_quantities') }}</button>
                 </div>
             </form>
+            @foreach($order->details as $detail)
+                <form id="remove-line-{{ $detail->id }}" action="{{ route('admin.order.removeItem', [$order->id, $detail->id]) }}" method="POST" data-confirm="{{ trans('main.confirm_delete') }} {{ $named($detail->product) }}">
+                    @csrf
+                    @method('DELETE')
+                </form>
+            @endforeach
         @else
             <small class="text-muted d-block mt-3"><i class="fa fa-info-circle"></i> {{ trans('main.only_pending_editable') }}</small>
         @endif

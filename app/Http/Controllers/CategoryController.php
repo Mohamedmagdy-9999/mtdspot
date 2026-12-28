@@ -125,13 +125,19 @@ class CategoryController extends Controller
      */
     public function destroy($id)
     {
-        $category =  Category::findOrFail($id);
-    
+        $category = Category::findOrFail($id);
+
+        // Deleting it would also delete its products and their order lines
+        if (\App\Models\Product::where('category_id', $id)->exists() || \App\Models\UserPurchaseDetail::where('category_id', $id)->exists()) {
+            return back()->with('error', trans('main.cannot_delete_used'));
+        }
+
         $log = new Log();
         $log->username = auth()->guard('admin')->user()->name;
-        $log->details = "حذف القسم" . ' '. $category->name_ar;
+        $log->details = "حذف القسم" . ' ' . $category->name_ar;
         $log->save();
         $category->delete();
+
         return back()->with('message', trans('main.deleted_successfully'));
     }
 }

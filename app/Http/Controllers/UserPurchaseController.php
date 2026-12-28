@@ -82,9 +82,63 @@ class UserPurchaseController extends Controller
      * @param  \App\Models\UserPurchase  $userPurchase
      * @return \Illuminate\Http\Response
      */
-    public function destroy(UserPurchase $userPurchase)
+    public function destroy($id)
     {
-        //
+        $order = UserPurchase::findOrFail($id);
+
+        // Started orders are kept as a record
+        if ($order->order_status !== 'pending') {
+            return back()->with('error', trans('main.only_pending_editable'));
+        }
+
+        DB::transaction(function () use ($order) {
+            $order->details()->delete();
+            $order->delete();
+            $this->log('حذف الطلب ' . $order->id);
+        });
+
+        return redirect()->route('admin.order.index')->with('message', trans('main.deleted_successfully'));
+    }
+
+    // Remove one line from a pending order. The last line stays: delete the whole order instead.
+    public function removeItem($id, $item)
+    {
+        $order = UserPurchase::findOrFail($id);
+
+        if ($order->order_status !== 'pending' || $order->details()->count() < 2) {
+            return back()->with('error', trans('main.only_pending_editable'));
+        }
+
+        DB::transaction(function () use ($order, $item) {
+            $order->details()->findOrFail($item)->delete();
+            $this->updateTotals($order);
+            $this->log('حذف منتج من الطلب ' . $order->id);
+        });
+
+        return back()->with('message', trans('main.deleted_successfully'));
+    }
+
+    private function updateTotals(UserPurchase $order)
+    {
+        $total = $order->details()->get()->sum(function ($detail) {
+            return (float) $detail->quantity * (float) $detail->price;
+        });
+
+        // Keep the same coupon discount rate on the new total
+        if ($order->total_after_coupon !== null && (float) $order->total > 0) {
+            $order->total_after_coupon = round($total * (float) $order->total_after_coupon / (float) $order->total, 2);
+        }
+
+        $order->total = $total;
+        $order->save();
+    }
+
+    private function log($details)
+    {
+        $log = new Log();
+        $log->username = auth()->guard('admin')->user()->name;
+        $log->details = $details;
+        $log->save();
     }
 
     public function start_order(Request $request, $id)

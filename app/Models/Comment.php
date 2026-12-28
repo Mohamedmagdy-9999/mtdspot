@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Schema;
 
 class Comment extends Model
 {
@@ -14,14 +15,14 @@ class Comment extends Model
 
     // نضيفهم دايمًا كـ attributes
     protected $appends = ['user_name', 'user_image'];
-    protected $hidden = ['user'];
+    protected $hidden = ['user', 'reviewer_name'];
 
     /** Customer review as shown publicly: no email, phone or ids of the user. */
     public function toPublicReview()
     {
         return [
             'id' => $this->id,
-            'user_name' => $this->user->name ?? 'Customer',
+            'user_name' => $this->user_name ?? 'Customer',
             'user_image' => optional($this->user)->image ? $this->user->image_url : null,
             'product_id' => $this->product_id,
             'product_name_ar' => $this->product->name_ar ?? null,
@@ -29,6 +30,11 @@ class Comment extends Model
             'rate' => (int) $this->rate,
             'comment' => $this->comment,
         ];
+    }
+
+    public static function canAddManually()
+    {
+        return Schema::hasColumn('comments', 'reviewer_name');
     }
 
     public function user()
@@ -44,7 +50,8 @@ class Comment extends Model
     // اسم اليوزر
     public function getUserNameAttribute()
     {
-        return $this->user ? $this->user->name : null;
+        // Reviews added by the admin have a typed name and no user
+        return $this->user ? $this->user->name : $this->reviewer_name;
     }
 
     // صورة اليوزر

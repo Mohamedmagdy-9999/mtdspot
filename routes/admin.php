@@ -23,6 +23,12 @@
           Route::resource('product', 'ProductController');
           Route::resource('expert-review', 'ExpertReviewController')->except(['create', 'show']);
           Route::get('reviews', 'ReviewController@index')->name('review.index');
+          Route::post('reviews', 'ReviewController@store')->name('review.store');
+          Route::get('reviews/{id}/edit', 'ReviewController@edit')->name('review.edit');
+          Route::put('reviews/{id}', 'ReviewController@update')->name('review.update');
+          Route::delete('reviews/{id}', 'ReviewController@destroy')->name('review.destroy');
+          Route::delete('order/{id}/item/{item}', 'UserPurchaseController@removeItem')->name('order.removeItem');
+          Route::put('activate/{id}', 'UserController@activate')->name('activate_user');
           Route::put('reviews/{id}/toggle', 'ReviewController@toggle')->name('review.toggle');
           Route::resource('order', 'UserPurchaseController');
           Route::put('orders/{id}/update-quantity', 'UserPurchaseController@updateQuantity')
@@ -50,6 +56,10 @@
 
             Route::get('/abandoned-carts/{id}', 'AbandonedCartController@show')
                 ->name('abandoned-carts.show');
+            Route::put('/abandoned-carts/{id}', 'AbandonedCartController@update')->name('abandoned-carts.update');
+            Route::delete('/abandoned-carts/{id}', 'AbandonedCartController@destroy')->name('abandoned-carts.destroy');
+            Route::delete('/abandoned-carts/{id}/item/{item}', 'AbandonedCartController@removeItem')
+                ->name('abandoned-carts.removeItem');
       });
       
       

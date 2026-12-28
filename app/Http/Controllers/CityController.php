@@ -127,12 +127,19 @@ class CityController extends Controller
      */
     public function destroy($id)
     {
-        $item =  City::findOrFail($id);
-    
+        $item = City::findOrFail($id);
+
+        // Used by customer addresses
+        if (\App\Models\UserAddress::where('city_id', $id)->exists()) {
+            return back()->with('error', trans('main.cannot_delete_used'));
+        }
+
         $log = new Log();
         $log->username = auth()->guard('admin')->user()->name;
-        $log->details = "حذف المدينة" . ' '. $item->name_ar;
+        $log->details = "حذف المدينة" . ' ' . $item->name_ar;
         $log->save();
+        $item->delete();
+
         return back()->with('message', trans('main.deleted_successfully'));
     }
 }

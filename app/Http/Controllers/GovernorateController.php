@@ -113,12 +113,19 @@ class GovernorateController extends Controller
      */
     public function destroy($id)
     {
-        $item =  Governorate::findOrFail($id);
-    
+        $item = Governorate::findOrFail($id);
+
+        // Used by cities or customer addresses
+        if (\App\Models\City::where('governorate_id', $id)->exists() || \App\Models\UserAddress::where('governorate_id', $id)->exists()) {
+            return back()->with('error', trans('main.cannot_delete_used'));
+        }
+
         $log = new Log();
         $log->username = auth()->guard('admin')->user()->name;
-        $log->details = "حذف المحافظة" . ' '. $item->name_ar;
+        $log->details = "حذف المحافظة" . ' ' . $item->name_ar;
         $log->save();
+        $item->delete();
+
         return back()->with('message', trans('main.deleted_successfully'));
     }
 }

@@ -60,7 +60,7 @@
                         <td>{{ $cart->items->sum('quantity') }}</td>
                         <td class="fw-bold">{{ number_format($cartTotal, 2) }} {{ trans('main.le') }}</td>
                         <td dir="ltr">{{ optional($cart->updated_at)->format('Y-m-d h:i A') }}</td>
-                        <td class="vv-col-actions"><a href="{{ route('admin.abandoned-carts.show', $cart->id) }}" class="btn btn-sm btn-light"><i class="fa fa-eye"></i> {{ trans('main.view_details') }}</a></td>
+                        <td class="vv-col-actions">@include('admin.partials.row-actions', ['edit' => route('admin.abandoned-carts.show', $cart->id), 'delete' => route('admin.abandoned-carts.destroy', $cart->id), 'name' => $user->name ?? ''])</td>
                     </tr>
                 @empty
                     <tr>

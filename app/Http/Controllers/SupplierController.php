@@ -146,9 +146,22 @@ class SupplierController extends Controller
      * @param  \App\Models\Supplier  $supplier
      * @return \Illuminate\Http\Response
      */
-    public function destroy(Supplier $supplier)
+    public function destroy($id)
     {
-        //
+        $supplier = Supplier::findOrFail($id);
+
+        // Deleting it would also delete its products and order lines
+        if (\App\Models\Product::where('supplier_id', $id)->exists() || \App\Models\UserPurchaseDetail::where('supplier_id', $id)->exists()) {
+            return back()->with('error', trans('main.cannot_delete_used'));
+        }
+
+        $log = new Log();
+        $log->username = auth()->guard('admin')->user()->name;
+        $log->details = "حذف المورد" . ' ' . $supplier->name;
+        $log->save();
+        $supplier->delete();
+
+        return back()->with('message', trans('main.deleted_successfully'));
     }
 
     public function supplier_order_products()

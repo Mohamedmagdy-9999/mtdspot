@@ -41,7 +41,7 @@
                             <td><span style="display:inline-block;width:28px;height:28px;border-radius:50%;border:1px solid var(--vv-border);background:{{ $color->color }}"></span></td>
                             <td>
                                 <div class="d-flex gap-2">
-                                    <a href="{{ route('admin.color.edit', $color->id) }}" class="btn btn-sm btn-primary"><i class="fa fa-pencil"></i> {{ trans('main.edit') }}</a>
+                                    @include('admin.partials.row-actions', ['edit' => route('admin.color.edit', $color->id), 'delete' => route('admin.color.destroy', $color->id), 'name' => $color->name])
                                 </div>
                             </td>
                         </tr>

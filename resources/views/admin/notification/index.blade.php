@@ -48,11 +48,7 @@
                         <td class="fw-bold">{{ $item->name }}</td>
                         <td class="vv-clamp">{{ $item->desc }}</td>
                         <td>
-                            <form action="{{ route('admin.notifications.destroy', $item->id) }}" method="POST">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-sm btn-danger"><i class="fa fa-trash"></i> {{ trans('main.delete') }}</button>
-                            </form>
+                            @include('admin.partials.row-actions', ['edit' => route('admin.notifications.edit', $item->id), 'delete' => route('admin.notifications.destroy', $item->id), 'name' => $item->name])
                         </td>
                     </tr>
                 @endforeach

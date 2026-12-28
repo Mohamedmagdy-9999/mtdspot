@@ -91,7 +91,7 @@
             <div data-panel-content="reviews" hidden>
                 @forelse($reviews as $review)
                     <div class="review">
-                        <strong>{{ $review->user->name ?? 'Customer' }}</strong>
+                        <strong>{{ $review->user_name ?? 'Customer' }}</strong>
                         <div>
                             @for($i = 1; $i <= 5; $i++)
                                 <i class="{{ $i <= $review->rate ? 'fas' : 'far' }} fa-star"></i>

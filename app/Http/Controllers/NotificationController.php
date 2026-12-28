@@ -77,9 +77,11 @@ class NotificationController extends Controller
      * @param  \App\Models\Notification  $notification
      * @return \Illuminate\Http\Response
      */
-    public function edit(Notification $notification)
+    public function edit($id)
     {
-        //
+        $item = Notification::findOrFail($id);
+
+        return view('admin.notification.edit', compact('item'));
     }
 
     /**
@@ -89,9 +91,20 @@ class NotificationController extends Controller
      * @param  \App\Models\Notification  $notification
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, Notification $notification)
+    public function update(Request $request, $id)
     {
-        //
+        $data = $request->validate(['name' => 'required|string', 'desc' => 'required|string']);
+        $item = Notification::findOrFail($id);
+        $item->name = $data['name'];
+        $item->desc = $data['desc'];
+        $item->save();
+
+        $log = new Log();
+        $log->username = auth()->guard('admin')->user()->name;
+        $log->details = "تعديل الاشعار" . ' ' . $item->name;
+        $log->save();
+
+        return redirect()->route('admin.notifications.index')->with('message', trans('main.updated_successfully'));
     }
 
     /**

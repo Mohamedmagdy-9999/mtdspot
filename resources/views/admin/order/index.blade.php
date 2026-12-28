@@ -47,17 +47,7 @@
                             {{ optional($order->created_at)->format('Y-m-d') }}
                             <small class="text-muted d-block">{{ optional($order->created_at)->format('h:i A') }}</small>
                         </td>
-                        <td>
-                            <div class="d-flex gap-2">
-                                <a href="{{ route('admin.order.show', $order->id) }}" class="vv-icon-btn" title="{{ trans('main.details') }}" aria-label="{{ trans('main.details') }}"><i class="fa fa-eye"></i></a>
-                                @if($order->order_status == 'pending')
-                                    <form action="{{ route('admin.start_order', $order->id) }}" method="POST" data-confirm="{{ trans('main.start_order_confirm') }}">
-                                        @csrf
-                                        <button type="submit" class="btn btn-sm btn-primary"><i class="fa fa-play"></i> {{ trans('main.start_order') }}</button>
-                                    </form>
-                                @endif
-                            </div>
-                        </td>
+                        <td>@include('admin.partials.order-actions')</td>
                     </tr>
                 @endforeach
             </tbody>

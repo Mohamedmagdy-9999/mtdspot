@@ -70,7 +70,7 @@
                         <td>{{ number_format((float) $order->total, 2) }}</td>
                         <td>@include('admin.partials.order-status', ['status' => $order->order_status])</td>
                         <td>{{ optional($order->created_at)->format('Y-m-d h:i A') }}</td>
-                        <td><a href="{{ route('admin.order.show', $order->id) }}" class="btn btn-sm btn-light"><i class="fa fa-eye"></i></a></td>
+                        <td>@include('admin.partials.order-actions')</td>
                     </tr>
                 @empty
                     <tr><td colspan="6" class="vv-empty">{{ trans('main.no_orders_yet') }}</td></tr>

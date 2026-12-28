@@ -60,4 +60,50 @@ class AbandonedCartController extends Controller
 
         return view('admin.abandoned-carts.show', compact('cart'));
     }
+
+    public function update(Request $request, $id)
+    {
+        $data = $request->validate([
+            'quantities'   => 'required|array',
+            'quantities.*' => 'required|integer|min:1|max:99',
+        ]);
+        $cart = Cart::findOrFail($id);
+
+        // Only open items of this cart
+        foreach ($cart->items as $item) {
+            if (isset($data['quantities'][$item->id])) {
+                $item->update(['quantity' => $data['quantities'][$item->id]]);
+            }
+        }
+        $this->log('تعديل سلة رقم ' . $cart->id);
+
+        return back()->with('message', trans('main.updated_successfully'));
+    }
+
+    // Empties the bag. Items already ordered are kept.
+    public function destroy($id)
+    {
+        $cart = Cart::findOrFail($id);
+        $cart->items()->delete();
+        $this->log('حذف سلة رقم ' . $cart->id);
+
+        return redirect()->route('admin.abandoned-carts.index')->with('message', trans('main.deleted_successfully'));
+    }
+
+    public function removeItem($id, $item)
+    {
+        $cart = Cart::findOrFail($id);
+        $cart->items()->findOrFail($item)->delete();
+        $this->log('حذف منتج من سلة رقم ' . $cart->id);
+
+        return back()->with('message', trans('main.deleted_successfully'));
+    }
+
+    private function log($details)
+    {
+        $log = new \App\Models\Log();
+        $log->username = auth()->guard('admin')->user()->name;
+        $log->details = $details;
+        $log->save();
+    }
 }

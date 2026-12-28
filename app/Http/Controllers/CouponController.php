@@ -133,12 +133,19 @@ class CouponController extends Controller
      */
     public function destroy($id)
     {
-        $coupon =  Coupon::findOrFail($id);
+        $coupon = Coupon::findOrFail($id);
+
+        // Past orders keep their coupon
+        if (\App\Models\UserPurchase::where('coupon_id', $id)->exists()) {
+            return back()->with('error', trans('main.cannot_delete_used'));
+        }
+
         $log = new Log();
         $log->username = auth()->guard('admin')->user()->name;
-        $log->details = "حذف كوبون" .' '. $coupon->code;
+        $log->details = "حذف كوبون" . ' ' . $coupon->code;
         $log->save();
         $coupon->delete();
+
         return back()->with('message', trans('main.deleted_successfully'));
     }
 }

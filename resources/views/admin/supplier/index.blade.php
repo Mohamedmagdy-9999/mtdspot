@@ -113,7 +113,7 @@
                         <td class="text-wrap">{{ $supplier->address }}</td>
                         <td>{{ $supplier->sheet_name }}</td>
                         <td><span class="status-badge {{ $supplier->status == 0 ? 'active-status' : 'inactive-status' }}">{{ $supplier->status == 0 ? trans('main.active') : trans('main.not_active') }}</span></td>
-                        <td><a href="{{ route('admin.supplier.edit', $supplier->id) }}" class="btn btn-sm btn-primary"><i class="fa fa-pencil"></i> {{ trans('main.edit') }}</a></td>
+                        <td>@include('admin.partials.row-actions', ['edit' => route('admin.supplier.edit', $supplier->id), 'delete' => route('admin.supplier.destroy', $supplier->id), 'name' => $supplier->name])</td>
                     </tr>
                 @endforeach
             </tbody>

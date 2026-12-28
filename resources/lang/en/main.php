@@ -251,4 +251,11 @@ return [
     'add_supplier' => 'Add supplier',
     'sheet_name' => 'Sheet name',
     'notifications_desc' => 'Create and manage notifications.',
+    'add_review' => 'Add review',
+    'reviewer_name' => 'Reviewer name',
+    'add_review_hint' => 'For feedback a customer really gave you, for example by message or in the shop.',
+    'show_on_home' => 'Show on the home page',
+    'added_by_admin' => 'Added by admin',
+    'review_update_needed' => 'The database needs an update before reviews can be added.',
+    'cannot_delete_used' => 'This cannot be deleted because other records use it.',
 ];

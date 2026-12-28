@@ -64,7 +64,7 @@
                             <td>{{ $item->delivery_days }}</td>
                             <td>
                                 <div class="d-flex gap-2">
-                                    <a href="{{ route('admin.city.edit', $item->id) }}" class="btn btn-sm btn-primary"><i class="fa fa-pencil"></i> {{ trans('main.edit') }}</a>
+                                    @include('admin.partials.row-actions', ['edit' => route('admin.city.edit', $item->id), 'delete' => route('admin.city.destroy', $item->id), 'name' => $item->name_ar])
                                 </div>
                             </td>
                         </tr>
