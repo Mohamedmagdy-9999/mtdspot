@@ -1,6 +1,8 @@
 @php
     $selected = old('product_id', $slider->exists ? $slider->products->pluck('id')->all() : []);
     $nameField = app()->getLocale() === 'ar' ? 'name_ar' : 'name_en';
+    // A product named in only one language must not show as a blank option
+    $otherField = $nameField === 'name_ar' ? 'name_en' : 'name_ar';
 @endphp
 <div class="row g-3">
     <div class="col-md-6">
@@ -38,15 +40,15 @@
         <select id="category_filter" class="form-select">
             <option value="">{{ trans('main.all_categories') }}</option>
             @foreach($categories as $category)
-                <option value="{{ $category->id }}">{{ $category->$nameField ?: $category->name_ar }}</option>
+                <option value="{{ $category->id }}">{{ $category->$nameField ?: $category->$otherField }}</option>
             @endforeach
         </select>
     </div>
     <div class="col-md-8">
         <label class="form-label" for="product_id">{{ trans('main.offer_products') }}</label>
-        <select id="product_id" name="product_id[]" multiple class="form-control select2-show-search form-select">
+        <select id="product_id" name="product_id[]" multiple class="form-control select2-show-search form-select" data-placeholder="{{ trans('main.select_products') }}">
             @foreach($products as $product)
-                <option value="{{ $product->id }}" data-category="{{ $product->category_id }}" {{ in_array($product->id, $selected) ? 'selected' : '' }}>{{ $product->$nameField ?: $product->name_ar }}</option>
+                <option value="{{ $product->id }}" data-category="{{ $product->category_id }}" {{ in_array($product->id, $selected) ? 'selected' : '' }}>{{ $product->$nameField ?: $product->$otherField }}</option>
             @endforeach
         </select>
     </div>
@@ -66,6 +68,9 @@ $(function () {
     var filter = document.getElementById('category_filter');
     var select = document.getElementById('product_id');
     var options = Array.prototype.slice.call(select.options);
+
+    // Keep the list open so several items can be picked one after another
+    $(select).select2({ width: '100%', closeOnSelect: false, placeholder: select.dataset.placeholder });
 
     filter.addEventListener('change', function () {
         // Items already chosen stay in the list, so changing the category never drops them

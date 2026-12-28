@@ -33,6 +33,12 @@
             <section class="section" id="offer-items">
                 <div class="section__head">
                     <h2>In this offer</h2>
+                    @if($slider->products->isNotEmpty())
+                        <div class="offer__actions">
+                            <button type="button" class="btn btn--primary" id="offer-add"><i class="fas fa-bag-shopping"></i> Add offer to bag</button>
+                            <button type="button" class="btn btn--outline" id="offer-favorite" aria-pressed="false"><i class="far fa-heart"></i> <span>Save offer</span></button>
+                        </div>
+                    @endif
                 </div>
                 <div class="grid grid--products">
                     @forelse($slider->products as $product)
@@ -60,6 +66,65 @@
 @endsection
 
 @push('scripts')
+<script>
+// Add or save every item of the offer at once
+(function () {
+    const addButton = document.getElementById('offer-add');
+    const favoriteButton = document.getElementById('offer-favorite');
+    if (!addButton) return;
+
+    const ids = @json($slider->products->pluck('id'));
+    let missing = ids;
+
+    async function refresh() {
+        if (!VV.auth) return;
+        const saved = ((await VV.request(VV.urls.favorites)).data || []).map((product) => Number(product.id));
+        missing = ids.filter((id) => !saved.includes(Number(id)));
+        const all = missing.length === 0;
+        favoriteButton.setAttribute('aria-pressed', all);
+        favoriteButton.querySelector('i').className = (all ? 'fas' : 'far') + ' fa-heart';
+        favoriteButton.querySelector('span').textContent = all ? 'Saved' : 'Save offer';
+    }
+
+    async function run(button, action) {
+        if (!VV.auth) {
+            window.location.href = VV.urls.login;
+            return;
+        }
+        button.disabled = true;
+        try {
+            await action();
+        } catch (error) {
+            VV.fail();
+        }
+        button.disabled = false;
+    }
+
+    addButton.addEventListener('click', () => run(addButton, async () => {
+        for (const id of ids) {
+            await VV.request(VV.urls.addToCart, 'POST', { product_id: id, quantity: 1 });
+        }
+        VV.toast('The offer items are in your bag', { link: VV.urls.cart, linkText: 'View bag' });
+        await VV.refreshCart();
+    }));
+
+    favoriteButton.addEventListener('click', () => run(favoriteButton, async () => {
+        await refresh();
+        // The endpoint toggles: save only what is not saved yet, or remove all when everything is saved
+        const removing = missing.length === 0;
+        for (const id of removing ? ids : missing) {
+            await VV.request(VV.urls.toggleFavorite, 'POST', { product_id: id });
+        }
+        VV.toast(removing ? 'Removed from your wishlist' : 'Saved to your wishlist');
+        await VV.refreshFavorites();
+        await refresh();
+    }));
+
+    // A heart on one of the cards was used
+    document.addEventListener('favorites:changed', () => refresh().catch(() => {}));
+    refresh().catch(() => {});
+})();
+</script>
 <script>
 (function () {
     const timer = document.querySelector('.countdown');

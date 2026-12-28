@@ -183,4 +183,5 @@ return [
     'database_update_needed' => 'The database needs an update before offers can be saved. Open the Slider page and press Update database.',
     'database_updated' => 'Database updated.',
     'database_update_failed' => 'The database was not updated. Send the error number below, or the last error in storage/logs, to your developer.',
+    'select_products' => 'Choose one or more products',
 ];
