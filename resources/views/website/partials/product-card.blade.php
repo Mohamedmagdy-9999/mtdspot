@@ -7,9 +7,11 @@
         <a href="{{ route('single_product', $product->id) }}" tabindex="-1">
             <img src="{{ $image }}" alt="{{ $product->name_en }}" loading="lazy">
         </a>
-        <button type="button" class="icon-btn card__fav" data-favorite="{{ $product->id }}" aria-label="Save to wishlist" aria-pressed="false">
-            <i class="far fa-heart"></i>
-        </button>
+        @if($actions ?? true)
+            <button type="button" class="icon-btn card__fav" data-favorite="{{ $product->id }}" aria-label="Save to wishlist" aria-pressed="false">
+                <i class="far fa-heart"></i>
+            </button>
+        @endif
     </div>
     <div class="card__body">
         <a href="{{ route('single_product', $product->id) }}">
@@ -20,5 +22,7 @@
         @endif
         <div class="card__price">{{ number_format((float) $product->price, 2) }} EGP</div>
     </div>
-    <button type="button" class="btn btn--outline btn--sm btn--block" data-add-to-cart="{{ $product->id }}">Add to bag</button>
+    @if($actions ?? true)
+        <button type="button" class="btn btn--outline btn--sm btn--block" data-add-to-cart="{{ $product->id }}">Add to bag</button>
+    @endif
 </article>

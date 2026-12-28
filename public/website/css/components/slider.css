@@ -54,9 +54,10 @@
     .offer { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; padding-top: 1rem; }
 }
 
-#offer-items .section__head { flex-wrap: wrap; }
+.offer__price { display: flex; align-items: baseline; gap: .75rem; margin-bottom: 1.25rem; }
+.offer__price strong { font-size: 1.7rem; color: var(--pink); }
+.offer__price del { color: var(--muted); }
 .offer__actions { display: flex; flex-wrap: wrap; gap: .6rem; }
 @media (max-width: 600px) {
-    .offer__actions { width: 100%; }
-    .offer__actions .btn { flex: 1; }
+    .offer__actions .btn { flex: 1 0 40%; }
 }

@@ -44,6 +44,27 @@ class Slider extends Model
         return Schema::hasColumn('sliders', 'is_active') && Schema::hasColumn('sliders', 'expire_date');
     }
 
+    // The tables that let a whole offer be bagged, saved and ordered
+    public static function hasShopTables()
+    {
+        return Schema::hasTable('cart_offers') && Schema::hasTable('favorite_offers')
+            && Schema::hasColumn('user_purchase_details', 'slider_id');
+    }
+
+    // What one offer costs: its own price, or the items added up when it has none
+    public function bagPrice()
+    {
+        return round((float) ($this->price ?: $this->products->sum(function ($product) {
+            return (float) $product->price;
+        })), 2);
+    }
+
+    // Stopped, expired and empty offers cannot be bought
+    public function isAvailable()
+    {
+        return $this->is_active && !$this->isExpired() && $this->products->isNotEmpty();
+    }
+
     public function isExpired()
     {
         return $this->expire_date !== null && $this->expire_date->isPast();

@@ -12,7 +12,7 @@
         </button>
     </div>
 
-    @unless(App\Models\Slider::hasOfferColumns())
+    @unless(App\Models\Slider::hasOfferColumns() && App\Models\Slider::hasShopTables())
         <div class="alert alert-warning d-flex flex-wrap align-items-center justify-content-between gap-3">
             <span>{{ trans('main.database_update_needed') }}</span>
             <form action="{{ route('admin.update_database') }}" method="POST">

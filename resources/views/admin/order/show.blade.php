@@ -344,6 +344,9 @@
                                             @else
                                                 {{ $detail->product->name_en ?? '-' }}
                                             @endif
+                                            @if($detail->slider_id)
+                                                <span class="badge bg-primary-transparent d-block mt-1">{{ trans('main.offer') }}: {{ (app()->isLocale('ar') ? optional($detail->slider)->name_ar : optional($detail->slider)->name_en) ?: '#' . $detail->slider_id }}</span>
+                                            @endif
                                         </td>
 
                                         <td>{{ $detail->transefer ?? '-' }}</td>

@@ -96,6 +96,12 @@ Route::middleware('auth')->group(function () {
             return view('website.wishlist');
         })->name('user_wishlist');
     Route::get('myFavorites', 'HomeController@myFavorites')->name('myFavorites');
+
+    // A whole offer as one bag or wishlist item
+    Route::post('offer/{id}/bag', 'HomeController@addOfferToCart')->whereNumber('id')->name('offer.bag');
+    Route::post('offer/{id}/favorite', 'HomeController@toggleFavoriteOffer')->whereNumber('id')->name('offer.favorite');
+    Route::post('cart_offer/update/{id}', 'HomeController@updateCartOffer')->name('cart_offer.update');
+    Route::delete('cart_offer/remove/{id}', 'HomeController@removeCartOffer')->name('cart_offer.remove');
 });
 
 Route::post('admin/log', 'HomeController@log')->name('log');

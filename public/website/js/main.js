@@ -57,7 +57,7 @@
     VV.refreshCart = async function () {
         if (!VV.auth) return;
         const data = await VV.request(VV.urls.cartItems);
-        setBadge('cart', data.items.reduce((sum, item) => sum + Number(item.quantity), 0));
+        setBadge('cart', data.items.concat(data.offers || []).reduce((sum, item) => sum + Number(item.quantity), 0));
     };
 
     function markFavorite(button, isFavorite) {
@@ -72,7 +72,11 @@
         if (!VV.auth) return;
         const data = await VV.request(VV.urls.favorites);
         const ids = (data.data || []).map((product) => String(product.id));
-        setBadge('wishlist', ids.length);
+        const offers = (data.offers || []).map((offer) => String(offer.slider_id));
+        setBadge('wishlist', ids.length + offers.length);
+        document.querySelectorAll('[data-offer-favorite]').forEach((button) => {
+            markFavorite(button, offers.includes(button.dataset.offerFavorite));
+        });
         document.querySelectorAll('[data-favorite]').forEach((button) => {
             markFavorite(button, ids.includes(button.dataset.favorite));
         });
@@ -109,7 +113,39 @@
         }
     };
 
+    // A whole offer is bagged and saved as one item
+    async function offerAction(id, action, message) {
+        if (!VV.auth) {
+            window.location.href = VV.urls.login;
+            return;
+        }
+        try {
+            const data = await VV.request(VV.urls.offer + '/' + id + '/' + action, 'POST');
+            if (data.status !== 200) return VV.toast(data.message, { error: true });
+            message(data);
+        } catch (error) {
+            VV.fail();
+        }
+    }
+
+    VV.addOffer = (id) => offerAction(id, 'bag', () => {
+        VV.toast('Offer added to your bag', { link: VV.urls.cart, linkText: 'View bag' });
+        VV.refreshCart();
+    });
+
+    VV.toggleFavoriteOffer = (id) => offerAction(id, 'favorite', async (data) => {
+        VV.toast(data.data ? 'Saved to your wishlist' : 'Removed from your wishlist');
+        await VV.refreshFavorites();
+        document.dispatchEvent(new CustomEvent('favorites:changed'));
+    });
+
     document.addEventListener('click', (event) => {
+        const addOffer = event.target.closest('[data-offer-add]');
+        if (addOffer) VV.addOffer(addOffer.dataset.offerAdd);
+
+        const favoriteOffer = event.target.closest('[data-offer-favorite]');
+        if (favoriteOffer) VV.toggleFavoriteOffer(favoriteOffer.dataset.offerFavorite);
+
         const add = event.target.closest('[data-add-to-cart]');
         if (add) {
             const input = add.dataset.quantityInput && document.querySelector(add.dataset.quantityInput);

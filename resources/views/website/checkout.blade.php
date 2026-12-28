@@ -130,6 +130,8 @@
     const buttons = document.querySelectorAll('[data-place-order]');
     const form = $('address-form');
     let cartItems = [];
+    let cartOffers = [];
+    let productsSubtotal = 0;
     let subtotal = 0;
     let discount = 0;
     let appliedCoupon = null;
@@ -149,12 +151,17 @@
     async function loadItems() {
         const data = await VV.request(VV.urls.cartItems);
         cartItems = data.items || [];
-        if (!cartItems.length) {
+        cartOffers = (data.offers || []).filter((offer) => offer.available);
+        const lines = cartItems.concat(cartOffers.map((offer) => ({
+            product_image: offer.image, product_name: offer.name, price: offer.price, quantity: offer.quantity
+        })));
+        if (!lines.length) {
             window.location.href = VV.urls.cart;
             return;
         }
-        subtotal = cartItems.reduce((sum, item) => sum + item.quantity * item.price, 0);
-        $('checkout-items').innerHTML = cartItems.map((item) => `
+        productsSubtotal = cartItems.reduce((sum, item) => sum + item.quantity * item.price, 0);
+        subtotal = lines.reduce((sum, item) => sum + item.quantity * item.price, 0);
+        $('checkout-items').innerHTML = lines.map((item) => `
             <div class="mini">
                 <span class="mini__image"><img src="${VV.escape(item.product_image)}" alt=""><b>${VV.escape(item.quantity)}</b></span>
                 <span>${VV.escape(item.product_name)}</span>
@@ -248,8 +255,10 @@
 
         try {
             const res = await VV.request(@json(route('create_order')), 'POST', {
-                total: subtotal,
-                total_after_coupon: subtotal - discount,
+                // Products only: the server prices the offers and adds them
+                total: productsSubtotal,
+                total_after_coupon: productsSubtotal * (appliedCoupon ? 0.9 : 1),
+                offers: cartOffers.map((offer) => offer.id),
                 status: document.querySelector('input[name="status"]:checked').value,
                 service: 0,
                 code: appliedCoupon,
@@ -271,7 +280,7 @@
                 VV.refreshCart();
                 return;
             }
-            VV.fail();
+            res.status === 400 ? VV.toast(res.message, { error: true }) : VV.fail();
         } catch (error) {
             VV.fail();
         }

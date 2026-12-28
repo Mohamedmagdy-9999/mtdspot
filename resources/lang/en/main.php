@@ -180,7 +180,7 @@ return [
     'filter_by_category' => 'Filter items by category',
     'all_categories' => 'All categories',
     'update_database' => 'Update database',
-    'database_update_needed' => 'The database needs an update before offers can be saved. Open the Slider page and press Update database.',
+    'database_update_needed' => 'The database needs an update for offers to work. Open the Slider page and press Update database.',
     'database_updated' => 'Database updated.',
     'database_update_failed' => 'The database was not updated. Send the error number below, or the last error in storage/logs, to your developer.',
     'offer' => 'Offer',

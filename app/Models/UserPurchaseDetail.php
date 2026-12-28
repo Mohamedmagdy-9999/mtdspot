@@ -11,8 +11,15 @@ class UserPurchaseDetail extends Model
 
     protected $guarded  = [];
 
-    protected $hidden = ['product','color'];
+    // slider_id is for the admin order page only, so API responses keep their shape
+    protected $hidden = ['product','color','slider_id','slider'];
     protected $appends = ['product_name','product_images_url','color_name','product_code','product_stock'];
+    // The offer this line was bought in, if any
+    public function slider()
+    {
+        return $this->belongsTo(Slider::class);
+    }
+
     public function product()
     {
         return $this->belongsTo(Product::class,'product_id');

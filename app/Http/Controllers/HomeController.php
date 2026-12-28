@@ -27,6 +27,8 @@ use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Coupon;
 use App\Models\UserCoupon;
+use App\Models\CartOffer;
+use App\Models\FavoriteOffer;
 use Stevebauman\Location\Facades\Location;
 class HomeController extends Controller
 {
@@ -59,8 +61,106 @@ class HomeController extends Controller
     {
         $slider = Slider::with('products')->findOrFail($id);
         $live = $slider->is_active && !$slider->isExpired();
+        $canShop = $live && $slider->products->isNotEmpty() && Slider::hasShopTables();
 
-        return view('website.offer', compact('slider', 'live'));
+        return view('website.offer', compact('slider', 'live', 'canShop'));
+    }
+
+    // A whole offer goes in the bag as one item
+    public function addOfferToCart($id)
+    {
+        abort_unless(Slider::hasShopTables(), 404);
+        $slider = Slider::with('products')->findOrFail($id);
+
+        if (!$slider->isAvailable()) {
+            return response()->json(['status' => 400, 'message' => 'This offer has ended']);
+        }
+
+        $item = CartOffer::firstOrNew(['user_id' => auth()->id(), 'slider_id' => $slider->id]);
+        $item->quantity = min(99, $item->exists ? $item->quantity + 1 : 1);
+        $item->save();
+
+        return response()->json(['status' => 200, 'message' => 'success']);
+    }
+
+    public function updateCartOffer(Request $request, $id)
+    {
+        $data = $request->validate(['quantity' => 'required|integer|min:1|max:99']);
+
+        $item = CartOffer::where('user_id', auth()->id())->findOrFail($id);
+        $item->quantity = $data['quantity'];
+        $item->save();
+
+        return response()->json(['status' => 200, 'message' => 'success']);
+    }
+
+    public function removeCartOffer($id)
+    {
+        CartOffer::where('user_id', auth()->id())->findOrFail($id)->delete();
+
+        return response()->json(['status' => 200, 'message' => 'success']);
+    }
+
+    public function toggleFavoriteOffer($id)
+    {
+        abort_unless(Slider::hasShopTables(), 404);
+        $slider = Slider::findOrFail($id);
+        $favorite = FavoriteOffer::where('user_id', auth()->id())->where('slider_id', $slider->id)->first();
+        $favorite ? $favorite->delete() : FavoriteOffer::create(['user_id' => auth()->id(), 'slider_id' => $slider->id]);
+
+        return response()->json(['status' => 200, 'message' => 'success', 'data' => !$favorite]);
+    }
+
+    // The signed-in user's bagged or saved offers. Deleted offers are left out.
+    private function userOffers($model)
+    {
+        if (!Slider::hasShopTables()) {
+            return collect();
+        }
+
+        return $model::with('slider.products')->has('slider')->where('user_id', auth()->id())->latest()->get();
+    }
+
+    private function offerData(Slider $slider)
+    {
+        return [
+            'slider_id' => $slider->id,
+            'name' => $slider->name_en ?? 'Special offer',
+            'image' => $slider->image_url ?: asset('website/assets/logo-mark.png'),
+            'price' => $slider->bagPrice(),
+            'available' => $slider->isAvailable(),
+        ];
+    }
+
+    // Turns bagged offers into order lines. The offer price is shared between its products in proportion to
+    // their normal prices; the last line takes the rounding difference so the lines add up exactly.
+    private function offerOrderLines($cartOffers)
+    {
+        $lines = [];
+
+        foreach ($cartOffers as $cartOffer) {
+            $products = $cartOffer->slider->products->values();
+            $price = $cartOffer->slider->bagPrice();
+            $normal = $products->sum(function ($product) {
+                return (float) $product->price;
+            });
+            $left = $price;
+
+            foreach ($products as $index => $product) {
+                $share = $index === $products->count() - 1 ? round($left, 2)
+                    : round($normal > 0 ? $price * (float) $product->price / $normal : $price / $products->count(), 2);
+                $left -= $share;
+
+                $lines[] = [
+                    'product' => $product,
+                    'slider_id' => $cartOffer->slider_id,
+                    'quantity' => $cartOffer->quantity,
+                    'price' => $share,
+                ];
+            }
+        }
+
+        return $lines;
     }
 
     public function single_category($id)
@@ -429,7 +529,9 @@ class HomeController extends Controller
                 $validated = $request->validate([
                     'total' => 'required',
                   
-                    'items' => 'required|array|min:1',
+                    'items' => 'required_without:offers|array',
+                    'offers' => 'array',
+                    'offers.*' => 'integer',
                     'items.*.product_id' => 'required|integer|exists:products,id',
                     'items.*.price' => 'required|numeric',
                     'items.*.quantity' => 'required|integer|min:1',
@@ -439,12 +541,33 @@ class HomeController extends Controller
                 $user = auth()->user();
                 $coupon = Coupon::where('code', $request->code)->first();
 
+                // Offers are priced here, never from the request. The request only says which bag rows to order.
+                $cartOffers = $this->userOffers(CartOffer::class)->whereIn('id', $request->input('offers', []));
+
+                if ($cartOffers->count() !== count($request->input('offers', []))
+                    || $cartOffers->contains(function ($item) { return !$item->slider->isAvailable(); })) {
+                    return response()->json([
+                        'status' => 400,
+                        'message' => 'An offer in your bag is no longer available',
+                        'data' => [],
+                    ]);
+                }
+
+                $offersTotal = $cartOffers->sum(function ($item) {
+                    return $item->slider->bagPrice() * $item->quantity;
+                });
+                $couponApplies = $coupon && $coupon->end_date >= now()
+                    && !UserCoupon::where('user_id', $user->id)->where('coupon_id', $coupon->id)->exists();
+
+                DB::beginTransaction();
+
 
                 $order = new UserPurchase();
                 $order->user_id = $user->id;
-                $order->total = $request->total;
-               
-                $order->total_after_coupon = $request->total_after_coupon;
+                $order->total = (float) $request->total + $offersTotal;
+                // The same flat 10% coupon discount the checkout shows
+                $order->total_after_coupon = $request->total_after_coupon === null ? null
+                    : (float) $request->total_after_coupon + round($offersTotal * ($couponApplies ? 0.9 : 1), 2);
                 $order->service = $request->service;
                 $order->coupon_id = $coupon->id ?? null;
                 $order->user_address_id = $request->user_address_id;
@@ -469,7 +592,7 @@ class HomeController extends Controller
 
                 
 
-                foreach ($request->items as $item) {
+                foreach ($request->input('items', []) as $item) {
                     $details = new UserPurchaseDetail();
                     $details->product_id = $item['product_id'];
                     $details->user_purchase_id = $order->id;
@@ -505,6 +628,20 @@ class HomeController extends Controller
                         ->update(['type' => 2]); // 2 = تم طلبها
                 }
 
+                foreach ($this->offerOrderLines($cartOffers) as $line) {
+                    UserPurchaseDetail::create([
+                        'user_purchase_id' => $order->id,
+                        'slider_id' => $line['slider_id'],
+                        'product_id' => $line['product']->id,
+                        'category_id' => $line['product']->category_id,
+                        'supplier_id' => $line['product']->supplier_id,
+                        'quantity' => $line['quantity'],
+                        'price' => $line['price'],
+                        'transefer' => $order->status == 0 ? 'pending' : 'created',
+                    ]);
+                }
+                CartOffer::whereIn('id', $cartOffers->pluck('id'))->delete();
+
                 // حفظ الكوبون للمستخدم (لو موجود)
                 if ($coupon) {
                     UserCoupon::create([
@@ -512,6 +649,8 @@ class HomeController extends Controller
                         'coupon_id' => $coupon->id,
                     ]);
                 }
+
+                DB::commit();
 
                 return response()->json([
                     'status' => 200,
@@ -530,9 +669,12 @@ class HomeController extends Controller
                 'data' => [],
             ]);
         } catch (\Exception $e) {
+            DB::rollBack();
+            report($e);
+
             return response()->json([
                 'status' => 500,
-                'message' => 'حدث خطأ أثناء إضافة الطلب: ' . $e->getMessage(),
+                'message' => 'حدث خطأ أثناء إضافة الطلب',
                 'data' => [],
             ]);
         }
@@ -631,8 +773,12 @@ class HomeController extends Controller
         $user = auth()->user();
         $cart = Cart::with('items.product')->where('user_id', $user->id)->first();
 
+        $offers = $this->userOffers(CartOffer::class)->map(function ($item) {
+            return ['id' => $item->id, 'quantity' => $item->quantity] + $this->offerData($item->slider);
+        })->values();
+
         if(!$cart){
-            return response()->json(['items' => []]);
+            return response()->json(['items' => [], 'offers' => $offers]);
         }
 
         $items = $cart->items->map(function($item){
@@ -646,7 +792,7 @@ class HomeController extends Controller
             ];
         });
 
-        return response()->json(['items' => $items]);
+        return response()->json(['items' => $items, 'offers' => $offers]);
     }
 
     // إزالة عنصر من السلة
@@ -770,6 +916,9 @@ class HomeController extends Controller
             'message' => 'success',
             'status'  => 200,
             'data'    => $favorites,
+            'offers'  => $this->userOffers(FavoriteOffer::class)->map(function ($item) {
+                return $this->offerData($item->slider);
+            })->values(),
         ]);
     }
 

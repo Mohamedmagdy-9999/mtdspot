@@ -33,15 +33,35 @@
 (function () {
     const productUrl = @json(url('product'));
     const $ = (id) => document.getElementById(id);
+    const offerUrl = @json(url('offer'));
     let products = [];
+    let offers = [];
 
     async function load() {
         const data = await VV.request(VV.urls.favorites);
         products = data.status === 200 ? data.data : [];
-        $('empty-wishlist').hidden = products.length > 0;
-        $('add-all').hidden = products.length < 2;
-        $('wish-count').textContent = products.length + (products.length === 1 ? ' saved product' : ' saved products');
-        $('wishlist-items').innerHTML = products.map((p) => `
+        offers = data.offers || [];
+        const count = products.length + offers.length;
+        $('empty-wishlist').hidden = count > 0;
+        $('add-all').hidden = count < 2;
+        $('wish-count').textContent = count + (count === 1 ? ' saved item' : ' saved items');
+        $('wishlist-items').innerHTML = offers.map((offer) => `
+            <article class="card">
+                <div class="card__media wish__media">
+                    <a href="${offerUrl}/${VV.escape(offer.slider_id)}" tabindex="-1">
+                        <img src="${VV.escape(offer.image)}" alt="${VV.escape(offer.name)}">
+                    </a>
+                    <button type="button" class="icon-btn card__fav is-active" data-offer-favorite="${VV.escape(offer.slider_id)}" aria-label="Remove from wishlist">
+                        <i class="fas fa-heart"></i>
+                    </button>
+                    ${offer.available ? `<button type="button" class="btn btn--sm wish__add" data-offer-add="${VV.escape(offer.slider_id)}"><i class="fas fa-bag-shopping"></i> Add to bag</button>` : ''}
+                </div>
+                <div class="card__body">
+                    <a href="${offerUrl}/${VV.escape(offer.slider_id)}"><h3 class="card__title">${VV.escape(offer.name)}</h3></a>
+                    <div class="wish__price">${offer.available ? 'Offer · ' + VV.money(offer.price) : 'This offer has ended'}</div>
+                </div>
+            </article>
+        `).join('') + products.map((p) => `
             <article class="card">
                 <div class="card__media wish__media">
                     <a href="${productUrl}/${VV.escape(p.id)}" tabindex="-1">
@@ -65,6 +85,9 @@
         try {
             for (const product of products) {
                 await VV.request(VV.urls.addToCart, 'POST', { product_id: product.id, quantity: 1 });
+            }
+            for (const offer of offers.filter((o) => o.available)) {
+                await VV.request(offerUrl + '/' + offer.slider_id + '/bag', 'POST');
             }
             VV.toast('Everything is in your bag', { link: VV.urls.cart, linkText: 'View bag' });
             await VV.refreshCart();

@@ -15,7 +15,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@400;500;600;700;800&display=swap">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="{{ asset('website/css/main.css') }}?v=8">
+    <link rel="stylesheet" href="{{ asset('website/css/main.css') }}?v=9">
 </head>
 <body>
     <a href="#content" class="skip-link">Skip to content</a>
@@ -143,11 +143,12 @@
                 cartItems: @json(route('getCartItems')),
                 addToCart: @json(route('addtocart')),
                 favorites: @json(route('myFavorites')),
+                offer: @json(url('offer')),
                 toggleFavorite: @json(route('toggleFavorite'))
             }
         };
     </script>
-    <script src="{{ asset('website/js/main.js') }}?v=3"></script>
+    <script src="{{ asset('website/js/main.js') }}?v=4"></script>
     @stack('scripts')
 </body>
 </html>

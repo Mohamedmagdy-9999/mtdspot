@@ -80,6 +80,7 @@ class SliderController extends Controller
         $migrations = [
             '2026_12_28_000001_add_reviews_and_missing_product_columns',
             '2026_12_28_000002_add_offer_fields_to_sliders',
+            '2026_12_28_000003_add_offers_to_bag_wishlist_and_orders',
         ];
 
         // Each step is tried on its own, so one failure does not block the others
@@ -116,7 +117,7 @@ class SliderController extends Controller
             }
         }
 
-        if (!Slider::hasOfferColumns()) {
+        if (!Slider::hasOfferColumns() || !Slider::hasShopTables()) {
             return back()->with('error', trans('main.database_update_failed') . ($errorCode ? " (MySQL $errorCode)" : ''));
         }
 

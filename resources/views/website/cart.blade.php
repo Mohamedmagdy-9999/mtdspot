@@ -61,14 +61,19 @@
     const productUrl = @json(url('product'));
     const $ = (id) => document.getElementById(id);
     const list = $('cart-items');
+    const offerUrl = @json(url('offer'));
     let items = [];
+    let offers = [];
 
     function render() {
-        const quantity = items.reduce((sum, item) => sum + Number(item.quantity), 0);
-        const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+        // Ended offers stay visible so they can be removed, but are not counted
+        const counted = items.concat(offers.filter((offer) => offer.available));
+        const quantity = counted.reduce((sum, item) => sum + Number(item.quantity), 0);
+        const total = counted.reduce((sum, item) => sum + item.price * item.quantity, 0);
+        const empty = items.length + offers.length === 0;
 
-        $('cart').hidden = $('mobile-bar').hidden = items.length === 0;
-        $('empty-cart').hidden = items.length > 0;
+        $('cart').hidden = $('mobile-bar').hidden = empty;
+        $('empty-cart').hidden = !empty;
         $('bag-count').textContent = quantity + (quantity === 1 ? ' item' : ' items');
         $('quantity').textContent = quantity;
         $('subtotal').textContent = $('total').textContent = $('mobile-total').textContent = VV.money(total);
@@ -93,11 +98,34 @@
                     </div>
                 </div>
             </article>
+        `).join('') + offers.map((offer) => `
+            <article class="item" data-offer="${VV.escape(offer.id)}">
+                <a href="${offerUrl}/${VV.escape(offer.slider_id)}"><img class="item__image" src="${VV.escape(offer.image)}" alt=""></a>
+                <div class="item__info">
+                    <a class="item__name" href="${offerUrl}/${VV.escape(offer.slider_id)}">${VV.escape(offer.name)}</a>
+                    <span class="item__price">${offer.available ? 'Offer · ' + VV.money(offer.price) + ' each' : 'This offer has ended'}</span>
+                    ${offer.available ? `
+                        <div class="qty qty--sm">
+                            <button type="button" data-step="-1" aria-label="Decrease quantity" ${offer.quantity <= 1 ? 'disabled' : ''}>−</button>
+                            <output>${VV.escape(offer.quantity)}</output>
+                            <button type="button" data-step="1" aria-label="Increase quantity" ${offer.quantity >= 99 ? 'disabled' : ''}>+</button>
+                        </div>` : ''}
+                </div>
+                <div class="item__side">
+                    <span class="item__total">${offer.available ? VV.money(offer.price * offer.quantity) : ''}</span>
+                    <div class="item__actions">
+                        <button type="button" data-save><i class="far fa-heart"></i> Save for later</button>
+                        <button type="button" data-remove><i class="far fa-trash-can"></i> Remove</button>
+                    </div>
+                </div>
+            </article>
         `).join('');
     }
 
     async function load() {
-        items = (await VV.request(VV.urls.cartItems)).items;
+        const data = await VV.request(VV.urls.cartItems);
+        items = data.items;
+        offers = data.offers || [];
         render();
     }
 
@@ -105,6 +133,12 @@
         const button = event.target.closest('button');
         if (!button) return;
         const row = button.closest('.item');
+
+        if (row.dataset.offer) {
+            changeOffer(button, row);
+            return;
+        }
+
         const item = items.find((i) => String(i.id) === row.dataset.id);
         row.classList.add('is-busy');
 
@@ -131,6 +165,33 @@
             VV.fail();
         }
     });
+
+    async function changeOffer(button, row) {
+        const offer = offers.find((o) => String(o.id) === row.dataset.offer);
+        row.classList.add('is-busy');
+
+        try {
+            if (button.dataset.step) {
+                const quantity = Number(offer.quantity) + Number(button.dataset.step);
+                await VV.request(@json(url('cart_offer/update')) + '/' + offer.id, 'POST', { quantity });
+            } else {
+                if (button.hasAttribute('data-save')) {
+                    const saved = (await VV.request(VV.urls.favorites)).offers || [];
+                    if (!saved.some((o) => o.slider_id == offer.slider_id)) {
+                        await VV.request(offerUrl + '/' + offer.slider_id + '/favorite', 'POST');
+                    }
+                    VV.refreshFavorites();
+                }
+                await VV.request(@json(url('cart_offer/remove')) + '/' + offer.id, 'DELETE');
+                VV.toast(button.hasAttribute('data-save') ? 'Moved to your wishlist' : 'Removed from your bag');
+            }
+            await load();
+            VV.refreshCart();
+        } catch (error) {
+            row.classList.remove('is-busy');
+            VV.fail();
+        }
+    }
 
     load().catch(VV.fail);
 })();
