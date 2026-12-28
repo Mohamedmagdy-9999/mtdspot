@@ -169,4 +169,12 @@ return [
     'no_orders_yet' => 'لا توجد طلبات حتى الآن.',
     'pending_orders_notice' => 'يوجد :count طلب في انتظار البدء.',
 
+    'expire_hint' => 'اتركه فارغًا لعرض بدون تاريخ انتهاء.',
+    'offer_products' => 'منتجات العرض',
+    'image_hint' => 'JPG أو PNG أو WEBP بحد أقصى 4 ميجا. يفضل صورة عريضة.',
+    'no_expiry' => 'بدون تاريخ انتهاء',
+    'expired' => 'منتهي',
+    'stopped' => 'متوقف',
+    'stop_offer' => 'إيقاف العرض',
+    'resume_offer' => 'تشغيل العرض',
 ];

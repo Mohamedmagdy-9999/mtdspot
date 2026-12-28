@@ -11,6 +11,7 @@ class Slider extends Model
     protected $guarded =[];
     protected $hidden = ['created_at', 'updated_at', 'image','text'];
     protected $appends = ['image_url'];
+    protected $casts = ['expire_date' => 'datetime:Y-m-d H:i:s', 'is_active' => 'boolean'];
 
     public function getImageUrlAttribute()
     {
@@ -22,5 +23,18 @@ class Slider extends Model
     public function products()
     {
         return $this->belongsToMany(Product::class, 'slider_products');
+    }
+
+    // Offers customers can see: not stopped and not expired
+    public function scopeLive($query)
+    {
+        return $query->where('is_active', true)->where(function ($q) {
+            $q->whereNull('expire_date')->orWhere('expire_date', '>', now());
+        });
+    }
+
+    public function isExpired()
+    {
+        return $this->expire_date !== null && $this->expire_date->isPast();
     }
 }

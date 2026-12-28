@@ -169,4 +169,12 @@ return [
     'no_orders_yet' => 'No orders yet.',
     'pending_orders_notice' => ':count orders are waiting to be started.',
 
+    'expire_hint' => 'Leave empty for an offer with no end date.',
+    'offer_products' => 'Offer items',
+    'image_hint' => 'JPG, PNG or WEBP, up to 4 MB. A wide image looks best.',
+    'no_expiry' => 'No end date',
+    'expired' => 'Expired',
+    'stopped' => 'Stopped',
+    'stop_offer' => 'Stop offer',
+    'resume_offer' => 'Resume offer',
 ];

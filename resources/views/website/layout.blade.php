@@ -15,7 +15,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@400;500;600;700;800&display=swap">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="{{ asset('website/css/main.css') }}?v=4">
+    <link rel="stylesheet" href="{{ asset('website/css/main.css') }}?v=6">
 </head>
 <body>
     <a href="#content" class="skip-link">Skip to content</a>
@@ -34,18 +34,9 @@
             <nav class="nav" aria-label="Main">
                 <ul class="nav__list">
                     <li><a href="{{ route('home') }}" class="nav__link {{ request()->routeIs('home') ? 'nav__link--active' : '' }}">Home</a></li>
-                    <li class="nav__item has-dropdown">
-                        <button type="button" class="nav__link {{ request()->routeIs('single_category') ? 'nav__link--active' : '' }}" data-dropdown aria-expanded="false">
-                            Shop <i class="fas fa-chevron-down"></i>
-                        </button>
-                        <ul class="dropdown">
-                            @forelse($categories as $item)
-                                <li><a href="{{ route('single_category', $item->id) }}">{{ $item->name_en }}</a></li>
-                            @empty
-                                <li><a href="{{ route('home') }}">No categories yet</a></li>
-                            @endforelse
-                        </ul>
-                    </li>
+                    @foreach($categories as $item)
+                        <li><a href="{{ route('single_category', $item->id) }}" class="nav__link {{ request()->is('category/' . $item->id) ? 'nav__link--active' : '' }}">{{ $item->name_en }}</a></li>
+                    @endforeach
                     <li><a href="{{ route('website_about_us') }}" class="nav__link {{ request()->routeIs('website_about_us') ? 'nav__link--active' : '' }}">About Us</a></li>
                     <li><a href="#contact" class="nav__link">Contact</a></li>
                 </ul>
@@ -156,7 +147,7 @@
             }
         };
     </script>
-    <script src="{{ asset('website/js/main.js') }}?v=2"></script>
+    <script src="{{ asset('website/js/main.js') }}?v=3"></script>
     @stack('scripts')
 </body>
 </html>

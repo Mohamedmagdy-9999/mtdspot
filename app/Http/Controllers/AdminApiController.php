@@ -165,6 +165,8 @@ class AdminApiController extends Controller
         $slider->desc_en  = $request->desc_en;
         $slider->price    = $request->price;
         $slider->discount = $request->discount;
+        $request->validate(['expire_date' => 'nullable|date']);
+        $slider->expire_date = $request->expire_date;
         $slider->save();
 
         // ربط المنتجات
@@ -203,6 +205,14 @@ class AdminApiController extends Controller
         if(!empty($name))
         {
             $slider->image = $name;
+        }
+        // Optional, so older app versions keep working
+        $data = $request->validate(['expire_date' => 'nullable|date', 'is_active' => 'nullable|boolean']);
+        if ($request->has('expire_date')) {
+            $slider->expire_date = $data['expire_date'];
+        }
+        if ($request->filled('is_active')) {
+            $slider->is_active = $data['is_active'];
         }
        
        $slider->save();

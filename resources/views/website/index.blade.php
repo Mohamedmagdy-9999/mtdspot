@@ -2,49 +2,65 @@
 
 @section('content')
 <main>
-    <div class="container">
-        @if($sliders->count())
-            <section class="hero" data-slider aria-label="Highlights">
-                <div class="hero__track">
-                    @foreach($sliders as $slider)
-                        <div class="hero__slide">
-                            <img src="{{ $slider->image_url }}" alt="{{ $slider->name_en ?? 'Vibe Vamp' }}">
-                            @if($slider->name_en)
-                                <div class="hero__caption">
+    {{-- Full-width hero --}}
+    @if($sliders->count())
+        <section class="hero" data-slider aria-label="Highlights">
+            <div class="hero__track">
+                @foreach($sliders as $slider)
+                    <div class="hero__slide {{ $loop->first ? 'is-active' : '' }}">
+                        <img src="{{ $slider->image_url }}" alt="{{ $slider->name_en ?? 'Vibe Vamp' }}">
+                        <div class="hero__caption">
+                            <div class="container">
+                                <span class="hero__eyebrow">Vibe Vamp Beauty</span>
+                                @if($slider->name_en)
                                     <h2>{{ $slider->name_en }}</h2>
-                                    @if($slider->desc_en)
-                                        <p>{{ \Illuminate\Support\Str::limit($slider->desc_en, 120) }}</p>
-                                    @endif
-                                    <a href="#new-arrivals" class="btn btn--light">Shop now</a>
-                                </div>
-                            @endif
+                                @endif
+                                @if($slider->desc_en)
+                                    <p>{{ \Illuminate\Support\Str::limit($slider->desc_en, 120) }}</p>
+                                @endif
+                                <span class="btn btn--light">View offer <i class="fas fa-arrow-right"></i></span>
+                            </div>
                         </div>
-                    @endforeach
-                </div>
-                @if($sliders->count() > 1)
-                    <button type="button" class="icon-btn hero__nav hero__nav--prev" aria-label="Previous slide"><i class="fas fa-chevron-left"></i></button>
-                    <button type="button" class="icon-btn hero__nav hero__nav--next" aria-label="Next slide"><i class="fas fa-chevron-right"></i></button>
-                    <div class="hero__dots">
-                        @foreach($sliders as $slider)
-                            <button type="button" class="hero__dot {{ $loop->first ? 'is-active' : '' }}" aria-label="Slide {{ $loop->iteration }}"></button>
-                        @endforeach
+                        {{-- The whole slide opens the offer --}}
+                        <a href="{{ route('offer', $slider->id) }}" class="hero__link" aria-label="View offer: {{ $slider->name_en }}"></a>
                     </div>
-                @endif
-            </section>
-        @else
-            <section class="hero hero--brand">
-                <span class="section__eyebrow">Vibe Vamp Beauty</span>
-                <h1>Beauty that matches your vibe</h1>
-                <a href="#new-arrivals" class="btn btn--primary">Shop new arrivals</a>
-            </section>
-        @endif
+                @endforeach
+            </div>
+            @if($sliders->count() > 1)
+                <div class="hero__controls">
+                    <div class="container">
+                        <div class="hero__dots">
+                            @foreach($sliders as $slider)
+                                <button type="button" class="hero__dot {{ $loop->first ? 'is-active' : '' }}" aria-label="Slide {{ $loop->iteration }}"><span></span></button>
+                            @endforeach
+                        </div>
+                        <div class="hero__arrows">
+                            <button type="button" class="hero__nav hero__nav--prev" aria-label="Previous slide"><i class="fas fa-arrow-left"></i></button>
+                            <button type="button" class="hero__nav hero__nav--next" aria-label="Next slide"><i class="fas fa-arrow-right"></i></button>
+                        </div>
+                    </div>
+                </div>
+            @endif
+        </section>
+    @else
+        <section class="hero hero--brand">
+            <span class="section__eyebrow">Vibe Vamp Beauty</span>
+            <h1>Beauty that matches your vibe</h1>
+            <a href="#new-arrivals" class="btn btn--primary">Shop new arrivals</a>
+        </section>
+    @endif
 
+    <div class="container">
         @if($cats->count())
             <section class="section">
                 <div class="section__head">
                     <div>
                         <span class="section__eyebrow">Explore</span>
                         <h2>Shop by category</h2>
+                    </div>
+                    <div class="scroll-nav" hidden>
+                        <button type="button" class="icon-btn" data-scroll="-1" aria-label="Previous categories"><i class="fas fa-arrow-left"></i></button>
+                        <button type="button" class="icon-btn" data-scroll="1" aria-label="Next categories"><i class="fas fa-arrow-right"></i></button>
                     </div>
                 </div>
                 <div class="category-row">
@@ -57,7 +73,7 @@
                                     <i class="fas fa-spa"></i>
                                 @endif
                             </span>
-                            <span class="category__name">{{ $cat->name_en }}</span>
+                            <span class="category__name">{{ $cat->name_en }} <i class="fas fa-arrow-right"></i></span>
                         </a>
                     @endforeach
                 </div>
@@ -116,6 +132,18 @@
 @push('scripts')
 <script>
 (function () {
+    // Arrows appear only when the categories do not fit on one screen
+    const row = document.querySelector('.category-row');
+    if (row) {
+        const arrows = document.querySelector('.scroll-nav');
+        const update = () => { arrows.hidden = row.scrollWidth <= row.clientWidth + 1; };
+        arrows.querySelectorAll('[data-scroll]').forEach((button) => {
+            button.addEventListener('click', () => row.scrollBy({ left: Number(button.dataset.scroll) * row.clientWidth * 0.8, behavior: 'smooth' }));
+        });
+        window.addEventListener('resize', update);
+        update();
+    }
+
     async function fill(id, url, template) {
         const section = document.getElementById(id);
         const res = await VV.request(url);

@@ -48,14 +48,6 @@ a.chip:hover, .chip.is-active { border-color: var(--wine); background: var(--win
 .line__total { font-weight: 700; white-space: nowrap; }
 .line--small img { width: 56px; height: 56px; }
 
-.option { display: flex; align-items: flex-start; gap: .9rem; margin-bottom: .75rem; padding: 1.1rem; border: 1.5px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; transition: var(--ease); }
-.option input { margin-top: .3rem; accent-color: var(--pink); width: 17px; height: 17px; }
-.option strong { display: block; font-size: .9rem; }
-.option span { font-size: .8rem; color: var(--muted); }
-.option:has(input:checked) { border-color: var(--pink); background: var(--blush); }
-.coupon { display: flex; gap: .5rem; margin: 1rem 0; }
-.coupon .form__input { min-height: 40px; }
-
 /* Profile */
 .account { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 2rem; align-items: start; }
 .account__menu { position: sticky; top: 100px; padding: .75rem; }

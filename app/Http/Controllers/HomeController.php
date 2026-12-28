@@ -47,12 +47,20 @@ class HomeController extends Controller
      */
     public function index()
     {
-        $sliders = Slider::all();
+        $sliders = Slider::live()->get();
         $cats = Category::latest()->get();
         // Fetch products for the 'best selling' section
         $best_products = Product::latest()->take(8)->get();
         
         return view('website.index', compact('sliders', 'cats', 'best_products'));
+    }
+
+    public function offer($id)
+    {
+        $slider = Slider::with('products')->findOrFail($id);
+        $live = $slider->is_active && !$slider->isExpired();
+
+        return view('website.offer', compact('slider', 'live'));
     }
 
     public function single_category($id)
@@ -650,6 +658,24 @@ class HomeController extends Controller
             return response()->json(['status'=>200,'message'=>'تم حذف المنتج']);
         }
         return response()->json(['status'=>404,'message'=>'المنتج غير موجود']);
+    }
+
+    public function updateCartItem(Request $request, $id)
+    {
+        $data = $request->validate(['quantity' => 'required|integer|min:1|max:99']);
+
+        // Only an open item in the signed-in user's own cart
+        $item = CartItem::where('id', $id)
+            ->where('type', 0)
+            ->whereHas('cart', function ($query) {
+                $query->where('user_id', auth()->id());
+            })
+            ->firstOrFail();
+
+        $item->quantity = $data['quantity'];
+        $item->save();
+
+        return response()->json(['status' => 200, 'message' => 'success']);
     }
 
     public function user_address()

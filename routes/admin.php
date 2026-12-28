@@ -10,7 +10,8 @@
             })->name('switch_language');
            Route::get('dashboard', 'HomeController@dashbaord')->name('dashboard');
           Route::post('logout', 'HomeController@logout_admin')->name('logout_admin');
-          Route::resource('slider', 'SliderController');
+          Route::put('slider/{id}/toggle', 'SliderController@toggle')->name('slider.toggle');
+          Route::resource('slider', 'SliderController')->except(['create', 'show']);
          
           Route::get('settings', 'SettingController@index')->name('setting');
           Route::put('settings/update/{id}', 'SettingController@update')->name('update_setting');

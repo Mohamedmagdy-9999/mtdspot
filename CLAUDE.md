@@ -66,6 +66,9 @@ Mobile apps depend on current response shapes and status values. Do not change t
 - Products: `ProductController`, shared form `admin/product/_form.blade.php`, Excel import `app/Imports/ProductImport.php` (its `COLUMNS` is the file template).
 - Admin theme is `public/admin/vv/admin.css` (bump `?v=` in the layout after changes). New pages use `.vv-head` for the title and `.vv-card` for sections; follow `admin/category/`.
 - The admin layout shows `message`, `error` and validation errors and asks before DELETE forms. Do not repeat that in pages. Menu items are the `$menu` array in the layout.
+- Website header lists every category directly in the menu (scrolls sideways when long). Home has a full-width hero slider and a one-row, scrollable "Shop by category".
+- Bag, checkout and wishlist are JS-rendered pages styled by `components/shop.css`. Bag quantity changes go to `POST cart_item/update/{id}` (`HomeController@updateCartItem`).
+- Offers are the `Slider` model (name, description, image, price, `discount` = price before discount, `expire_date`, `is_active`, products). Customers only see `Slider::live()` (website and `api/sliders`); a slide opens `offer/{id}` with a countdown. Offer prices are not applied to the bag or checkout.
 - Home reviews are loaded by the website from the API: `GET api/reviews` (customer comments with `show_on_home`) and `GET api/expert_reviews`. Managed in the admin panel and the `v-admin` API.
 - The production schema has columns that older migrations lack. Run new migrations one at a time with `php artisan migrate --path=...`.
 
@@ -90,6 +93,7 @@ These are deliberately stricter than parts of the existing code.
 - Some schema used by the code (for example extra `products` columns) has no migration in the repo.
 - Checkout "Visa / Mastercard" creates the order without charging the card.
 - The website applies a flat 10% for any valid coupon, whatever the coupon says.
+- City `shipping_price` is not added to the checkout total.
 - Livewire components (books, courses, packages) look like leftovers from another project.
 
 ## Running and checking

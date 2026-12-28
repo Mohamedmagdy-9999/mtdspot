@@ -53,7 +53,7 @@ class ApiController extends Controller
 
     public function sliders()
     {
-        $sliders = Slider::with('products')->latest()->get();
+        $sliders = Slider::live()->with('products')->latest()->get();
         return response()->json([
                 'message' => 'success',
                 'status' => 200,

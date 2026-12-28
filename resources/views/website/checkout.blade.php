@@ -3,42 +3,96 @@
 @section('title', 'Checkout')
 
 @section('content')
+@php
+    $governorates = App\Models\Governorate::latest()->get();
+@endphp
 <main>
-    <div class="page-header">
-        <div class="container">
-            <h1>Checkout</h1>
-            <nav class="breadcrumb" aria-label="Breadcrumb">
-                <a href="{{ route('home') }}">Home</a><span>/</span>
-                <a href="{{ route('user_cart') }}">Bag</a><span>/</span><span>Checkout</span>
-            </nav>
+    <div class="container shop-head">
+        <div class="shop-head__row">
+            <div>
+                <h1>Checkout</h1>
+                <p><a href="{{ route('user_cart') }}"><i class="fas fa-arrow-left"></i> Back to your bag</a></p>
+            </div>
+            <ol class="steps">
+                <li class="is-done"><b><i class="fas fa-check"></i></b><span>Bag</span></li>
+                <li class="is-current" id="step-checkout"><b>2</b><span>Checkout</span></li>
+                <li id="step-done"><b>3</b><span>Done</span></li>
+            </ol>
         </div>
     </div>
 
     <div class="container">
-        <div class="split">
-            <form id="checkout-form">
-                <section class="panel">
-                    <h3>1. Shipping address</h3>
-                    <div id="addresses-list"><p>Loading addresses…</p></div>
-                    <a href="{{ route('profile') }}#addresses" class="btn btn--outline btn--sm"><i class="fas fa-plus"></i> Add a new address</a>
+        <div class="shop" id="checkout">
+            <div>
+                <section class="box">
+                    <div class="box__title">
+                        <h3><i class="fas fa-location-dot"></i> Delivery address</h3>
+                        <button type="button" class="btn btn--outline btn--sm" id="toggle-address" aria-expanded="false"><i class="fas fa-plus"></i> New address</button>
+                    </div>
+                    <div class="choices" id="addresses-list"><p>Loading addresses…</p></div>
+
+                    <form class="address-form" id="address-form" hidden>
+                        <div class="form__grid">
+                            <div class="form__group">
+                                <label class="form__label" for="governorate_id">Governorate</label>
+                                <select id="governorate_id" name="governorate_id" class="form__input" required>
+                                    <option value="">Select governorate</option>
+                                    @foreach($governorates as $governorate)
+                                        <option value="{{ $governorate->id }}">{{ $governorate->name_en }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="form__group">
+                                <label class="form__label" for="city_id">City</label>
+                                <select id="city_id" name="city_id" class="form__input" required>
+                                    <option value="">Select city</option>
+                                </select>
+                            </div>
+                            <div class="form__group form__full">
+                                <label class="form__label" for="address">Street address</label>
+                                <input id="address" name="address" class="form__input" required>
+                            </div>
+                            <div class="form__group">
+                                <label class="form__label" for="building_no">Building no.</label>
+                                <input id="building_no" name="building_no" class="form__input" required>
+                            </div>
+                            <div class="form__group">
+                                <label class="form__label" for="floor_no">Floor no.</label>
+                                <input id="floor_no" name="floor_no" class="form__input" required>
+                            </div>
+                            <div class="form__group">
+                                <label class="form__label" for="flat_no">Flat no.</label>
+                                <input id="flat_no" name="flat_no" class="form__input" required>
+                            </div>
+                            <div class="form__group">
+                                <label class="form__label" for="phone">Phone number</label>
+                                <input type="tel" id="phone" name="phone" class="form__input" value="{{ auth()->user()->phone }}" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn--primary btn--sm">Save and use this address</button>
+                    </form>
                 </section>
 
-                <section class="panel">
-                    <h3>2. Payment method</h3>
-                    <label class="option">
-                        <input type="radio" name="status" value="0" checked>
-                        <div><strong>Cash on delivery</strong><span>Pay when your order arrives</span></div>
-                    </label>
-                    <label class="option">
-                        <input type="radio" name="status" value="1">
-                        <div><strong>Visa / Mastercard</strong><span>Pay by card</span></div>
-                    </label>
+                <section class="box">
+                    <div class="box__title"><h3><i class="fas fa-wallet"></i> Payment method</h3></div>
+                    <div class="choices">
+                        <label class="choice">
+                            <i class="fas fa-money-bill-wave"></i>
+                            <div><strong>Cash on delivery</strong><span>Pay when your order arrives</span></div>
+                            <input type="radio" name="status" value="0" checked>
+                        </label>
+                        <label class="choice">
+                            <i class="fas fa-credit-card"></i>
+                            <div><strong>Visa / Mastercard</strong><span>Pay by card</span></div>
+                            <input type="radio" name="status" value="1">
+                        </label>
+                    </div>
                 </section>
-            </form>
+            </div>
 
-            <aside class="panel summary">
-                <h3>Order summary</h3>
-                <div id="checkout-items"></div>
+            <aside class="box order-box">
+                <div class="box__title"><h3>Your order</h3></div>
+                <div class="mini-list" id="checkout-items"></div>
                 <div class="coupon">
                     <input id="coupon-code" class="form__input" placeholder="Coupon code" aria-label="Coupon code">
                     <button type="button" class="btn btn--outline btn--sm" id="apply-coupon">Apply</button>
@@ -47,9 +101,24 @@
                 <div class="summary__row"><span>Subtotal</span><span id="checkout-subtotal"></span></div>
                 <div class="summary__row" id="discount-row" hidden><span>Discount</span><span id="checkout-discount"></span></div>
                 <div class="summary__row summary__row--total"><span>Total</span><span id="checkout-total"></span></div>
-                <button type="submit" form="checkout-form" class="btn btn--primary btn--block" id="place-order" style="margin-top: 1.25rem;" disabled>Place order</button>
+                <button type="button" class="btn btn--primary btn--block" data-place-order style="margin-top: 1.25rem;" disabled>Place order</button>
             </aside>
         </div>
+
+        <div class="box done" id="done" hidden>
+            <i class="fas fa-check"></i>
+            <h2>Thank you for your order!</h2>
+            <p>We have received it. You can follow its status in your account.</p>
+            <div>
+                <a href="{{ route('profile') }}#orders" class="btn btn--primary">View my orders</a>
+                <a href="{{ route('home') }}" class="btn btn--outline">Continue shopping</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="mobile-bar" id="mobile-bar">
+        <div><small>Total</small><strong id="mobile-total"></strong></div>
+        <button type="button" class="btn btn--primary" data-place-order disabled>Place order</button>
     </div>
 </main>
 @endsection
@@ -58,49 +127,97 @@
 <script>
 (function () {
     const $ = (id) => document.getElementById(id);
+    const buttons = document.querySelectorAll('[data-place-order]');
+    const form = $('address-form');
     let cartItems = [];
     let subtotal = 0;
     let discount = 0;
     let appliedCoupon = null;
 
+    const setOrderButtons = (disabled, label = 'Place order') => buttons.forEach((button) => {
+        button.disabled = disabled;
+        button.textContent = label;
+    });
+
     function updateTotals() {
         $('checkout-subtotal').textContent = VV.money(subtotal);
         $('discount-row').hidden = discount === 0;
         $('checkout-discount').textContent = '−' + VV.money(discount);
-        $('checkout-total').textContent = VV.money(subtotal - discount);
+        $('checkout-total').textContent = $('mobile-total').textContent = VV.money(subtotal - discount);
     }
 
     async function loadItems() {
         const data = await VV.request(VV.urls.cartItems);
         cartItems = data.items || [];
+        if (!cartItems.length) {
+            window.location.href = VV.urls.cart;
+            return;
+        }
         subtotal = cartItems.reduce((sum, item) => sum + item.quantity * item.price, 0);
-        $('checkout-items').innerHTML = cartItems.length ? cartItems.map((item) => `
-            <div class="line line--small">
-                <img src="${VV.escape(item.product_image)}" alt="">
-                <div class="line__info">
-                    <strong>${VV.escape(item.product_name)}</strong>
-                    <span>Qty ${VV.escape(item.quantity)}</span>
-                </div>
-                <div class="line__total">${VV.money(item.quantity * item.price)}</div>
+        $('checkout-items').innerHTML = cartItems.map((item) => `
+            <div class="mini">
+                <span class="mini__image"><img src="${VV.escape(item.product_image)}" alt=""><b>${VV.escape(item.quantity)}</b></span>
+                <span>${VV.escape(item.product_name)}</span>
+                <strong>${VV.money(item.quantity * item.price)}</strong>
             </div>
-        `).join('') : '<p>Your bag is empty.</p>';
-        $('place-order').disabled = cartItems.length === 0;
+        `).join('');
+        setOrderButtons(false);
         updateTotals();
     }
 
-    async function loadAddresses() {
+    async function loadAddresses(selectId) {
         const data = await VV.request(@json(route('user.addresses')));
         const addresses = data.data || [];
         $('addresses-list').innerHTML = addresses.length ? addresses.map((a, index) => `
-            <label class="option">
-                <input type="radio" name="address_id" value="${VV.escape(a.id)}" ${index === 0 ? 'checked' : ''}>
+            <label class="choice">
+                <i class="fas fa-house"></i>
                 <div>
                     <strong>${VV.escape((a.city && a.city.name_en) || a.city_name || 'Shipping address')}</strong>
-                    <span>${VV.escape(a.address)}, Building ${VV.escape(a.building_no)}, Floor ${VV.escape(a.floor_no)}, Flat ${VV.escape(a.flat_no)}<br>${VV.escape(a.phone || 'No phone added')}</span>
+                    <span>${VV.escape(a.address)}, Building ${VV.escape(a.building_no)}, Floor ${VV.escape(a.floor_no)}, Flat ${VV.escape(a.flat_no)}</span>
+                    <span>${VV.escape(a.phone || '')}</span>
                 </div>
+                <input type="radio" name="address_id" value="${VV.escape(a.id)}" ${(selectId ? a.id == selectId : index === 0) ? 'checked' : ''}>
             </label>
-        `).join('') : '<p style="margin-bottom: 1rem;">You have no saved address yet.</p>';
+        `).join('') : '';
+        // With no saved address, show the form straight away
+        if (!addresses.length) showForm(true);
     }
+
+    function showForm(show) {
+        form.hidden = !show;
+        $('toggle-address').setAttribute('aria-expanded', show);
+    }
+
+    $('toggle-address').addEventListener('click', () => showForm(form.hidden));
+
+    $('governorate_id').addEventListener('change', async function () {
+        const city = $('city_id');
+        city.length = 1;
+        if (!this.value) return;
+        try {
+            const cities = await VV.request(@json(url('cities')) + '/' + this.value);
+            cities.forEach((c) => city.add(new Option(c.name_en, c.id)));
+        } catch (error) {
+            VV.fail();
+        }
+    });
+
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const button = form.querySelector('[type="submit"]');
+        button.disabled = true;
+        try {
+            const res = await VV.request(@json(route('user.address.store')), 'POST', Object.fromEntries(new FormData(form)));
+            form.reset();
+            showForm(false);
+            await loadAddresses(res.data.id);
+            VV.toast('Address saved');
+        } catch (error) {
+            const errors = error.data && error.data.errors;
+            errors ? VV.toast(Object.values(errors)[0][0], { error: true }) : VV.fail();
+        }
+        button.disabled = false;
+    });
 
     $('apply-coupon').addEventListener('click', async () => {
         const code = $('coupon-code').value.trim();
@@ -111,23 +228,23 @@
             discount = ok ? subtotal * 0.1 : 0;
             appliedCoupon = ok ? code : null;
             $('coupon-msg').textContent = ok ? 'Coupon applied' : res.message;
+            $('coupon-msg').classList.toggle('is-ok', ok);
             updateTotals();
         } catch (error) {
             VV.fail();
         }
     });
 
-    $('checkout-form').addEventListener('submit', async (event) => {
-        event.preventDefault();
+    async function placeOrder() {
         const address = document.querySelector('input[name="address_id"]:checked');
         if (!address) {
-            VV.toast('Please add or choose a shipping address', { error: true });
+            showForm(true);
+            form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            VV.toast('Please add or choose a delivery address', { error: true });
             return;
         }
 
-        const button = $('place-order');
-        button.disabled = true;
-        button.textContent = 'Placing your order…';
+        setOrderButtons(true, 'Placing your order…');
 
         try {
             const res = await VV.request(@json(route('create_order')), 'POST', {
@@ -146,17 +263,22 @@
                 }))
             });
             if (res.status === 200) {
-                sessionStorage.setItem('vv-flash', 'Thank you! Your order has been placed.');
-                window.location.href = @json(route('profile')) + '#orders';
+                $('checkout').hidden = $('mobile-bar').hidden = true;
+                $('done').hidden = false;
+                $('step-checkout').className = 'is-done';
+                $('step-done').className = 'is-current';
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                VV.refreshCart();
                 return;
             }
             VV.fail();
         } catch (error) {
             VV.fail();
         }
-        button.disabled = false;
-        button.textContent = 'Place order';
-    });
+        setOrderButtons(false);
+    }
+
+    buttons.forEach((button) => button.addEventListener('click', placeOrder));
 
     loadItems().catch(VV.fail);
     loadAddresses().catch(VV.fail);

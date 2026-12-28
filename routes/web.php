@@ -37,6 +37,7 @@ Auth::routes();
 // });
 
 Route::get('', 'HomeController@index')->name('home');
+Route::get('offer/{id}', 'HomeController@offer')->whereNumber('id')->name('offer');
 Route::get('category/{id}', 'HomeController@single_category')->name('single_category');
 Route::get('product/{id}', 'HomeController@single_product')->name('single_product');
 Route::get('about_us', 'HomeController@about')->name('website_about_us');
@@ -74,6 +75,7 @@ Route::middleware('auth')->group(function () {
        Route::post('add_to_cart', 'HomeController@addtocart')->name('addtocart');
         Route::get('cart_items', 'HomeController@getCartItems')->name('getCartItems');
         Route::delete('cart_item/remove/{id}', 'HomeController@removeCartItem')->name('removeCartItem');
+        Route::post('cart_item/update/{id}', 'HomeController@updateCartItem')->name('updateCartItem');
        Route::get('user_cart', function() {
             return view('website.cart');
         })->name('user_cart');

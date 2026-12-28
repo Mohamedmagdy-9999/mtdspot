@@ -4,7 +4,9 @@
 .header__logo img { width: 46px; }
 .header__logo b { color: var(--pink); font-weight: 800; }
 
-.nav__list { display: flex; gap: 2.25rem; }
+.nav { flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.nav::-webkit-scrollbar { display: none; }
+.nav__list { display: flex; justify-content: safe center; gap: 1.75rem; white-space: nowrap; }
 .nav__item { position: relative; }
 .nav__link { display: flex; align-items: center; gap: .35rem; padding: .5rem 0; font-size: .85rem; font-weight: 500; }
 .nav__link:hover, .nav__link--active { color: var(--pink); }
@@ -28,9 +30,9 @@
     .header__toggle { display: grid; }
     .header__logo { font-size: 1.15rem; margin-right: auto; }
     .header__logo img { width: 38px; }
-    .nav { position: absolute; top: 100%; left: 0; right: 0; max-height: calc(100vh - 66px); overflow-y: auto; background: var(--white); border-bottom: 1px solid var(--border); box-shadow: var(--shadow-lg); display: none; }
+    .nav { flex: none; position: absolute; top: 100%; left: 0; right: 0; max-height: calc(100vh - 66px); overflow-y: auto; background: var(--white); border-bottom: 1px solid var(--border); box-shadow: var(--shadow-lg); display: none; }
     .nav.is-open { display: block; }
-    .nav__list { flex-direction: column; gap: 0; padding: .5rem 20px 1rem; }
+    .nav__list { flex-direction: column; justify-content: flex-start; white-space: normal; gap: 0; padding: .5rem 20px 1rem; }
     .nav__link { padding: .85rem 0; border-bottom: 1px solid var(--border); }
     .nav .dropdown { position: static; opacity: 1; visibility: visible; transform: none; border: 0; box-shadow: none; display: none; }
     .nav .has-dropdown.is-open > .dropdown { display: block; }

@@ -38,7 +38,9 @@
             window.location.href = VV.urls.login;
         }
         if (!response.ok) {
-            throw new Error('Request failed');
+            const error = new Error('Request failed');
+            error.data = await response.json().catch(() => null);
+            throw error;
         }
         return response.json();
     };
@@ -146,34 +148,33 @@
     });
 
     document.querySelectorAll('[data-slider]').forEach((slider) => {
-        const track = slider.querySelector('.hero__track');
+        const slides = slider.querySelectorAll('.hero__slide');
         const dots = slider.querySelectorAll('.hero__dot');
-        const total = track.children.length;
-        if (total < 2) return;
+        if (slides.length < 2) return;
 
         let current = 0;
         let timer;
         const show = (index) => {
-            current = (index + total) % total;
-            track.style.transform = 'translateX(-' + current * 100 + '%)';
+            current = (index + slides.length) % slides.length;
+            slides.forEach((slide, i) => slide.classList.toggle('is-active', i === current));
             dots.forEach((dot, i) => dot.classList.toggle('is-active', i === current));
-        };
-        const restart = () => {
-            clearInterval(timer);
-            timer = setInterval(() => show(current + 1), 5000);
+            clearTimeout(timer);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                timer = setTimeout(() => show(current + 1), 5000);
+            }
         };
 
-        slider.querySelector('.hero__nav--prev').addEventListener('click', () => { show(current - 1); restart(); });
-        slider.querySelector('.hero__nav--next').addEventListener('click', () => { show(current + 1); restart(); });
-        dots.forEach((dot, i) => dot.addEventListener('click', () => { show(i); restart(); }));
+        slider.querySelector('.hero__nav--prev').addEventListener('click', () => show(current - 1));
+        slider.querySelector('.hero__nav--next').addEventListener('click', () => show(current + 1));
+        dots.forEach((dot, i) => dot.addEventListener('click', () => show(i)));
 
         let startX = null;
         slider.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; }, { passive: true });
         slider.addEventListener('touchend', (e) => {
             const delta = e.changedTouches[0].clientX - startX;
-            if (Math.abs(delta) > 40) { show(current + (delta < 0 ? 1 : -1)); restart(); }
+            if (Math.abs(delta) > 40) show(current + (delta < 0 ? 1 : -1));
         });
-        restart();
+        show(0);
     });
 
     // Message carried over from the previous page (for example after placing an order)
