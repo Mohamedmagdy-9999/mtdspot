@@ -77,6 +77,9 @@ class RecordTeamAction
         if ($route === 'admin.start_order') {
             return 'start_order';
         }
+        if ($route === 'admin.abandoned-carts.notify') {
+            return 'notify';
+        }
         if ($route === 'admin.invoice.pay') {
             return 'payment';
         }

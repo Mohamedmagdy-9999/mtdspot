@@ -34,7 +34,7 @@ class Admin extends Authenticatable
         ],
         'abandoned_carts' => [
             'view' => ['admin.abandoned-carts.index', 'admin.abandoned-carts.show'],
-            'edit' => ['admin.abandoned-carts.update', 'admin.abandoned-carts.removeItem'],
+            'notify' => ['admin.abandoned-carts.notify'],
             'delete' => ['admin.abandoned-carts.destroy'],
         ],
         'products' => [
@@ -159,7 +159,7 @@ class Admin extends Authenticatable
     ];
 
     // Column order on the Permissions page
-    const ACTIONS = ['view', 'add', 'edit', 'delete', 'status', 'import', 'reply', 'start', 'pay', 'cancel'];
+    const ACTIONS = ['view', 'add', 'edit', 'delete', 'status', 'import', 'reply', 'start', 'pay', 'cancel', 'notify'];
 
     // Open to every signed-in admin
     const ALWAYS = ['admin.logout_admin', 'admin.switch_language', 'admin.no_access'];

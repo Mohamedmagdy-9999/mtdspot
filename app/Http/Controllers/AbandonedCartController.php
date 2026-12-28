@@ -5,6 +5,9 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Models\Cart;
 use App\Models\CartItem;
+use App\Models\CartOffer;
+use App\Models\Notification;
+use App\Models\Slider;
 use Illuminate\Http\Request;
 
 class AbandonedCartController extends Controller
@@ -58,26 +61,16 @@ class AbandonedCartController extends Controller
             'items.product'
         ])->findOrFail($id);
 
-        return view('admin.abandoned-carts.show', compact('cart'));
-    }
+        // Whole offers in the bag belong to the cart too
+        $offers = Slider::hasShopTables()
+            ? CartOffer::with('slider.products')->where('user_id', $cart->user_id)->get()->filter(function ($item) { return $item->slider; })
+            : collect();
+        $canTarget = Notification::canTarget();
+        $sent = $canTarget && $cart->user_id
+            ? Notification::where('user_id', $cart->user_id)->latest()->take(5)->get()
+            : collect();
 
-    public function update(Request $request, $id)
-    {
-        $data = $request->validate([
-            'quantities'   => 'required|array',
-            'quantities.*' => 'required|integer|min:1|max:99',
-        ]);
-        $cart = Cart::findOrFail($id);
-
-        // Only open items of this cart
-        foreach ($cart->items as $item) {
-            if (isset($data['quantities'][$item->id])) {
-                $item->update(['quantity' => $data['quantities'][$item->id]]);
-            }
-        }
-        $this->log('تعديل سلة رقم ' . $cart->id);
-
-        return back()->with('message', trans('main.updated_successfully'));
+        return view('admin.abandoned-carts.show', compact('cart', 'offers', 'canTarget', 'sent'));
     }
 
     // Empties the bag. Items already ordered are kept.
@@ -90,13 +83,22 @@ class AbandonedCartController extends Controller
         return redirect()->route('admin.abandoned-carts.index')->with('message', trans('main.deleted_successfully'));
     }
 
-    public function removeItem($id, $item)
+    // A notification only this cart's owner can read
+    public function notify(Request $request, $id)
     {
-        $cart = Cart::findOrFail($id);
-        $cart->items()->findOrFail($item)->delete();
-        $this->log('حذف منتج من سلة رقم ' . $cart->id);
+        abort_unless(Notification::canTarget(), 404);
+        $data = $request->validate([
+            'name' => 'required|string|max:150',
+            'desc' => 'required|string|max:1000',
+        ]);
+        $cart = Cart::with('user')->findOrFail($id);
+        // Without a user it would be saved for everyone
+        abort_unless($cart->user, 404);
 
-        return back()->with('message', trans('main.deleted_successfully'));
+        Notification::create($data + ['user_id' => $cart->user->id]);
+        $this->log('ارسال اشعار للعميل ' . $cart->user->name . ': ' . $data['name']);
+
+        return back()->with('message', trans('main.notification_sent'));
     }
 
     private function log($details)

@@ -501,4 +501,13 @@ return [
     'act_cancel' => 'إلغاء',
     'log_payment' => 'دفعة',
     'log_cancel' => 'إلغاء',
+    'send_notification' => 'إرسال إشعار',
+    'only_this_customer' => 'سيظهر لهذا العميل فقط.',
+    'notification_title' => 'العنوان',
+    'notification_message' => 'الرسالة',
+    'notification_sent' => 'تم إرسال الإشعار.',
+    'sent_notifications' => 'تم إرسالها لهذا العميل',
+    'notify_update_needed' => 'اضغط "تحديث قاعدة البيانات" مرة واحدة لإرسال إشعار لعميل واحد.',
+    'act_notify' => 'إرسال إشعار',
+    'log_notify' => 'إشعار',
 ];

@@ -78,10 +78,8 @@
 
             Route::get('/abandoned-carts/{id}', 'AbandonedCartController@show')
                 ->name('abandoned-carts.show');
-            Route::put('/abandoned-carts/{id}', 'AbandonedCartController@update')->name('abandoned-carts.update');
+            Route::post('/abandoned-carts/{id}/notify', 'AbandonedCartController@notify')->name('abandoned-carts.notify');
             Route::delete('/abandoned-carts/{id}', 'AbandonedCartController@destroy')->name('abandoned-carts.destroy');
-            Route::delete('/abandoned-carts/{id}/item/{item}', 'AbandonedCartController@removeItem')
-                ->name('abandoned-carts.removeItem');
       });
       
       

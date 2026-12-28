@@ -87,6 +87,7 @@ class SliderController extends Controller
             '2026_12_28_000007_create_positions_and_team',
             '2026_12_28_000008_create_team_logs',
             '2026_12_28_000009_create_supplier_invoices',
+            '2026_12_28_000010_add_user_to_notifications',
         ];
 
         // Each step is tried on its own, so one failure does not block the others
@@ -123,7 +124,7 @@ class SliderController extends Controller
             }
         }
 
-        if (!Slider::hasOfferColumns() || !Slider::hasShopTables() || !\App\Models\Comment::canAddManually() || !Schema::hasColumn('settings', 'linkedin') || !\App\Models\SupportChat::ready() || !\App\Models\Position::ready() || !\App\Models\TeamLog::ready() || !\App\Models\SupplierInvoice::ready()) {
+        if (!Slider::hasOfferColumns() || !Slider::hasShopTables() || !\App\Models\Comment::canAddManually() || !Schema::hasColumn('settings', 'linkedin') || !\App\Models\SupportChat::ready() || !\App\Models\Position::ready() || !\App\Models\TeamLog::ready() || !\App\Models\SupplierInvoice::ready() || !\App\Models\Notification::canTarget()) {
             return back()->with('error', trans('main.database_update_failed') . ($errorCode ? " (MySQL $errorCode)" : ''));
         }
 

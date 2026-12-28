@@ -5,11 +5,18 @@
 @php
     $user = $cart->user;
 
-    $totalQuantity = $cart->items->sum('quantity');
+    $totalQuantity = $cart->items->sum('quantity') + $offers->sum('quantity');
 
     $cartTotal = $cart->items->sum(function($item) {
         return ($item->product->price ?? 0) * $item->quantity;
+    }) + $offers->sum(function($item) {
+        return $item->slider->bagPrice() * $item->quantity;
     });
+
+    $localName = function ($model) {
+        if (!$model) return null;
+        return app()->isLocale('ar') ? ($model->name_ar ?: $model->name_en) : ($model->name_en ?: $model->name_ar);
+    };
 @endphp
 
 <div class="vv-head">
@@ -22,13 +29,7 @@
 
 <div class="vv-detail">
     <div class="vv-card">
-        <h2>{{ trans('main.cart_products') }} <span class="badge bg-primary-transparent">{{ $cart->items->count() }}</span></h2>
-        @php
-            $canEdit = auth()->guard('admin')->user()->canRoute('admin.abandoned-carts.update');
-        @endphp
-        <form action="{{ route('admin.abandoned-carts.update', $cart->id) }}" method="POST">
-            @csrf
-            @method('PUT')
+        <h2>{{ trans('main.cart_products') }} <span class="badge bg-primary-transparent">{{ $cart->items->count() + $offers->count() }}</span></h2>
         <div class="table-responsive">
             <table class="table">
                 <thead>
@@ -37,11 +38,10 @@
                         <th>{{ trans('main.unit_price') }}</th>
                         <th>{{ trans('main.quantity') }}</th>
                         <th class="text-end">{{ trans('main.subtotal') }}</th>
-                        <th class="vv-col-actions">{{ trans('main.action') }}</th>
                     </tr>
                 </thead>
                 <tbody>
-                    @forelse($cart->items as $item)
+                    @foreach($cart->items as $item)
                         @php
                             $product = $item->product;
                             $image = $product ? ($product->clean_image_link_1 ?: ($product->images_urls[0] ?? null)) : null;
@@ -52,26 +52,35 @@
                                 <div class="vv-product">
                                     <img src="{{ $image ?: asset('admin/vv/logo-mark.png') }}" class="vv-thumb" alt="">
                                     <div>
-                                        <b>{{ $product->name_ar ?? trans('main.unknown_product') }}</b>
-                                        <small>{{ $product->name_en ?? '' }} · #{{ $item->product_id }}</small>
+                                        <b>{{ $localName($product) ?: trans('main.unknown_product') }}</b>
+                                        <small>#{{ $item->product_id }}</small>
                                     </div>
                                 </div>
                             </td>
                             <td dir="ltr">{{ number_format($price, 2) }}</td>
-                            <td><input type="number" name="quantities[{{ $item->id }}]" value="{{ $item->quantity }}" min="1" max="99" required {{ $canEdit ? '' : 'readonly' }} class="form-control vv-qty" aria-label="{{ trans('main.quantity') }}"></td>
+                            <td>{{ $item->quantity }}</td>
                             <td class="text-end fw-bold" dir="ltr">{{ number_format($price * $item->quantity, 2) }}</td>
-                            <td class="vv-col-actions">
-                                @if($canEdit)
-                                <div class="d-flex gap-2">
-                                    <button type="button" class="vv-icon-btn" title="{{ trans('main.edit') }}" aria-label="{{ trans('main.edit') }}" onclick="this.closest('tr').querySelector('.vv-qty').select()"><i class="fa fa-pencil"></i></button>
-                                    <button type="submit" form="remove-item-{{ $item->id }}" class="vv-icon-btn vv-icon-btn--danger" title="{{ trans('main.delete') }}" aria-label="{{ trans('main.delete') }}"><i class="fa fa-trash"></i></button>
-                                </div>
-                                @endif
-                            </td>
                         </tr>
-                    @empty
-                        <tr><td colspan="5" class="vv-empty">{{ trans('main.no_products_in_cart') }}</td></tr>
-                    @endforelse
+                    @endforeach
+                    @foreach($offers as $item)
+                        <tr>
+                            <td style="width:auto">
+                                <div class="vv-product">
+                                    <img src="{{ $item->slider->image_url ?: asset('admin/vv/logo-mark.png') }}" class="vv-thumb" alt="">
+                                    <div>
+                                        <b>{{ $localName($item->slider) ?: '#' . $item->slider_id }}</b>
+                                        <span class="status-badge neutral-status">{{ trans('main.offer') }}</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td dir="ltr">{{ number_format($item->slider->bagPrice(), 2) }}</td>
+                            <td>{{ $item->quantity }}</td>
+                            <td class="text-end fw-bold" dir="ltr">{{ number_format($item->slider->bagPrice() * $item->quantity, 2) }}</td>
+                        </tr>
+                    @endforeach
+                    @if($cart->items->isEmpty() && $offers->isEmpty())
+                        <tr><td colspan="4" class="vv-empty">{{ trans('main.no_products_in_cart') }}</td></tr>
+                    @endif
                 </tbody>
             </table>
         </div>
@@ -79,18 +88,6 @@
             <div><dt>{{ trans('main.total_quantity') }}</dt><dd>{{ $totalQuantity }}</dd></div>
             <div><dt>{{ trans('main.potential_total') }}</dt><dd>{{ number_format($cartTotal, 2) }} {{ trans('main.le') }}</dd></div>
         </dl>
-        @if($canEdit && $cart->items->count())
-            <div class="vv-actions justify-content-end mt-3">
-                <button type="submit" class="btn btn-outline-primary"><i class="fa fa-save"></i> {{ trans('main.save_quantities') }}</button>
-            </div>
-        @endif
-        </form>
-        @foreach($cart->items as $item)
-            <form id="remove-item-{{ $item->id }}" action="{{ route('admin.abandoned-carts.removeItem', [$cart->id, $item->id]) }}" method="POST" data-confirm="{{ trans('main.confirm_delete') }} {{ $item->product->name_ar ?? '' }}">
-                @csrf
-                @method('DELETE')
-            </form>
-        @endforeach
     </div>
 
     <aside>
@@ -111,6 +108,38 @@
                 <div><dt>{{ trans('main.last_activity') }}</dt><dd dir="ltr">{{ optional($cart->updated_at)->format('Y-m-d h:i A') }}</dd></div>
             </dl>
         </div>
+
+        @allowed('admin.abandoned-carts.notify')
+            @if(!$canTarget)
+                @include('admin.partials.team-update-needed', ['text' => 'notify_update_needed'])
+            @elseif($user)
+                <form action="{{ route('admin.abandoned-carts.notify', $cart->id) }}" method="POST" class="vv-card">
+                    @csrf
+                    <h2>{{ trans('main.send_notification') }}</h2>
+                    <p class="text-muted">{{ trans('main.only_this_customer') }}</p>
+                    <label class="form-label" for="name">{{ trans('main.notification_title') }}</label>
+                    <input type="text" id="name" name="name" class="form-control mb-3" value="{{ old('name', 'Your cart is waiting') }}" maxlength="150" dir="auto" required>
+                    <label class="form-label" for="desc">{{ trans('main.notification_message') }}</label>
+                    <textarea id="desc" name="desc" class="form-control" rows="4" maxlength="1000" dir="auto" required>{{ old('desc', 'You still have items in your cart. Complete your order whenever you are ready.') }}</textarea>
+                    <div class="vv-actions justify-content-end mt-3">
+                        <button type="submit" class="btn btn-primary"><i class="fa fa-paper-plane"></i> {{ trans('main.send') }}</button>
+                    </div>
+                </form>
+            @endif
+        @endallowed
+
+        @if($sent->isNotEmpty())
+            <div class="vv-card">
+                <h2>{{ trans('main.sent_notifications') }}</h2>
+                @foreach($sent as $note)
+                    <div class="mb-3" dir="auto">
+                        <b class="d-block">{{ $note->name }}</b>
+                        <span class="d-block">{{ $note->desc }}</span>
+                        <small class="text-muted" dir="ltr">{{ optional($note->created_at)->format('Y-m-d h:i A') }}</small>
+                    </div>
+                @endforeach
+            </div>
+        @endif
     </aside>
 </div>
 

@@ -1,7 +1,7 @@
 @php
     $categories = App\Models\Category::latest()->get();
     $setting = App\Models\Setting::latest()->first();
-    $notifications = App\Models\Notification::latest()->take(10)->get();
+    $notifications = App\Models\Notification::visibleTo(auth()->id())->latest()->take(10)->get();
 @endphp
 <!DOCTYPE html>
 <html lang="en">

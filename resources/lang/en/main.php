@@ -501,4 +501,13 @@ return [
     'act_cancel' => 'Cancel',
     'log_payment' => 'Payment',
     'log_cancel' => 'Cancelled',
+    'send_notification' => 'Send notification',
+    'only_this_customer' => 'Only this customer will see it.',
+    'notification_title' => 'Title',
+    'notification_message' => 'Message',
+    'notification_sent' => 'The notification was sent.',
+    'sent_notifications' => 'Sent to this customer',
+    'notify_update_needed' => 'Press "Update database" once to send notifications to one customer.',
+    'act_notify' => 'Send notification',
+    'log_notify' => 'Notification',
 ];

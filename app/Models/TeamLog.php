@@ -12,7 +12,7 @@ class TeamLog extends Model
 {
     protected $guarded = [];
 
-    const ACTIONS = ['login', 'logout', 'failed_login', 'add', 'edit', 'delete', 'status', 'reply', 'start_order', 'import', 'payment', 'cancel', 'database_update'];
+    const ACTIONS = ['login', 'logout', 'failed_login', 'add', 'edit', 'delete', 'status', 'reply', 'start_order', 'import', 'payment', 'cancel', 'notify', 'database_update'];
 
     public static function ready()
     {

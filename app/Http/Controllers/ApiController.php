@@ -1068,7 +1068,8 @@ class ApiController extends Controller
 
     public function notifications()
     {
-        $items = Notification::latest()->get();
+        // A signed-in app user also gets the messages addressed to them
+        $items = Notification::visibleTo(auth('api')->id())->latest()->get();
         return response()->json([
                 'status' => 200,
                 'message' => 'success',

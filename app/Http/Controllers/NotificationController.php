@@ -20,7 +20,7 @@ class NotificationController extends Controller
      */
     public function index()
     {
-        $items = Notification::latest()->get();
+        $items = Notification::forEveryone()->latest()->get();
         return view('admin.notification.index',compact('items'));
     }
 
@@ -79,7 +79,7 @@ class NotificationController extends Controller
      */
     public function edit($id)
     {
-        $item = Notification::findOrFail($id);
+        $item = Notification::forEveryone()->findOrFail($id);
 
         return view('admin.notification.edit', compact('item'));
     }
@@ -94,7 +94,7 @@ class NotificationController extends Controller
     public function update(Request $request, $id)
     {
         $data = $request->validate(['name' => 'required|string', 'desc' => 'required|string']);
-        $item = Notification::findOrFail($id);
+        $item = Notification::forEveryone()->findOrFail($id);
         $item->name = $data['name'];
         $item->desc = $data['desc'];
         $item->save();
@@ -115,7 +115,7 @@ class NotificationController extends Controller
      */
     public function destroy($id)
     {
-        $item =  Notification::findOrFail($id);
+        $item =  Notification::forEveryone()->findOrFail($id);
     
         $log = new Log();
         $log->username = auth()->guard('admin')->user()->name;
