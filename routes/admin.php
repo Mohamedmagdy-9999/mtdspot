@@ -35,6 +35,14 @@
           Route::resource('team', 'TeamController')->except(['create', 'show']);
           Route::get('permissions', 'PermissionController@index')->name('permission.index');
           Route::put('permissions/{id}', 'PermissionController@update')->whereNumber('id')->name('permission.update');
+          // Accounts
+          Route::get('accounts', 'AccountController@index')->name('accounts.index');
+          Route::get('accounts/{id}/statement', 'AccountController@statement')->whereNumber('id')->name('accounts.statement');
+          Route::resource('supplier-invoices', 'SupplierInvoiceController')->names('invoice')->parameters(['supplier-invoices' => 'id']);
+          Route::get('supplier-invoices/{id}/print', 'SupplierInvoiceController@printInvoice')->name('invoice.print');
+          Route::put('supplier-invoices/{id}/cancel', 'SupplierInvoiceController@cancel')->name('invoice.cancel');
+          Route::post('supplier-invoices/{id}/payments', 'SupplierInvoiceController@pay')->name('invoice.pay');
+          Route::delete('supplier-invoices/{id}/payments/{payment}', 'SupplierInvoiceController@destroyPayment')->name('invoice.payment_destroy');
           Route::get('team-logs', 'TeamLogController@index')->name('team_log.index');
           Route::view('no-access', 'admin.no-access')->name('no_access');
 

@@ -126,6 +126,15 @@ class Admin extends Authenticatable
             'edit' => ['admin.city.edit', 'admin.city.update'],
             'delete' => ['admin.city.destroy'],
         ],
+        'accounts' => ['view' => ['admin.accounts.*']],
+        'supplier_invoices' => [
+            'view' => ['admin.invoice.index', 'admin.invoice.show', 'admin.invoice.print'],
+            'add' => ['admin.invoice.create', 'admin.invoice.store'],
+            'edit' => ['admin.invoice.edit', 'admin.invoice.update'],
+            'pay' => ['admin.invoice.pay'],
+            'cancel' => ['admin.invoice.cancel'],
+            'delete' => ['admin.invoice.destroy', 'admin.invoice.payment_destroy'],
+        ],
         'settings' => [
             'view' => ['admin.setting'],
             'edit' => ['admin.update_setting'],
@@ -133,7 +142,7 @@ class Admin extends Authenticatable
     ];
 
     // Column order on the Permissions page
-    const ACTIONS = ['view', 'add', 'edit', 'delete', 'status', 'import', 'reply', 'start'];
+    const ACTIONS = ['view', 'add', 'edit', 'delete', 'status', 'import', 'reply', 'start', 'pay', 'cancel'];
 
     // Open to every signed-in admin
     const ALWAYS = ['admin.logout_admin', 'admin.switch_language', 'admin.no_access'];
@@ -197,6 +206,7 @@ class Admin extends Authenticatable
             'slider' => 'admin.slider.index', 'about_us' => 'admin.about.index', 'terms' => 'admin.terms.index',
             'notifications' => 'admin.notifications.index', 'governorates' => 'admin.governorate.index',
             'cities' => 'admin.city.index', 'settings' => 'admin.setting',
+            'accounts' => 'admin.accounts.index', 'supplier_invoices' => 'admin.invoice.index',
         ];
 
         if ($this->isOwner()) {

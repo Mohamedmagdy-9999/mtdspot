@@ -12,7 +12,7 @@ class TeamLog extends Model
 {
     protected $guarded = [];
 
-    const ACTIONS = ['login', 'logout', 'failed_login', 'add', 'edit', 'delete', 'status', 'reply', 'start_order', 'import', 'database_update'];
+    const ACTIONS = ['login', 'logout', 'failed_login', 'add', 'edit', 'delete', 'status', 'reply', 'start_order', 'import', 'payment', 'cancel', 'database_update'];
 
     // Sections that are not in Admin::PERMISSIONS because only owners open them
     const OWNER_SECTIONS = ['my_team' => 'admin.team.*', 'positions' => 'admin.position.*', 'permissions' => 'admin.permission.*'];

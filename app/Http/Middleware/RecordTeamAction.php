@@ -77,6 +77,12 @@ class RecordTeamAction
         if ($route === 'admin.start_order') {
             return 'start_order';
         }
+        if ($route === 'admin.invoice.pay') {
+            return 'payment';
+        }
+        if ($route === 'admin.invoice.cancel') {
+            return 'cancel';
+        }
         if ($route === 'admin.support.reply') {
             return 'reply';
         }

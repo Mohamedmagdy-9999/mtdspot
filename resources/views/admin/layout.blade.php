@@ -15,6 +15,10 @@
             ['admin.color.index', 'admin.color.*', 'fa-tint', 'colors'],
             ['admin.coupon.index', 'admin.coupon.*', 'fa-ticket', 'coupon'],
         ],
+        'accounts_section' => [
+            ['admin.accounts.index', 'admin.accounts.*', 'fa-calculator', 'accounts'],
+            ['admin.invoice.index', 'admin.invoice.*', 'fa-file-text', 'supplier_invoices'],
+        ],
         'users' => [
             ['admin.user.index', 'admin.user.*', 'fa-users', 'users'],
             ['admin.supplier.index', 'admin.supplier.*', 'fa-truck', 'suppliers'],
@@ -67,7 +71,7 @@
     <link href="{{ asset('admin/assets/plugins/datatable/css/dataTables.bootstrap5.css') }}" rel="stylesheet">
     <link href="{{ asset('admin/assets/plugins/datatable/css/buttons.bootstrap5.min.css') }}" rel="stylesheet">
     <link href="{{ asset('admin/assets/plugins/datatable/responsive.bootstrap5.min.css') }}" rel="stylesheet">
-    <link href="{{ asset('admin/vv/admin.css') }}?v=10" rel="stylesheet">
+    <link href="{{ asset('admin/vv/admin.css') }}?v=11" rel="stylesheet">
     @livewireStyles
     @stack('styles')
 

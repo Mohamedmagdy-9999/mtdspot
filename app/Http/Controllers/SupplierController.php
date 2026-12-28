@@ -148,6 +148,10 @@ class SupplierController extends Controller
      */
     public function destroy($id)
     {
+        if (\App\Models\SupplierInvoice::ready() && \App\Models\SupplierInvoice::where('supplier_id', $id)->exists()) {
+            return back()->with('error', trans('main.cannot_delete_used'));
+        }
+
         $supplier = Supplier::findOrFail($id);
 
         // Deleting it would also delete its products and order lines
