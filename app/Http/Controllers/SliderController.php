@@ -82,6 +82,8 @@ class SliderController extends Controller
             '2026_12_28_000002_add_offer_fields_to_sliders',
             '2026_12_28_000003_add_offers_to_bag_wishlist_and_orders',
             '2026_12_28_000004_allow_reviews_added_by_admin',
+            '2026_12_28_000005_add_linkedin_to_settings',
+            '2026_12_28_000006_create_support_chats',
         ];
 
         // Each step is tried on its own, so one failure does not block the others
@@ -118,7 +120,7 @@ class SliderController extends Controller
             }
         }
 
-        if (!Slider::hasOfferColumns() || !Slider::hasShopTables() || !\App\Models\Comment::canAddManually()) {
+        if (!Slider::hasOfferColumns() || !Slider::hasShopTables() || !\App\Models\Comment::canAddManually() || !Schema::hasColumn('settings', 'linkedin') || !\App\Models\SupportChat::ready()) {
             return back()->with('error', trans('main.database_update_failed') . ($errorCode ? " (MySQL $errorCode)" : ''));
         }
 

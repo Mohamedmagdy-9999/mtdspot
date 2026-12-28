@@ -41,6 +41,11 @@ Route::get('offer/{id}', 'HomeController@offer')->whereNumber('id')->name('offer
 Route::get('category/{id}', 'HomeController@single_category')->name('single_category');
 Route::get('product/{id}', 'HomeController@single_product')->name('single_product');
 Route::get('about_us', 'HomeController@about')->name('website_about_us');
+Route::get('contact_us', 'HomeController@contact_us')->name('website_contact');
+
+// Chat button and Contact us form. Guests are recognised by their own encrypted cookie.
+Route::get('chat/messages', 'HomeController@chat_messages')->name('chat.messages');
+Route::post('chat/messages', 'HomeController@send_chat_message')->middleware('throttle:15,1')->name('chat.send');
 
 Route::get('login', function(){
     return view('website.login');

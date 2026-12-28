@@ -6,19 +6,27 @@
             <h1>{{ trans('main.customer_reviews') }}</h1>
             <p>{{ trans('main.customer_reviews_help') }}</p>
         </div>
+        @if(App\Models\Comment::canAddManually())
+            <button type="button" class="btn btn-primary px-3" data-bs-toggle="collapse" data-bs-target="#review-form" aria-controls="review-form">
+                <i class="fa fa-plus"></i> {{ trans('main.add_review') }}
+            </button>
+        @endif
     </div>
 
 
     @if(App\Models\Comment::canAddManually())
+        <div class="collapse {{ $errors->any() || $comments->isEmpty() ? 'show' : '' }}" id="review-form">
         <div class="vv-card">
             <h2>{{ trans('main.add_review') }}</h2>
             <form action="{{ route('admin.review.store') }}" method="POST">
                 @csrf
                 @include('admin.review._form', ['comment' => new App\Models\Comment()])
-                <div class="vv-actions justify-content-end mt-3">
+                <div class="vv-savebar vv-savebar--card">
+                    <button type="button" class="btn btn-light" data-bs-toggle="collapse" data-bs-target="#review-form">{{ trans('main.cancel') }}</button>
                     <button type="submit" class="btn btn-primary px-4">{{ trans('main.save') }}</button>
                 </div>
             </form>
+        </div>
         </div>
     @else
         <div class="alert alert-warning d-flex flex-wrap align-items-center justify-content-between gap-3">
@@ -55,9 +63,11 @@
                                 @endunless
                             </td>
                             <td>{{ $comment->product->name_ar ?? '-' }}</td>
-                            <td>{{ $comment->rate }} / 5</td>
-                            <td style="min-width: 240px; white-space: normal;">{{ $comment->comment }}</td>
-                            <td>{{ $comment->show_on_home ? trans('main.shown') : trans('main.hidden') }}</td>
+                            <td class="text-nowrap" data-order="{{ (int) $comment->rate }}">
+                                <span class="vv-stars" title="{{ (int) $comment->rate }} / 5">{{ str_repeat('★', max(0, min(5, (int) $comment->rate))) }}<i>{{ str_repeat('★', 5 - max(0, min(5, (int) $comment->rate))) }}</i></span>
+                            </td>
+                            <td class="vv-clamp" dir="auto">{{ $comment->comment }}</td>
+                            <td><span class="status-badge {{ $comment->show_on_home ? 'active-status' : 'neutral-status' }}">{{ $comment->show_on_home ? trans('main.shown') : trans('main.hidden') }}</span></td>
                             <td>
                                 <div class="d-flex gap-2">
                                 <form action="{{ route('admin.review.toggle', $comment->id) }}" method="POST">

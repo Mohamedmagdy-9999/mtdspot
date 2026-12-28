@@ -3,6 +3,16 @@
 @section('content')
     <div class="vv-head"><h1>{{ trans('main.settings') }}</h1></div>
 
+    @unless(Illuminate\Support\Facades\Schema::hasColumn('settings', 'linkedin'))
+        <div class="alert alert-warning d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <span>{{ trans('main.linkedin_update_needed') }}</span>
+            <form action="{{ route('admin.update_database') }}" method="POST">
+                @csrf
+                <button type="submit" class="btn btn-primary">{{ trans('main.update_database') }}</button>
+            </form>
+        </div>
+    @endunless
+
     <form action="{{ route('admin.update_setting', $setting->id) }}" method="POST" enctype="multipart/form-data">
         @csrf
         @method('PUT')
@@ -49,6 +59,12 @@
                 <label class="form-label" for="twitter">{{ trans('main.twitter') }}</label>
                 <input type="text" id="twitter" name="twitter" dir="ltr" class="form-control" value="{{ old('twitter', $setting->twitter) }}">
             </div>
+            @if(Illuminate\Support\Facades\Schema::hasColumn('settings', 'linkedin'))
+                <div class="col-md-6">
+                    <label class="form-label" for="linkedin">{{ trans('main.linkedin') }}</label>
+                    <input type="text" id="linkedin" name="linkedin" dir="ltr" class="form-control" value="{{ old('linkedin', $setting->linkedin) }}">
+                </div>
+            @endif
             <div class="col-md-6">
                 <label class="form-label" for="telegram">{{ trans('main.telegram') }}</label>
                 <input type="text" id="telegram" name="telegram" dir="ltr" class="form-control" value="{{ old('telegram', $setting->telegram) }}">

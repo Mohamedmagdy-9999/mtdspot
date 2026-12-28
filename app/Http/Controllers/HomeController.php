@@ -29,6 +29,9 @@ use App\Models\Coupon;
 use App\Models\UserCoupon;
 use App\Models\CartOffer;
 use App\Models\FavoriteOffer;
+use App\Models\SupportChat;
+use App\Models\SupportMessage;
+use Illuminate\Support\Facades\Cookie;
 use Stevebauman\Location\Facades\Location;
 class HomeController extends Controller
 {
@@ -276,8 +279,95 @@ class HomeController extends Controller
 
     public function contact_us()
     {
-        $setting = Setting::first();
+        $setting = Setting::latest()->first();
         return view('website.contact', compact('setting'));
+    }
+
+    /** The visitor's own conversation. It is never chosen by an ID sent from the browser. */
+    private function currentChat()
+    {
+        $token = request()->cookie('vv_chat');
+        $guestChat = function () use ($token) {
+            return $token ? SupportChat::where('token', $token)->whereNull('user_id')->first() : null;
+        };
+
+        if (!auth()->check()) {
+            return $guestChat();
+        }
+
+        $chat = SupportChat::where('user_id', auth()->id())->first();
+
+        // Messages sent before signing in move to the account
+        if (!$chat && ($chat = $guestChat())) {
+            $chat->update(['user_id' => auth()->id(), 'token' => null]);
+            Cookie::queue(Cookie::forget('vv_chat'));
+        }
+
+        return $chat;
+    }
+
+    public function chat_messages(Request $request)
+    {
+        abort_unless(SupportChat::ready(), 404);
+
+        $chat = $this->currentChat();
+        $messages = $chat
+            ? $chat->messages()->latest('id')->take(100)->get()->reverse()->values()
+            : collect();
+
+        // "peek" only counts new replies; opening the panel marks them as read
+        if ($chat && $chat->user_unread && !$request->boolean('peek')) {
+            $chat->timestamps = false;
+            $chat->update(['user_unread' => 0]);
+        }
+
+        return response()->json(['message' => 'success', 'status' => 200, 'data' => [
+            'unread'   => $chat ? (int) $chat->user_unread : 0,
+            'messages' => $messages->map(function ($message) {
+                return [
+                    'id'         => $message->id,
+                    'from_admin' => (bool) $message->from_admin,
+                    'body'       => $message->body,
+                    'image'      => $message->image_url,
+                    'time'       => optional($message->created_at)->format('d M, h:i A'),
+                ];
+            }),
+        ]]);
+    }
+
+    public function send_chat_message(Request $request)
+    {
+        abort_unless(SupportChat::ready(), 404);
+
+        $request->validate([
+            'body'    => 'required_without:image|nullable|string|max:2000',
+            'image'   => SupportMessage::IMAGE_RULES,
+            'name'    => 'nullable|string|max:100',
+            'contact' => 'nullable|string|max:150',
+        ], [
+            'body.required_without' => 'Write a message or choose a picture.',
+            'image.max'             => 'The picture must be smaller than 1 MB.',
+        ]);
+
+        $chat = $this->currentChat();
+        if (!$chat) {
+            $token = auth()->check() ? null : Str::random(64);
+            $chat = SupportChat::create(['user_id' => auth()->id(), 'token' => $token]);
+            if ($token) {
+                Cookie::queue('vv_chat', $token, 60 * 24 * 180);
+            }
+        }
+
+        $chat->messages()->create([
+            'body'  => $request->input('body'),
+            'image' => $request->file('image') ? SupportMessage::storeImage($request->file('image')) : null,
+        ]);
+
+        $chat->fill(array_filter($request->only('name', 'contact')));
+        $chat->admin_unread++;
+        $chat->save();
+
+        return response()->json(['message' => 'success', 'status' => 200, 'data' => null]);
     }
 
     public function profile()

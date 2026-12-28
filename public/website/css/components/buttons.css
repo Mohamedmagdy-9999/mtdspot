@@ -1,4 +1,4 @@
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 46px; padding: .7rem 1.6rem; border: 1.5px solid transparent; border-radius: var(--pill); font-size: .85rem; font-weight: 600; text-align: center; transition: var(--ease); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 46px; padding: .7rem 1.6rem; border: 1.5px solid transparent; border-radius: var(--pill); font-size: .9375rem; font-weight: 600; text-align: center; transition: var(--ease); }
 .btn--primary { background: var(--pink); color: var(--white); }
 .btn--primary:hover { background: var(--pink-dark); color: var(--white); }
 .btn--outline { border-color: var(--wine); color: var(--wine); }
@@ -6,7 +6,7 @@
 .btn--light { background: var(--white); color: var(--wine); }
 .btn--light:hover { background: var(--blush-deep); }
 .btn--block { width: 100%; }
-.btn--sm { min-height: 38px; padding: .45rem 1rem; font-size: .78rem; }
+.btn--sm { min-height: 38px; padding: .45rem 1rem; font-size: .875rem; }
 .btn:disabled { opacity: .55; cursor: not-allowed; }
 
 .icon-btn { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--white); box-shadow: var(--shadow); transition: var(--ease); }

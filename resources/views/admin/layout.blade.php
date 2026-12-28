@@ -17,6 +17,7 @@
         'users' => [
             ['admin.user.index', 'admin.user.*', 'fa-users', 'users'],
             ['admin.supplier.index', 'admin.supplier.*', 'fa-truck', 'suppliers'],
+            ['admin.support.index', 'admin.support.*', 'fa-comments', 'users_ask'],
         ],
         'reviews_section' => [
             ['admin.review.index', 'admin.review.*', 'fa-star', 'customer_reviews'],
@@ -35,6 +36,9 @@
         ],
     ];
     $bootstrap = $rtl && file_exists(public_path('admin/assets/plugins/bootstrap/css/bootstrap.rtl.min.css')) ? 'bootstrap.rtl.min.css' : 'bootstrap.min.css';
+
+    // Unread visitor messages, shown beside "Users ask"
+    $unreadChats = \App\Models\SupportChat::ready() ? (int) \App\Models\SupportChat::sum('admin_unread') : 0;
 @endphp
 <!doctype html>
 <html lang="{{ app()->getLocale() }}" dir="{{ $rtl ? 'rtl' : 'ltr' }}">
@@ -51,7 +55,7 @@
     <link href="{{ asset('admin/assets/plugins/datatable/css/dataTables.bootstrap5.css') }}" rel="stylesheet">
     <link href="{{ asset('admin/assets/plugins/datatable/css/buttons.bootstrap5.min.css') }}" rel="stylesheet">
     <link href="{{ asset('admin/assets/plugins/datatable/responsive.bootstrap5.min.css') }}" rel="stylesheet">
-    <link href="{{ asset('admin/vv/admin.css') }}?v=5" rel="stylesheet">
+    <link href="{{ asset('admin/vv/admin.css') }}?v=7" rel="stylesheet">
     @livewireStyles
     @stack('styles')
 
@@ -83,6 +87,9 @@
                 @foreach($links as [$route, $pattern, $icon, $label])
                     <a href="{{ route($route) }}" class="{{ request()->routeIs($pattern) ? 'active' : '' }}" title="{{ trans('main.' . $label) }}">
                         <i class="fa {{ $icon }}"></i> <span>{{ trans('main.' . $label) }}</span>
+                        @if($route === 'admin.support.index' && $unreadChats)
+                            <b class="vv-nav-badge">{{ $unreadChats }}</b>
+                        @endif
                     </a>
                 @endforeach
             @endforeach

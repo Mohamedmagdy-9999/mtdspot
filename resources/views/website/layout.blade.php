@@ -1,6 +1,7 @@
 @php
     $categories = App\Models\Category::latest()->get();
     $setting = App\Models\Setting::latest()->first();
+    $notifications = App\Models\Notification::latest()->take(10)->get();
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -14,8 +15,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@400;500;600;700;800&display=swap">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="{{ asset('website/css/main.css') }}?v=9">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ asset('website/css/main.css') }}?v=12">
 </head>
 <body>
     <a href="#content" class="skip-link">Skip to content</a>
@@ -38,11 +39,34 @@
                         <li><a href="{{ route('single_category', $item->id) }}" class="nav__link {{ request()->is('category/' . $item->id) ? 'nav__link--active' : '' }}">{{ $item->name_en }}</a></li>
                     @endforeach
                     <li><a href="{{ route('website_about_us') }}" class="nav__link {{ request()->routeIs('website_about_us') ? 'nav__link--active' : '' }}">About Us</a></li>
-                    <li><a href="#contact" class="nav__link">Contact</a></li>
+                    <li><a href="{{ route('website_contact') }}" class="nav__link {{ request()->routeIs('website_contact') ? 'nav__link--active' : '' }}">Contact us</a></li>
                 </ul>
             </nav>
 
             <div class="header__actions">
+                <div class="notify">
+                    <button type="button" class="header__btn notify__btn" aria-label="Notifications" aria-expanded="false" aria-controls="notify-panel">
+                        <i class="far fa-bell"></i>
+                        <span class="header__badge" data-notify-count>0</span>
+                    </button>
+                    <div class="notify__panel" id="notify-panel" role="region" aria-label="Notifications" hidden>
+                        <div class="notify__head">Notifications</div>
+                        <ul class="notify__list">
+                            @forelse($notifications as $note)
+                                <li class="notify__item" data-id="{{ $note->id }}">
+                                    <span class="notify__icon"><i class="far fa-bell" aria-hidden="true"></i></span>
+                                    <div>
+                                        <strong dir="auto">{{ $note->name }}</strong>
+                                        <p dir="auto">{{ $note->desc }}</p>
+                                        <small>{{ optional($note->created_at)->diffForHumans() }}</small>
+                                    </div>
+                                </li>
+                            @empty
+                                <li class="notify__empty">No notifications yet.</li>
+                            @endforelse
+                        </ul>
+                    </div>
+                </div>
                 @auth
                     <div class="nav__item has-dropdown">
                         <button type="button" class="header__btn" data-dropdown aria-label="My account" aria-expanded="false">
@@ -83,9 +107,9 @@
                     <div class="footer__brand"><b>Vibe</b>Vamp</div>
                     <p>Beauty picked to match your vibe.</p>
                     <div class="footer__social">
-                        @foreach(['instagram' => 'fab fa-instagram', 'facebook' => 'fab fa-facebook-f', 'twitter' => 'fab fa-x-twitter', 'telegram' => 'fab fa-telegram'] as $field => $icon)
-                            @if(optional($setting)->$field)
-                                <a href="{{ $setting->$field }}" target="_blank" rel="noopener" aria-label="{{ ucfirst($field) }}"><i class="{{ $icon }}"></i></a>
+                        @foreach(optional($setting)->contacts() ?? [] as $contact)
+                            @if($contact['external'])
+                                <a href="{{ $contact['url'] }}" target="_blank" rel="noopener" aria-label="{{ $contact['label'] }}"><i class="{{ $contact['icon'] }}"></i></a>
                             @endif
                         @endforeach
                     </div>
@@ -110,6 +134,7 @@
                             <li><a href="{{ route('register') }}">Create account</a></li>
                         @endauth
                         <li><a href="{{ route('website_about_us') }}">About us</a></li>
+                        <li><a href="{{ route('website_contact') }}">Contact us</a></li>
                     </ul>
                 </div>
                 <div>
@@ -131,6 +156,13 @@
         </div>
     </footer>
 
+    @php
+        $chatReady = \App\Models\SupportChat::ready();
+    @endphp
+    @if($chatReady)
+        @include('website.partials.chat')
+    @endif
+
     <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
 
     <script>
@@ -148,7 +180,10 @@
             }
         };
     </script>
-    <script src="{{ asset('website/js/main.js') }}?v=4"></script>
+    <script src="{{ asset('website/js/main.js') }}?v=5"></script>
+    @if($chatReady)
+        <script src="{{ asset('website/js/chat.js') }}?v=1"></script>
+    @endif
     @stack('scripts')
 </body>
 </html>

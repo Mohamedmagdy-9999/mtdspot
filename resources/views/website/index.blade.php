@@ -108,8 +108,12 @@
                     <span class="section__eyebrow">From the pros</span>
                     <h2>Expert reviews</h2>
                 </div>
+                <div class="scroll-nav" hidden>
+                    <button type="button" class="icon-btn" data-scroll="-1" aria-label="Previous expert reviews"><i class="fas fa-arrow-left"></i></button>
+                    <button type="button" class="icon-btn" data-scroll="1" aria-label="Next expert reviews"><i class="fas fa-arrow-right"></i></button>
+                </div>
             </div>
-            <div class="reviews-grid"></div>
+            <div class="reviews-row"></div>
         </section>
 
         <section class="section" id="user-reviews" hidden>
@@ -118,8 +122,12 @@
                     <span class="section__eyebrow">In their words</span>
                     <h2>Customer reviews</h2>
                 </div>
+                <div class="scroll-nav" hidden>
+                    <button type="button" class="icon-btn" data-scroll="-1" aria-label="Previous customer reviews"><i class="fas fa-arrow-left"></i></button>
+                    <button type="button" class="icon-btn" data-scroll="1" aria-label="Next customer reviews"><i class="fas fa-arrow-right"></i></button>
+                </div>
             </div>
-            <div class="reviews-grid"></div>
+            <div class="reviews-row"></div>
         </section>
 
         <section class="section perks">
@@ -134,10 +142,9 @@
 @push('scripts')
 <script>
 (function () {
-    // Arrows appear only when the categories do not fit on one screen
-    const row = document.querySelector('.category-row');
-    if (row) {
-        const arrows = document.querySelector('.scroll-nav');
+    // Arrows appear only when a row does not fit on one screen
+    function scroller(row) {
+        const arrows = row.closest('section').querySelector('.scroll-nav');
         const update = () => { arrows.hidden = row.scrollWidth <= row.clientWidth + 1; };
         arrows.querySelectorAll('[data-scroll]').forEach((button) => {
             button.addEventListener('click', () => row.scrollBy({ left: Number(button.dataset.scroll) * row.clientWidth * 0.8, behavior: 'smooth' }));
@@ -146,12 +153,34 @@
         update();
     }
 
+    const categories = document.querySelector('.category-row');
+    if (categories) scroller(categories);
+
+    // Long texts are cut to a few lines, with a button to read the rest
+    function readMore(row) {
+        row.querySelectorAll('[data-clamp]').forEach((text) => {
+            if (text.scrollHeight <= text.clientHeight + 1) return;
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'read-more';
+            button.textContent = 'Read more';
+            button.addEventListener('click', () => {
+                button.textContent = text.classList.toggle('is-open') ? 'Show less' : 'Read more';
+            });
+            text.after(button);
+        });
+    }
+
     async function fill(id, url, template) {
         const section = document.getElementById(id);
         const res = await VV.request(url);
         if (!res.data.length) return;
-        section.querySelector('.reviews-grid').innerHTML = res.data.map(template).join('');
+        const row = section.querySelector('.reviews-row');
+        row.innerHTML = res.data.map(template).join('');
         section.hidden = false;
+        // Measured after the section is shown
+        readMore(row);
+        scroller(row);
     }
 
     // A section that fails to load simply stays hidden
@@ -160,7 +189,7 @@
             <img src="${VV.escape(r.image_url)}" alt="" loading="lazy">
             <div>
                 <h3>${VV.escape(r.title_en)}</h3>
-                <p>${VV.escape(r.description_en)}</p>
+                <p data-clamp dir="auto">${VV.escape(r.description_en)}</p>
             </div>
         </article>
     `).catch(() => {});
@@ -171,11 +200,11 @@
     fill('user-reviews', @json(url('api/reviews')), (r) => `
         <article class="quote">
             ${r.rate ? `<div class="quote__stars" role="img" aria-label="${VV.escape(r.rate)} out of 5 stars">${stars(r.rate)}</div>` : ''}
-            <p>${VV.escape(r.comment)}</p>
+            <p data-clamp dir="auto">${VV.escape(r.comment)}</p>
             <footer>
                 <span class="avatar">${r.user_image ? `<img src="${VV.escape(r.user_image)}" alt="">` : '<i class="far fa-user"></i>'}</span>
                 <div>
-                    <strong>${VV.escape(r.user_name)}</strong>
+                    <strong dir="auto">${VV.escape(r.user_name)}</strong>
                     ${r.product_name_en ? `<a href="${productUrl}/${VV.escape(r.product_id)}">${VV.escape(r.product_name_en)}</a>` : ''}
                 </div>
             </footer>

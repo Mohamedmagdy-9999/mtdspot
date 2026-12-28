@@ -28,6 +28,10 @@
           Route::put('reviews/{id}', 'ReviewController@update')->name('review.update');
           Route::delete('reviews/{id}', 'ReviewController@destroy')->name('review.destroy');
           Route::delete('order/{id}/item/{item}', 'UserPurchaseController@removeItem')->name('order.removeItem');
+          Route::get('support', 'SupportChatController@index')->name('support.index');
+          Route::get('support/{id}', 'SupportChatController@show')->whereNumber('id')->name('support.show');
+          Route::post('support/{id}/reply', 'SupportChatController@reply')->whereNumber('id')->name('support.reply');
+          Route::delete('support/{id}', 'SupportChatController@destroy')->whereNumber('id')->name('support.destroy');
           Route::put('activate/{id}', 'UserController@activate')->name('activate_user');
           Route::put('reviews/{id}/toggle', 'ReviewController@toggle')->name('review.toggle');
           Route::resource('order', 'UserPurchaseController');

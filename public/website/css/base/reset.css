@@ -2,8 +2,8 @@
 html { scroll-behavior: smooth; }
 body {
     font-family: var(--font-body);
-    font-size: 15px;
-    line-height: 1.65;
+    font-size: 16px;
+    line-height: 1.7;
     color: var(--text);
     background: var(--white);
     overflow-x: hidden;
@@ -15,7 +15,8 @@ img { display: block; max-width: 100%; height: auto; }
 ul { list-style: none; }
 button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; }
 input, select, textarea { font: inherit; color: inherit; }
-h1, h2, h3 { font-family: var(--font-title); font-weight: 700; line-height: 1.2; color: var(--wine); }
+h1, h2, h3 { font-family: var(--font-title); font-weight: 700; line-height: 1.25; color: var(--wine); text-wrap: balance; }
 h1 { font-size: clamp(2rem, 4vw, 2.75rem); }
 h2 { font-size: clamp(1.6rem, 3vw, 2.15rem); }
-h3 { font-size: 1.3rem; }
+h3 { font-size: 1.375rem; }
+p { text-wrap: pretty; }

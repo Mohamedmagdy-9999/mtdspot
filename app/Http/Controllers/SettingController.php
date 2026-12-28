@@ -85,6 +85,9 @@ class SettingController extends Controller
             $setting->twitter = $request->twitter;
             $setting->instagram = $request->instagram;
             $setting->telegram = $request->telegram;
+            if (\Illuminate\Support\Facades\Schema::hasColumn('settings', 'linkedin')) {
+                $setting->linkedin = $request->linkedin;
+            }
             $setting->policy = $request->policy;
             $setting->sales_terms = $request->sales_terms;
             $setting->keyword = $request->keyword;
