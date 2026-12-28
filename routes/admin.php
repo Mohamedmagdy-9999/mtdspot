@@ -1,7 +1,8 @@
 <?php
 
     Route::group(['middleware' => 'admin'], function () {
-      Route::group(['middleware' => 'locale'], function () {
+      // team.log records every change for the "Team logs" page
+      Route::group(['middleware' => ['locale', 'team.log']], function () {
 
             Route::get('switch_language/{locale}', function ($locale) {
                 session()->put('locale', $locale);
@@ -29,6 +30,14 @@
           Route::put('reviews/{id}', 'ReviewController@update')->name('review.update');
           Route::delete('reviews/{id}', 'ReviewController@destroy')->name('review.destroy');
           Route::delete('order/{id}/item/{item}', 'UserPurchaseController@removeItem')->name('order.removeItem');
+          // Owner accounts only: these are not in Admin::PERMISSIONS
+          Route::resource('position', 'PositionController')->except(['create', 'show']);
+          Route::resource('team', 'TeamController')->except(['create', 'show']);
+          Route::get('permissions', 'PermissionController@index')->name('permission.index');
+          Route::put('permissions/{id}', 'PermissionController@update')->whereNumber('id')->name('permission.update');
+          Route::get('team-logs', 'TeamLogController@index')->name('team_log.index');
+          Route::view('no-access', 'admin.no-access')->name('no_access');
+
           Route::get('support', 'SupportChatController@index')->name('support.index');
           Route::get('support/{id}', 'SupportChatController@show')->whereNumber('id')->name('support.show');
           Route::post('support/{id}/reply', 'SupportChatController@reply')->whereNumber('id')->name('support.reply');

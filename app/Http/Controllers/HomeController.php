@@ -30,6 +30,8 @@ use App\Models\UserCoupon;
 use App\Models\CartOffer;
 use App\Models\FavoriteOffer;
 use App\Models\SupportChat;
+use App\Models\TeamLog;
+use App\Models\Admin;
 use App\Models\SupportMessage;
 use Illuminate\Support\Facades\Cookie;
 use Stevebauman\Location\Facades\Location;
@@ -472,6 +474,7 @@ class HomeController extends Controller
 
         
         if ($token = auth()->guard('admin')->attempt($data)) {
+            TeamLog::record(auth()->guard('admin')->user(), 'login', 'account');
 
             return redirect()->route('admin.dashboard');
         }
@@ -480,6 +483,9 @@ class HomeController extends Controller
 
             return redirect()->route('supplier.dashboard');
         }
+
+        // A wrong password for an existing admin account is worth seeing
+        TeamLog::record(Admin::where('email', $data['email'])->first(), 'failed_login', 'account');
 
         return back()->with('error_message', 'Invalid password');
     }

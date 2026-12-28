@@ -11,7 +11,7 @@ class EnsureAdmin
     public function handle(Request $request, Closure $next)
     {
 
-        if (! Auth::guard('api_admins')->check()) {
+        if (! Auth::guard('api_admins')->check() || ! Auth::guard('api_admins')->user()->isOwner()) {
             return response()->json([
                 'status' => false,
                 'message' => 'غير مصرح لك بالدخول',

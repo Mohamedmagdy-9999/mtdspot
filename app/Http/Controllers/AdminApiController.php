@@ -49,7 +49,7 @@ class AdminApiController extends Controller
 
         $user = Admin::where('email', $request->email)->first();
 
-        if (!$user || !Hash::check($request->password, $user->password)) {
+        if (!$user || !Hash::check($request->password, $user->password) || !$user->isOwner()) {
             return response()->json([
                 'message' => 'Invalid credentials',
                 'status' => 401,

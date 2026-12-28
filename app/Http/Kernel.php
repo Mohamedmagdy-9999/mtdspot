@@ -66,6 +66,7 @@ class Kernel extends HttpKernel
         'locale' => \App\Http\Middleware\SetLocale::class,
         'supplier' => \App\Http\Middleware\Supplier::class,
         'api_admins' => \App\Http\Middleware\EnsureAdmin::class,
+        'team.log' => \App\Http\Middleware\RecordTeamAction::class,
         
     ];
 }

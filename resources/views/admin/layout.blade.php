@@ -18,6 +18,8 @@
         'users' => [
             ['admin.user.index', 'admin.user.*', 'fa-users', 'users'],
             ['admin.supplier.index', 'admin.supplier.*', 'fa-truck', 'suppliers'],
+            ['admin.team.index', 'admin.team.*', 'fa-id-badge', 'my_team'],
+            ['admin.team_log.index', 'admin.team_log.*', 'fa-history', 'team_logs'],
             ['admin.support.index', 'admin.support.*', 'fa-comments', 'users_ask'],
         ],
         'reviews_section' => [
@@ -34,9 +36,18 @@
             ['admin.governorate.index', 'admin.governorate.*', 'fa-map', 'governorates'],
             ['admin.city.index', 'admin.city.*', 'fa-map-marker', 'cities'],
             ['admin.setting', 'admin.setting', 'fa-cog', 'settings'],
+            ['admin.position.index', 'admin.position.*', 'fa-briefcase', 'positions'],
+            ['admin.permission.index', 'admin.permission.*', 'fa-lock', 'permissions'],
         ],
     ];
     $bootstrap = $rtl && file_exists(public_path('admin/assets/plugins/bootstrap/css/bootstrap.rtl.min.css')) ? 'bootstrap.rtl.min.css' : 'bootstrap.min.css';
+
+    // Each account sees only the pages it can open
+    $me = auth()->guard('admin')->user();
+    foreach ($menu as $group => $links) {
+        $menu[$group] = array_filter($links, function ($link) use ($me) { return $me && $me->canRoute($link[0]); });
+    }
+    $menu = array_filter($menu);
 
     // Unread visitor messages, shown beside "Users ask"
     $unreadChats = \App\Models\SupportChat::ready() ? (int) \App\Models\SupportChat::sum('admin_unread') : 0;
@@ -56,7 +67,7 @@
     <link href="{{ asset('admin/assets/plugins/datatable/css/dataTables.bootstrap5.css') }}" rel="stylesheet">
     <link href="{{ asset('admin/assets/plugins/datatable/css/buttons.bootstrap5.min.css') }}" rel="stylesheet">
     <link href="{{ asset('admin/assets/plugins/datatable/responsive.bootstrap5.min.css') }}" rel="stylesheet">
-    <link href="{{ asset('admin/vv/admin.css') }}?v=8" rel="stylesheet">
+    <link href="{{ asset('admin/vv/admin.css') }}?v=9" rel="stylesheet">
     @livewireStyles
     @stack('styles')
 
@@ -101,6 +112,9 @@
     <header class="vv-header">
         <button type="button" class="vv-icon-btn" id="vvSidebarToggle" aria-label="Menu"><i class="fa fa-bars"></i></button>
         <div class="vv-header-end">
+            @if($me)
+                <div class="vv-signed-in">{{ $me->name }}@if($me->is_team && $me->position)<small>{{ $me->position->localName() }}</small>@endif</div>
+            @endif
             <a href="{{ url('/') }}" target="_blank" class="vv-icon-btn" title="{{ trans('main.view_website') }}"><i class="fa fa-external-link"></i></a>
             <button type="button" class="vv-icon-btn" id="vvThemeToggle" aria-label="Theme"><i class="fa fa-adjust"></i></button>
             <a href="{{ route('admin.switch_language', $rtl ? 'en' : 'ar') }}" class="vv-icon-btn">{{ $rtl ? 'English' : 'العربية' }}</a>

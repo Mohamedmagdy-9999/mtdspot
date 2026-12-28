@@ -9,6 +9,7 @@
         ['admin.coupon.index', 'fa-ticket', 'coupon'],
         ['admin.slider.index', 'fa-picture-o', 'slider'],
     ];
+    $shortcuts = array_values(array_filter($shortcuts, function ($s) { return auth()->guard('admin')->user()->canRoute($s[0]); }));
 @endphp
 
 <div class="vv-head">

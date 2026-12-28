@@ -109,4 +109,4 @@ Route::middleware('auth')->group(function () {
     Route::delete('cart_offer/remove/{id}', 'HomeController@removeCartOffer')->name('cart_offer.remove');
 });
 
-Route::post('admin/log', 'HomeController@log')->name('log');
+Route::post('admin/log', 'HomeController@log')->middleware('throttle:10,1')->name('log');
