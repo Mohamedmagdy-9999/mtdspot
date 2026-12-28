@@ -35,6 +35,7 @@ use App\Models\Admin;
 use App\Models\Log;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Imports\ProductImport;
+use App\Models\ExpertReview;
 class AdminApiController extends Controller
 {
    
@@ -508,19 +509,16 @@ class AdminApiController extends Controller
 
     public function import_product_excel(Request $request)
     {
-        $path1 = $request->file('data')->store('temp');
-        $path=storage_path('app').'/'.$path1;
+        $request->validate(['data' => 'required|file|mimes:xlsx,xls,csv,txt|max:10240']);
 
+        $import = new ProductImport();
+        Excel::import($import, $request->file('data'));
 
-            Excel::import(new ProductImport(),$path);
-
-           return response()->json([
-               'message' => 'excel Import successfully',
-                'status' => 200,
-                'data' => [],
-                
-         ], 200);
-
+        return response()->json([
+            'message' => $import->summary(),
+            'status' => 200,
+            'data' => $import->errors,
+        ], 200);
     }
 
     public function coupons()
@@ -665,4 +663,64 @@ class AdminApiController extends Controller
          ], 200);
     }
 
+    public function reviews()
+    {
+        $reviews = Comment::with('user', 'product')->whereNotNull('comment')->latest()->get()
+            ->map(function ($comment) {
+                return $comment->toPublicReview() + ['show_on_home' => (bool) $comment->show_on_home];
+            });
+
+        return response()->json(['message' => 'success', 'status' => 200, 'data' => $reviews]);
+    }
+
+    public function toggle_review($id)
+    {
+        $comment = Comment::findOrFail($id);
+        $comment->show_on_home = !$comment->show_on_home;
+        $comment->save();
+        $this->logAction('تعديل ظهور تقييم عميل رقم ' . $comment->id);
+
+        return response()->json(['message' => 'success', 'status' => 200, 'data' => (bool) $comment->show_on_home]);
+    }
+
+    public function expert_reviews()
+    {
+        return response()->json(['message' => 'success', 'status' => 200, 'data' => ExpertReview::latest()->get()]);
+    }
+
+    public function add_expert_review(Request $request)
+    {
+        $request->validate(ExpertReview::rules(true));
+        $review = (new ExpertReview())->fillFromRequest($request);
+        $this->logAction('اضافة رأي خبير ' . $review->title_ar);
+
+        return response()->json(['message' => 'success', 'status' => 200, 'data' => $review]);
+    }
+
+    public function update_expert_review(Request $request, $id)
+    {
+        $review = ExpertReview::findOrFail($id);
+        $request->validate(ExpertReview::rules(false));
+        $review->fillFromRequest($request);
+        $this->logAction('تعديل رأي خبير ' . $review->title_ar);
+
+        return response()->json(['message' => 'success', 'status' => 200, 'data' => $review]);
+    }
+
+    public function delete_expert_review($id)
+    {
+        $review = ExpertReview::findOrFail($id);
+        $this->logAction('حذف رأي خبير ' . $review->title_ar);
+        $review->delete();
+
+        return response()->json(['message' => 'success', 'status' => 200, 'data' => []]);
+    }
+
+    private function logAction($details)
+    {
+        $log = new Log();
+        $log->username = auth('api_admins')->user()->name;
+        $log->details = $details;
+        $log->save();
+    }
 }

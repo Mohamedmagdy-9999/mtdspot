@@ -1,101 +1,30 @@
 @extends('admin.layout')
+
 @section('content')
-		
+    <div class="vv-head"><h1>{{ trans('main.edit_coupon') }}</h1></div>
 
-              
-
-            
-
-                                
-                            <!-- PAGE-HEADER -->
-                            <div class="page-header">
-                                <div>
-                                    <h1 class="page-title">{{trans('main.dashboard')}}</h1>
-                                </div>
-                                <div class="ms-auto pageheader-btn">
-                                    <ol class="breadcrumb">
-                                        <li class="breadcrumb-item"><a href="javascript:void(0);">{{trans('main.edit_coupon')}} {{$coupon->code}}</a></li>
-                                        <li class="breadcrumb-item active" aria-current="page">{{trans('main.dashboard')}}</li>
-                                    </ol>
-                                </div>
-                            </div>
-                            <!-- PAGE-HEADER END -->
-
-                            <!-- ROW-1 -->
-                            <div class="container mt-5">
-                                <div class="row mb-5">
-                                    
-                                </div>
-                                <div class="row">
-                                    <div class="col-md-12">
-                                        <div class="card">
-                                            
-                                            <div class="card-body">
-                                                @if (session()->has('message'))
-                                                    <div class="alert alert-success text-center">{{ session('message') }}</div>
-                                                @endif
-                                                <br>
-                                              
-                                                <form action="{{route('admin.coupon.update',$coupon->id)}}" method="POST" enctype="multipart/form-data">
-                                                    @csrf
-                                                    @method('PUT')
-                                                    
-                                                    <div class="row">
-                                                        <div class="col-md-4">
-                                                            <label for="">{{trans('main.code')}}</label>
-                                                            <input type="text" name="code" class="form-control" value="{{$coupon->code}}">
-                                                            @if($errors->has('code'))
-                                                                <div class="error">{{ $errors->first('code') }}</div>
-                                                            @endif
-                                                        </div>
-                                                        <div class="col-md-4">
-                                                            <label for="">{{trans('main.value')}}</label>
-                                                            <input type="text" name="value" class="form-control" value="{{$coupon->value}}">
-                                                            @if($errors->has('value'))
-                                                                <div class="error">{{ $errors->first('value') }}</div>
-                                                            @endif
-                                                        </div>
-                                                        
-                                                        <div class="col-md-4">
-                                                            <label for="">{{trans('main.end_date')}}</label>
-                                                            <input type="date" name="end_date" class="form-control" value="{{$coupon->end_date}}">
-                                                           
-                                                        </div>
-
-                                                    
-                                                    </div>
-                                                            
-                                        
-                                    
-                                                    <div class="form-group row">
-                                                        <label for="" class="col-3"></label>
-                                                        <div class="col-9">
-                                                            <button type="submit" id="plus" class="btn btn-sm btn-primary">{{trans('main.update')}}</button>
-                                                        </div>
-                                                    </div>
-
-                                                </form>
-
-                                              
-                                                
-                        
-                                               
-                        
-                                               
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                          
-
-                     
-            
+    <div class="vv-card">
+        <form action="{{ route('admin.coupon.update', $coupon->id) }}" method="POST">
+            @csrf
+            @method('PUT')
+            <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label" for="code">{{ trans('main.code') }}</label>
+                <input type="text" id="code" name="code" class="form-control" value="{{ old('code', $coupon->code) }}" required>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="value">{{ trans('main.value') }}</label>
+                <input type="number" id="value" name="value" class="form-control" value="{{ old('value', $coupon->value) }}" step="any" min="0" required>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="end_date">{{ trans('main.end_date') }}</label>
+                <input type="date" id="end_date" name="end_date" class="form-control" value="{{ old('end_date', optional($coupon->end_date)->format('Y-m-d')) }}" required>
+            </div>
+            </div>
+            <div class="vv-actions justify-content-end mt-3">
+                <a href="{{ route('admin.coupon.index') }}" class="btn btn-light">{{ trans('main.back') }}</a>
+                <button type="submit" class="btn btn-primary px-4">{{ trans('main.update') }}</button>
+            </div>
+        </form>
+    </div>
 @endsection
-         
-
-            
-		
-
-        
-      

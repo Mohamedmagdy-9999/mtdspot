@@ -28,24 +28,9 @@
 
             <div class="edit-supplier-container">
 
-                {{-- SUCCESS MESSAGE --}}
-                @if (session()->has('message'))
-                    <div class="alert alert-success alert-dismissible fade show">
-                        {{ session('message') }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                    </div>
-                @endif
+                
 
-                {{-- VALIDATION ERRORS --}}
-                @if ($errors->any())
-                    <div class="alert alert-danger">
-                        <ul class="mb-0">
-                            @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
+                
 
                 <div class="card custom-card">
 
@@ -268,112 +253,3 @@
 
 @endsection
 
-@push('styles')
-<style>
-    .edit-supplier-page .edit-supplier-container {
-        width: 90%;
-        margin: 0 auto;
-    }
-
-    .edit-supplier-page .custom-card {
-        border: 1px solid #e9edf4;
-        border-radius: 10px;
-        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
-        margin-bottom: 25px;
-        overflow: hidden;
-    }
-
-    .edit-supplier-page .card-header {
-        background: #fff;
-        border-bottom: 1px solid #edf0f5;
-        padding: 18px 22px;
-    }
-
-    .edit-supplier-page .card-title {
-        font-size: 16px;
-        font-weight: 600;
-        color: #333;
-        margin: 0;
-    }
-
-    .edit-supplier-page .card-body {
-        padding: 25px;
-    }
-
-    .edit-supplier-page .form-label {
-        font-weight: 600;
-        color: #444;
-        margin-bottom: 8px;
-    }
-
-    .edit-supplier-page .form-control {
-        min-height: 42px;
-        border-radius: 6px;
-        border-color: #e2e6ed;
-    }
-
-    .edit-supplier-page .form-control:focus {
-        border-color: #6259ca;
-        box-shadow: 0 0 0 2px rgba(98, 89, 202, 0.08);
-    }
-
-    .edit-supplier-page .supplier-current-image {
-        width: 100px;
-        height: 60px;
-        object-fit: contain;
-        border-radius: 6px;
-        border: 1px solid #e9edf4;
-        padding: 3px;
-        background: #fff;
-    }
-
-    .edit-supplier-page .form-actions {
-        display: flex;
-        justify-content: flex-end;
-        gap: 10px;
-        border-top: 1px solid #edf0f5;
-        padding-top: 20px;
-        margin-top: 10px;
-    }
-
-    .edit-supplier-page .btn-primary {
-        background: #6259ca;
-        border-color: #6259ca;
-        border-radius: 6px;
-        font-weight: 600;
-        padding: 9px 20px;
-    }
-
-    .edit-supplier-page .btn-primary:hover {
-        background: #5047b5;
-        border-color: #5047b5;
-    }
-
-    .edit-supplier-page .btn {
-        border-radius: 6px;
-    }
-
-    @media (max-width: 768px) {
-        .edit-supplier-page .edit-supplier-container {
-            width: 100%;
-        }
-
-        .edit-supplier-page .card-body {
-            padding: 15px;
-        }
-
-        .edit-supplier-page .supplier-current-image {
-            width: 80px;
-            height: 50px;
-        }
-
-        .edit-supplier-page .form-actions {
-            flex-direction: column;
-        }
-
-        .edit-supplier-page .form-actions .btn {
-            width: 100%;
-        }
-    }
-</style>
-@endpush

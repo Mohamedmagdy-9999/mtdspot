@@ -16,6 +16,21 @@ class Comment extends Model
     protected $appends = ['user_name', 'user_image'];
     protected $hidden = ['user'];
 
+    /** Customer review as shown publicly: no email, phone or ids of the user. */
+    public function toPublicReview()
+    {
+        return [
+            'id' => $this->id,
+            'user_name' => $this->user->name ?? 'Customer',
+            'user_image' => optional($this->user)->image ? $this->user->image_url : null,
+            'product_id' => $this->product_id,
+            'product_name_ar' => $this->product->name_ar ?? null,
+            'product_name_en' => $this->product->name_en ?? null,
+            'rate' => (int) $this->rate,
+            'comment' => $this->comment,
+        ];
+    }
+
     public function user()
     {
         return $this->belongsTo(User::class);

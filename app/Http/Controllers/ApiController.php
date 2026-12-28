@@ -1089,5 +1089,23 @@ class ApiController extends Controller
         ]);
     }
 
+    public function reviews()
+    {
+        $reviews = Comment::with('user', 'product')
+            ->where('show_on_home', 1)
+            ->whereNotNull('comment')
+            ->latest()
+            ->take(9)
+            ->get()
+            ->map->toPublicReview();
 
+        return response()->json(['message' => 'success', 'status' => 200, 'data' => $reviews]);
+    }
+
+    public function expert_reviews()
+    {
+        $reviews = \App\Models\ExpertReview::where('is_active', 1)->latest()->get();
+
+        return response()->json(['message' => 'success', 'status' => 200, 'data' => $reviews]);
+    }
 }

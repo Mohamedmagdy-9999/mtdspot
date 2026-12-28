@@ -2,221 +2,142 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Product;
-use Illuminate\Http\Request;
-use App\Models\Log;
-use App\Models\Color;
+use App\Imports\ProductImport;
 use App\Models\Category;
-use App\Models\ProductColor;
+use App\Models\Log;
+use App\Models\Product;
 use App\Models\Supplier;
+use App\Models\UserPurchaseDetail;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
+
 class ProductController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function index()
     {
-        $products = Product::latest()->get();
+        $products = Product::with('category', 'supplier')->latest()->get();
+
         return view('admin.product.index', compact('products'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function create()
     {
-        return view('admin.product.create');
+        return view('admin.product.create', $this->formData(new Product()));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function store(Request $request)
     {
-         $request->validate([
-             'name_ar' => 'required',
-             'name_en' => 'required',
-             'desc_ar' => 'required',
-             'desc_en' => 'required',
-             
-             'price' => 'required',
-             'supplier_price' => 'required',
-             'category_id' => 'required',
-             'supplier_id' => 'required',
-            //  'variants' => 'nullable|array',
-            //  'variants.*.color_id' => 'nullable|exists:colors,id',
-             'images' => 'required',
-         ]);
-     
-         
-            $product =  new Product();
-            $product->name_ar = $request->name_ar;
-            $product->name_en = $request->name_en;
-            $product->desc_ar = $request->desc_ar;
-            $product->desc_en = $request->desc_en;
-            $product->category_id = $request->category_id;
-            $product->supplier_id = $request->supplier_id;
-           
-            $product->supplier_price = $request->supplier_price;
-            $product->price = $request->price;
-            $product->discount = $request->discount;
-            $product->expire_date = $request->expire_date;
-            // $product->warranty_period = $request->warranty_period;
-            if($request->file('images'))
-            {
-                $images = '';
-                foreach ($request->file('images') as $image) {
-                    $name3 = $image->getClientOriginalName();
-                    $image->move('products', $name3);
-                    $images .= $name3 .',';
-                    $product->images = rtrim($images, ',');
-                }
-            }
-            $product->image_link_1 = $request->image_link_1;
-            $product->image_link_1 = $request->image_link_1;
-            $product->image_link_1 = $request->image_link_1;
-            $product->image_link_1 = $request->image_link_1;
-            $product->save();
-     
-            //  foreach ($request->variants as $variantData) {
-			// 	$variant = new ProductColor();
-			// 	$variant->product_id = $product->id;
-			// 	$variant->color_id = $variantData['color_id'];
-			// 	$variant->save();
-			//}
+        $request->validate($this->rules() + ['images' => 'required_without:image_link_1|array']);
 
-     
-                $log = new Log();
-                $log->username = auth()->guard('admin')->user()->name;
-                $log->details = "اضافة منتج" .' '. $product->name;
-                $log->save();
-             return redirect()->route('admin.product.index')->with('message', trans('main.inserted_successfully'));
-         
+        $product = $this->save(new Product(), $request);
+        $this->logAction('اضافة منتج ' . $product->name_ar);
+
+        return redirect()->route('admin.product.index')->with('message', trans('main.inserted_successfully'));
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  \App\Models\Product  $product
-     * @return \Illuminate\Http\Response
-     */
-    public function show(Product $product)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\Product  $product
-     * @return \Illuminate\Http\Response
-     */
     public function edit($id)
     {
-        $product = Product::findOrFail($id);
-        $categories = Category::latest()->get();
-        $suppliers = Supplier::latest()->get();
-        // $colors = Color::latest()->get();
-        return view('admin.product.edit',compact('product','categories','suppliers'));
+        return view('admin.product.edit', $this->formData(Product::findOrFail($id)));
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Product  $product
-     * @return \Illuminate\Http\Response
-     */
     public function update(Request $request, $id)
     {
         $product = Product::findOrFail($id);
+        $request->validate($this->rules());
 
-        $request->validate([
-            'name_ar' => 'required',
-            'name_en' => 'required',
-            'desc_ar' => 'required',
-            'desc_en' => 'required',
-            // 'code' => 'required',
-            'price' => 'required',
-            'supplier_price' => 'required',
-            'category_id' => 'required',
-            'supplier_id' => 'required',
-            
-            'images.*' => 'nullable|image',
-        ]);
+        $this->save($product, $request);
+        $this->logAction('تحديث منتج ' . $product->name_ar);
 
-        $product->update([
-            'name_ar' => $request->name_ar,
-            'name_en' => $request->name_en,
-            'desc_ar' => $request->desc_ar,
-            'desc_en' => $request->desc_en,
-            'category_id' => $request->category_id,
-            'supplier_id' => $request->supplier_id,
-            // 'code' => $request->code,
-            'supplier_price' => $request->supplier_price,
-            'price' => $request->price,
-            'discount' => $request->discount,
-            'expire_date' => $request->expire_date,
-            // 'warranty_period' => $request->warranty_period,
-            'image_link_1' => $request->image_link_1,
-            'image_link_1' => $request->image_link_1,
-            'image_link_1' => $request->image_link_1,
-            'image_link_1' => $request->image_link_1,
-        ]);
-
-        // لو في صور جديدة
-        if ($request->hasFile('images')) {
-            $images = '';
-            foreach ($request->file('images') as $image) {
-                $name3 = $image->getClientOriginalName();
-                $image->move('products', $name3);
-                $images .= $name3 . ',';
-            }
-            $product->images = rtrim($images, ',');
-            
-        }
-        $product->save();
-
-        // حذف الألوان القديمة
-        ProductColor::where('product_id', $product->id)->delete();
-
-        // حفظ الألوان الجديدة
-        // if ($request->variants) {
-        //     foreach ($request->variants as $variant) {
-        //         if (!empty($variant['color_id'])) {
-        //             ProductColor::create([
-        //                 'product_id' => $product->id,
-        //                 'color_id' => $variant['color_id']
-        //             ]);
-        //         }
-        //     }
-        // }
-
-        // سجل العمليات
-        $log = new Log();
-        $log->username = auth()->guard('admin')->user()->name;
-        $log->details = "تحديث منتج " . $product->name;
-        $log->save();
-
-        return redirect()->back()->with('message', trans('main.updated_successfully'));
+        return back()->with('message', trans('main.updated_successfully'));
     }
 
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\Product  $product
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy(Product $product)
+    public function destroy($id)
     {
-        //
+        $product = Product::findOrFail($id);
+
+        // Deleting a product also deletes its order lines in the database, so keep ordered products
+        if (UserPurchaseDetail::where('product_id', $product->id)->exists()) {
+            return back()->with('error', trans('main.product_has_orders'));
+        }
+
+        $this->logAction('حذف منتج ' . $product->name_ar);
+        $product->delete();
+
+        return back()->with('message', trans('main.deleted_successfully'));
+    }
+
+    /** Empty CSV with the column names the Excel import expects. */
+    public function importTemplate()
+    {
+        return response()->streamDownload(function () {
+            echo "\xEF\xBB\xBF" . implode(',', ProductImport::COLUMNS) . "\n";
+        }, 'products-template.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    private function formData(Product $product)
+    {
+        return [
+            'product' => $product,
+            'categories' => Category::latest()->get(),
+            'suppliers' => Supplier::latest()->get(),
+        ];
+    }
+
+    private function rules()
+    {
+        return [
+            'name_ar' => 'required|string',
+            'name_en' => 'required|string',
+            'desc_ar' => 'required|string',
+            'desc_en' => 'required|string',
+            'price' => 'required|numeric|min:0',
+            'supplier_price' => 'required|numeric|min:0',
+            'discount' => 'nullable|numeric|min:0',
+            'stock' => 'nullable|integer|min:0',
+            'expire_date' => 'nullable|date',
+            'category_id' => 'required|exists:categories,id',
+            'supplier_id' => 'required|exists:suppliers,id',
+            'images.*' => 'image|mimes:jpg,jpeg,png,webp|max:4096',
+            'image_link_1' => 'nullable|string',
+            'image_link_2' => 'nullable|string',
+            'image_link_3' => 'nullable|string',
+            'image_link_4' => 'nullable|string',
+        ];
+    }
+
+    private function save(Product $product, Request $request)
+    {
+        $data = $request->only([
+            'name_ar', 'name_en', 'desc_ar', 'desc_en', 'price', 'supplier_price', 'discount', 'stock',
+            'expire_date', 'category_id', 'supplier_id',
+            'image_link_1', 'image_link_2', 'image_link_3', 'image_link_4',
+        ]);
+
+        // New uploads replace the current images; otherwise they are kept
+        if ($request->hasFile('images')) {
+            $names = [];
+            foreach ($request->file('images') as $image) {
+                $name = time() . '_' . uniqid() . '.' . $image->extension();
+                $image->move(public_path('products'), $name);
+                $names[] = $name;
+            }
+            $data['images'] = implode(',', $names);
+        } elseif (!$product->exists) {
+            $data['images'] = '';
+        }
+
+        // Only write columns that this database really has
+        $product->forceFill(array_intersect_key($data, array_flip(Schema::getColumnListing('products'))));
+        $product->save();
+
+        return $product;
+    }
+
+    private function logAction($details)
+    {
+        $log = new Log();
+        $log->username = auth()->guard('admin')->user()->name;
+        $log->details = $details;
+        $log->save();
     }
 }

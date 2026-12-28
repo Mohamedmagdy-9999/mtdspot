@@ -1,190 +1,53 @@
 @extends('admin.layout')
+
 @section('content')
-		
+    <div class="vv-head"><h1>{{ trans('main.colors') }}</h1></div>
 
-              
+    <div class="vv-card">
+        <form action="{{ route('admin.color.store') }}" method="POST">
+            @csrf
+            <div class="row g-3">
+            <div class="col-md-8">
+                <label class="form-label" for="name">{{ trans('main.name') }}</label>
+                <input type="text" id="name" name="name" class="form-control" value="{{ old('name') }}" required>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="color">{{ trans('main.color') }}</label>
+                <input type="color" id="color" name="color" class="form-control" value="{{ old('color') }}" style="max-width: 90px">
+            </div>
+            </div>
+            <div class="vv-actions justify-content-end mt-3">
+                <button type="submit" class="btn btn-primary px-4">{{ trans('main.save') }}</button>
+            </div>
+        </form>
+    </div>
 
-                <!--app-content open-->
-                <div class="app-content main-content mt-0">
-                    <div class="side-app">
-
-                        <!-- CONTAINER -->
-                        <div class="main-container container-fluid">
-
-                                
-                            <!-- PAGE-HEADER -->
-                            <div class="page-header">
-                                <div>
-                                    <h1 class="page-title">{{trans('main.dashboard')}}</h1>
+    <div class="vv-card">
+        <div class="table-responsive">
+            <table id="file-datatable" class="table text-nowrap w-100">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>{{ trans('main.name') }}</th>
+                        <th>{{ trans('main.color') }}</th>
+                        <th>{{ trans('main.action') }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($colors as $color)
+                        <tr>
+                            <td>{{ $loop->iteration }}</td>
+                            <td>{{ $color->name }}</td>
+                            <td><span style="display:inline-block;width:28px;height:28px;border-radius:50%;border:1px solid var(--vv-border);background:{{ $color->color }}"></span></td>
+                            <td>
+                                <div class="d-flex gap-2">
+                                    <a href="{{ route('admin.color.edit', $color->id) }}" class="btn btn-sm btn-primary"><i class="fa fa-pencil"></i> {{ trans('main.edit') }}</a>
                                 </div>
-                                <div class="ms-auto pageheader-btn">
-                                    <ol class="breadcrumb">
-                                        <li class="breadcrumb-item"><a href="javascript:void(0);">{{trans('main.colors')}}</a></li>
-                                        <li class="breadcrumb-item active" aria-current="page">{{trans('main.dashboard')}}</li>
-                                    </ol>
-                                </div>
-                            </div>
-                            <!-- PAGE-HEADER END -->
-
-                            <!-- ROW-1 -->
-                            <div class="container mt-5">
-                                <div class="row mb-5">
-                                    
-                                </div>
-                                <div class="row">
-                                    <div class="col-md-12">
-                                        <div class="card">
-                                            
-                                            <div class="card-body">
-                                            @if (session()->has('message'))
-                                                <div class="alert alert-success text-center">{{ session('message') }}</div>
-                                            @endif
-
-                                            @if (session('error'))
-                                                <div class="alert alert-danger">{{ session('error') }}</div>
-                                            @endif
-                                                
-
-                                                <form action="{{route('admin.color.store')}}" method="POST" enctype="multipart/form-data">
-                                                    @csrf
-                                                    
-                                                        
-
-                                                        <div class="form-group-row">
-                                                            <label for="name">{{trans('main.name')}}</label>
-                                                            
-                                                            <input type="text" class="form-control" name="name">
-                                                            @if($errors->has('name'))
-                                                                <div class="error">{{ $errors->first('name') }}</div>
-                                                            @endif
-                                                            
-                                                        </div>
-
-                                                        <div class="form-group-row">
-                                                            <label for="name">{{trans('main.color')}}</label>
-                                                            
-                                                            <input type="color" class="form-control" name="color">
-                                                            @if($errors->has('color'))
-                                                                <div class="error">{{ $errors->first('color') }}</div>
-                                                            @endif
-                                                            
-                                                        </div>
-
-                                                        
-                                                        
-                                                      
-                                                    <div class="form-group row">
-                                                        <label for="" class="col-3"></label>
-                                                        <div class="col-9">
-                                                            <button type="submit" id="plus" class="btn btn-sm btn-primary">{{trans('main.save')}}</button>
-                                                        </div>
-                                                    </div>
-
-                                                </form>
-                                                <br>
-                                               
-                        
-                                                <div class="row">
-                                                    <div class="col-lg-12 col-sm-12 col-md-6 col-xl-12">
-                                                        <div class="card overflow-hidden">
-                                                            <div class="card-body">
-                                                                <div class="table-responsive export-table">
-                                                                    <table  id="file-datatable" class="table table-bordered text-nowrap key-buttons border-bottom  w-100">
-                                                                        <thead>
-                                                                            <tr>
-                                                                                <th class="wd-15p border-bottom-0">#</th>
-                                                                                <th class="wd-15p border-bottom-0">{{trans('main.name')}}</th>
-                                                                                <th class="wd-15p border-bottom-0">{{trans('main.color')}}</th>
-                                                                                
-                                                                                <th class="wd-15p border-bottom-0">{{trans('main.action')}}</th>
-                                                                                
-                                                                            </tr>
-                                                                        </thead>
-                                                                        <tbody>
-                                                                            
-                                                                                @if ($colors->count() > 0)
-                                                                                    @foreach ($colors as $key=> $color)
-                                                                                        <tr>
-                                                                                            <td>{{$key+1}}</td>
-                                                                                            <td>{{ $color->name}}</td>
-                                                                                            <td>
-                                                                                                <span style="display: inline-block; width: 20px; height: 20px; background-color: {{ $color->color }};"></span>
-                                                                                            </td>
-                                                                                            
-                                                                                            
-                                                                                         
-                                                                                          
-                                                                                        
-                                                                                            <td style="text-align: center;">
-                                                                                                
-                                                                                                    
-                                                                                               <a href="{{route('admin.color.edit',$color->id)}}" class="btn btn-success">{{trans('main.edit')}}</a>
-                        
-                                                                                               
-                                                                                                    {{-- <form action="{{ route('color.destroy', $color->id) }}"
-                                                                                                        onsubmit="return confirm('are you sure')"
-                                                                                                        method="post">
-                                                                                                        @method('delete')
-                                                                                                        @csrf
-                                                                                                        <button class="btn btn-danger">{{trans('main.delete')}}</button>
-                                                                                                    </form> --}}
-                                                                                                
-                                                                                                
-                                                                                               
-                                                                                               
-                                                                                            </td>
-                                                                                        </tr>
-
-                                                                                       
-
-                                                                                    @endforeach
-                                                                                @else
-                                                                                    <tr>
-                                                                                        <td colspan="4" style="text-align: center;"><small></small></td>
-                                                                                    </tr>
-                                                                                @endif
-                                                                        
-                                                            
-                                                                        </tbody>
-                                                                    </table>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                   
-                                                </div>
-                        
-                                               
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        
-                            
-                        
-                        
-                                
-                        
-                              
-                          
-
-                            
-                        </div>
-                    </div>
-                </div>
-                    <!-- CONTAINER CLOSED -->
-            
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    </div>
 @endsection
-         
-
-                    
-@push('scripts')
-
-
-
-@endpush 
-		
-
-        
-      

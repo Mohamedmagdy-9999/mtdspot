@@ -23,33 +23,11 @@
                 </div>
             </div>
 
-            {{-- ALERTS --}}
-            @if(session()->has('message'))
-                <div class="alert alert-success alert-dismissible fade show">
-                    <i class="fe fe-check-circle me-2"></i>
-                    {{ session('message') }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-            @endif
+            
 
-            @if(session('error'))
-                <div class="alert alert-danger alert-dismissible fade show">
-                    <i class="fe fe-alert-circle me-2"></i>
-                    {{ session('error') }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-            @endif
+            
 
-            @if($errors->any())
-                <div class="alert alert-danger alert-dismissible fade show">
-                    <ul class="mb-0">
-                        @foreach($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-            @endif
+            
 
             {{-- ORDER INFORMATION --}}
             <div class="row mb-4">
@@ -337,8 +315,7 @@
 
                     <div class="table-responsive">
 
-                        <table id="file-datatable"
-                               class="table table-bordered text-nowrap key-buttons border-bottom w-100">
+                        <table class="table table-bordered text-nowrap key-buttons border-bottom w-100">
 
                             <thead>
                                 <tr>

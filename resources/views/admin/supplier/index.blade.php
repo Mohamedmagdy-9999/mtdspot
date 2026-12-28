@@ -25,24 +25,9 @@
 
             <div class="suppliers-container">
 
-                {{-- SUCCESS MESSAGE --}}
-                @if (session()->has('message'))
-                    <div class="alert alert-success alert-dismissible fade show">
-                        {{ session('message') }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                    </div>
-                @endif
+                
 
-                {{-- VALIDATION ERRORS --}}
-                @if ($errors->any())
-                    <div class="alert alert-danger">
-                        <ul class="mb-0">
-                            @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
+                
 
                 {{-- ADD SUPPLIER --}}
                 <div class="card custom-card">
@@ -168,7 +153,7 @@
                     </div>
 
                     <div class="card-body">
-                        <form action="{{ url('supplier_import_excel') }}"
+                        <form action="{{ route('admin.supplier_import_excel') }}"
                               method="POST"
                               enctype="multipart/form-data">
                             @csrf
@@ -282,111 +267,3 @@
 
 @endsection
 
-@push('styles')
-<style>
-    .suppliers-page .suppliers-container {
-        width: 90%;
-        margin: 0 auto;
-    }
-
-    .suppliers-page .custom-card {
-        border: 1px solid #e9edf4;
-        border-radius: 10px;
-        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
-        margin-bottom: 25px;
-        overflow: hidden;
-    }
-
-    .suppliers-page .card-header {
-        background: #fff;
-        border-bottom: 1px solid #edf0f5;
-        padding: 18px 22px;
-    }
-
-    .suppliers-page .card-title {
-        font-size: 16px;
-        font-weight: 600;
-        color: #333;
-        margin: 0;
-    }
-
-    .suppliers-page .card-body {
-        padding: 25px;
-    }
-
-    .suppliers-page .form-label {
-        font-weight: 600;
-        color: #444;
-        margin-bottom: 8px;
-    }
-
-    .suppliers-page .form-control {
-        min-height: 42px;
-        border-radius: 6px;
-        border-color: #e2e6ed;
-    }
-
-    .suppliers-page .form-control:focus {
-        border-color: #6259ca;
-        box-shadow: 0 0 0 2px rgba(98, 89, 202, 0.08);
-    }
-
-    .suppliers-page .btn-primary {
-        background: #6259ca;
-        border-color: #6259ca;
-        border-radius: 6px;
-        font-weight: 600;
-        padding: 9px 20px;
-    }
-
-    .suppliers-page .btn-primary:hover {
-        background: #5047b5;
-        border-color: #5047b5;
-    }
-
-    .suppliers-page .btn-success {
-        border-radius: 6px;
-    }
-
-    .suppliers-page .table {
-        vertical-align: middle;
-        margin-bottom: 0;
-    }
-
-    .suppliers-page .table thead th {
-        background: #f8f9fc;
-        color: #444;
-        font-weight: 600;
-        padding: 14px;
-    }
-
-    .suppliers-page .table tbody td {
-        padding: 12px 14px;
-    }
-
-    .suppliers-page .supplier-thumbnail {
-        width: 100px;
-        height: 65px;
-        object-fit: cover;
-        border-radius: 7px;
-        border: 1px solid #eee;
-        background: #f8f9fa;
-    }
-
-    .suppliers-page .badge {
-        padding: 7px 12px;
-        border-radius: 5px;
-        font-size: 12px;
-    }
-
-    @media (max-width: 768px) {
-        .suppliers-page .suppliers-container {
-            width: 100%;
-        }
-
-        .suppliers-page .card-body {
-            padding: 15px;
-        }
-    }
-</style>
-@endpush

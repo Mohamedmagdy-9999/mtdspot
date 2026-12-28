@@ -1,229 +1,73 @@
 @extends('admin.layout')
+
 @section('content')
-		
+    <div class="vv-head"><h1>{{ trans('main.settings') }}</h1></div>
 
-              
-
-
-                                
-                            <!-- PAGE-HEADER -->
-                            <div class="page-header">
-                                <div>
-                                    <h1 class="page-title">Dashboard</h1>
-                                </div>
-                                <div class="ms-auto pageheader-btn">
-                                    <ol class="breadcrumb">
-                                        <li class="breadcrumb-item"><a href="javascript:void(0);">Settings</a></li>
-                                        <li class="breadcrumb-item active" aria-current="page">Dashboard</li>
-                                    </ol>
-                                </div>
-                            </div>
-                            <!-- PAGE-HEADER END -->
-
-                            <!-- ROW-1 -->
-                            <div class="container mt-5">
-                                <div class="row mb-5">
-                                    
-                                </div>
-                                <div class="row">
-                                    <div class="col-md-12">
-                                        <div class="card">
-                                            
-                                            <div class="card-body">
-                                                
-                        
-                                               
-                                                @if (session()->has('message'))
-                                                    <div class="alert alert-success text-center">{{ session('message') }}</div>
-                                                @endif
-                        
-                                                
-                                                <div class="row">
-                                                    <div class="col-lg-12 col-sm-12 col-md-6 col-xl-12">
-                                                        <div class="card overflow-hidden">
-                                                            <div class="card-body">
-                                                                <img src="{{asset('admin/setting/' . $setting->logo)}}" alt="" style="width:150px;">
-                                                                <br>
-                                                                <form action="{{route('admin.update_setting', $setting->id)}}" method="POST" enctype="multipart/form-data">
-                                                                    @method('PUT')
-                                                                    @csrf
-                                                                    
-                                               
-                                                                    <div class="form-group row">
-                                                                        <label for="name" class="col-3">name</label>
-                                                                        <div class="col-9">
-                                                                            <input type="text"  class="form-control" name="name" value="{{$setting->name}}">
-                                                                            @error('name')
-                                                                                <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
-                                                                            @enderror
-                                                                        </div>
-                                                                    </div>
-                        
-                                                                    <div class="form-group row">
-                                                                        <label for="name" class="col-3">email</label>
-                                                                        <div class="col-9">
-                                                                            <input type="email" class="form-control" name="email" value="{{$setting->email}}">
-                                                                            @error('email')
-                                                                                <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
-                                                                            @enderror
-                                                                        </div>
-                                                                    </div>
-                        
-                                                                    <div class="form-group row">
-                                                                        <label for="name" class="col-3">phone</label>
-                                                                        <div class="col-9">
-                                                                            <input type="number" class="form-control" name="phone" value="{{$setting->phone}}">
-                                                                            @error('phone')
-                                                                                <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
-                                                                            @enderror
-                                                                        </div>
-                                                                    </div>
-
-                                                                    {{-- <div class="form-group row">
-                                                                        <label for="name" class="col-3">whtasapp</label>
-                                                                        <div class="col-9">
-                                                                            <input type="number" class="form-control" name="whtasapp" value="{{$setting->whtasapp}}">
-                                                                            @error('whtasapp')
-                                                                                <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
-                                                                            @enderror
-                                                                        </div>
-                                                                    </div> --}}
-
-
-                                                                    {{-- <div class="form-group row">
-                                                                        <label for="name" class="col-3">address</label>
-                                                                        <div class="col-9">
-                                                                            <input type="text" class="form-control" name="address" value="{{$setting->address}}">
-                                                                            @error('address')
-                                                                                <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
-                                                                            @enderror
-                                                                        </div>
-                                                                    </div> --}}
-
-                        
-                                                                    <div class="form-group row">
-                                                                        <label for="name" class="col-3">facebook</label>
-                                                                        <div class="col-9">
-                                                                            <input type="text"  class="form-control" name="facebook" value="{{$setting->facebook}}">
-                                                                            @error('facebook')
-                                                                                <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
-                                                                            @enderror
-                                                                        </div>
-                                                                    </div>
-                        
-                                                                    
-                        
-                                                                    <div class="form-group row">
-                                                                        <label for="name" class="col-3">instagram</label>
-                                                                        <div class="col-9">
-                                                                            <input type="text"  class="form-control" name="instagram" value="{{$setting->instagram}}">
-                                                                            @error('instagram')
-                                                                                <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
-                                                                            @enderror
-                                                                        </div>
-                                                                    </div>
-                        
-                                                                    <div class="form-group row">
-                                                                        <label for="name" class="col-3">telegram</label>
-                                                                        <div class="col-9">
-                                                                            <input type="text"  class="form-control" name="telegram" value="{{$setting->telegram}}">
-                                                                            @error('telegram')
-                                                                                <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
-                                                                            @enderror
-                                                                        </div>
-                                                                    </div>
-                        
-                                                                    <div class="form-group row">
-                                                                        <label for="name" class="col-3">keyword</label>
-                                                                        <div class="col-9">
-                                                                            <input type="text"  class="form-control" name="keyword" value="{{$setting->keyword}}">
-                                                                            @error('keyword')
-                                                                                <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
-                                                                            @enderror
-                                                                        </div>
-                                                                    </div>
-                        
-                                                                    <div class="form-group row">
-                                                                        <label for="name" class="col-3">logo</label>
-                                                                        <div class="col-9">
-                                                                            <input type="file"  class="form-control" name="logo">
-                                                                            @error('logo')
-                                                                                <span class="text-danger" style="font-size: 11.5px;">{{ $message }}</span>
-                                                                            @enderror
-                                                                        </div>
-                                                                    </div>
-                        
-                        
-                                                                    <div class="form-group row">
-                                                                        <label for="name" class="col-3">policy</label>
-                                                                        <div class="col-9">
-                                                                            
-                                                                            <textarea name="policy" class="form-control ckeditor">
-                                                                                {{$setting->policy}}
-                                                                            </textarea>
-                                                                           
-                                                                           
-                                                                        </div>
-                                                                    </div>
-                        
-                                                                    <div  class="form-group row">
-                                                                        <label for="name" class="col-3">sales terms</label>
-                                                                        <div class="col-9">
-                                                                            <textarea name="sales_terms" class="form-control ckeditor">
-                                                                                {{$setting->sales_terms}}
-                                                                            </textarea>
-
-                                                                        </div>
-                                                                    </div>
-                                            
-                             
-                                            
-                                                                    <div class="form-group row">
-                                                                        <label for="" class="col-3"></label>
-                                                                        <div class="col-9">
-                                                                            <button type="submit" class="btn btn-sm btn-primary">update</button>
-                                                                        </div>
-                                                                    </div>
-                                                                </form>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                   
-                                                </div>
-                        
-                                               
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                          
-
-                            
-                    
-            
+    <form action="{{ route('admin.update_setting', $setting->id) }}" method="POST" enctype="multipart/form-data">
+        @csrf
+        @method('PUT')
+        <div class="vv-card">
+            <h2>{{ trans('main.store_details') }}</h2>
+            <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label" for="name">{{ trans('main.name') }}</label>
+                <input type="text" id="name" name="name" dir="ltr" class="form-control" value="{{ old('name', $setting->name) }}">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="email">{{ trans('main.email') }}</label>
+                <input type="email" id="email" name="email" dir="ltr" class="form-control" value="{{ old('email', $setting->email) }}">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="phone">{{ trans('main.phone') }}</label>
+                <input type="tel" id="phone" name="phone" dir="ltr" class="form-control" value="{{ old('phone', $setting->phone) }}">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="keyword">{{ trans('main.keyword') }}</label>
+                <input type="text" id="keyword" name="keyword" dir="ltr" class="form-control" value="{{ old('keyword', $setting->keyword) }}">
+            </div>
+            <div class="col-12">
+                <label class="form-label" for="logo">{{ trans('main.logo') }}</label>
+                <input type="file" id="logo" name="logo" class="form-control" accept="image/*">
+                @if($setting->logo)
+                    <div class="vv-previews"><img src="{{ asset('admin/setting/' . $setting->logo) }}" alt=""></div>
+                @endif
+            </div>
+            </div>
+        </div>
+        <div class="vv-card">
+            <h2>{{ trans('main.social_links') }}</h2>
+            <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label" for="facebook">{{ trans('main.facebook') }}</label>
+                <input type="text" id="facebook" name="facebook" dir="ltr" class="form-control" value="{{ old('facebook', $setting->facebook) }}">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="instagram">{{ trans('main.instagram') }}</label>
+                <input type="text" id="instagram" name="instagram" dir="ltr" class="form-control" value="{{ old('instagram', $setting->instagram) }}">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="twitter">{{ trans('main.twitter') }}</label>
+                <input type="text" id="twitter" name="twitter" dir="ltr" class="form-control" value="{{ old('twitter', $setting->twitter) }}">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="telegram">{{ trans('main.telegram') }}</label>
+                <input type="text" id="telegram" name="telegram" dir="ltr" class="form-control" value="{{ old('telegram', $setting->telegram) }}">
+            </div>
+            </div>
+        </div>
+        <div class="vv-card">
+            <h2>{{ trans('main.policies') }}</h2>
+            <div class="row g-3">
+            <div class="col-12">
+                <label class="form-label" for="policy">{{ trans('main.policy') }}</label>
+                <textarea id="policy" name="policy" class="form-control ckeditor">{{ old('policy', $setting->policy) }}</textarea>
+            </div>
+            <div class="col-12">
+                <label class="form-label" for="sales_terms">{{ trans('main.sales_terms') }}</label>
+                <textarea id="sales_terms" name="sales_terms" class="form-control ckeditor">{{ old('sales_terms', $setting->sales_terms) }}</textarea>
+            </div>
+            </div>
+        </div>
+        <div class="vv-savebar"><button type="submit" class="btn btn-primary px-5">{{ trans('main.save') }}</button></div>
+    </form>
 @endsection
-         
-@push('scripts')
-
-<script src="//cdn.ckeditor.com/4.14.0/standard/ckeditor.js"></script>
-<script type="text/javascript">
-    $(document).ready(function() {
-        $('.ckeditor').ckeditor();
-    });
-
-</script>
-
-
-
-
-
-
-
-@endpush
-
-            
-		
-
-        
-      

@@ -47,6 +47,8 @@ Route::get('order_history_details/{id}', 'ApiController@order_history_details');
 Route::get('governorates', 'ApiController@governorates');
 Route::get('about_us', 'ApiController@about_us');
 Route::get('terms', 'ApiController@terms');
+Route::get('reviews', 'ApiController@reviews');
+Route::get('expert_reviews', 'ApiController@expert_reviews');
 Route::get('notifications', 'ApiController@notifications');
 
 Route::post('delete_account/{id}', 'ApiController@delete_account');
@@ -96,6 +98,13 @@ Route::prefix('v-admin')->group(function () {
                 Route::get('orders','AdminApiController@orders');
                 Route::post('start_order/{id}', 'AdminApiController@start_order');
                 Route::get('single_order/{id}','AdminApiController@single_order');
+
+                Route::get('reviews','AdminApiController@reviews');
+                Route::post('toggle_review/{id}', 'AdminApiController@toggle_review');
+                Route::get('expert_reviews','AdminApiController@expert_reviews');
+                Route::post('add_expert_review', 'AdminApiController@add_expert_review');
+                Route::post('update_expert_review/{id}', 'AdminApiController@update_expert_review');
+                Route::post('delete_expert_review/{id}', 'AdminApiController@delete_expert_review');
             
         });
 

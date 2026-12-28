@@ -106,7 +106,7 @@ class CouponController extends Controller
         ]);
 
        
-            $exist = Coupon::where('code',$request->code)->where('end_date',$request->end_date)->first();
+            $exist = Coupon::where('code',$request->code)->where('end_date',$request->end_date)->where('id', '!=', $id)->first();
             if($exist)
             {
                 return back()->with('error', 'هذا الكود موجود من قبل');

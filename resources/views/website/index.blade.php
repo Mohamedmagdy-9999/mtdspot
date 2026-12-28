@@ -83,6 +83,27 @@
             </div>
         </section>
 
+        {{-- Filled from the API; stays hidden while there is nothing to show --}}
+        <section class="section" id="expert-reviews" hidden>
+            <div class="section__head">
+                <div>
+                    <span class="section__eyebrow">From the pros</span>
+                    <h2>Expert reviews</h2>
+                </div>
+            </div>
+            <div class="reviews-grid"></div>
+        </section>
+
+        <section class="section" id="user-reviews" hidden>
+            <div class="section__head">
+                <div>
+                    <span class="section__eyebrow">In their words</span>
+                    <h2>Customer reviews</h2>
+                </div>
+            </div>
+            <div class="reviews-grid"></div>
+        </section>
+
         <section class="section perks">
             <div><i class="fas fa-truck-fast"></i><strong>Delivery to your door</strong>Across Egypt’s governorates</div>
             <div><i class="fas fa-money-bill-wave"></i><strong>Cash on delivery</strong>Pay when your order arrives</div>
@@ -91,3 +112,45 @@
     </div>
 </main>
 @endsection
+
+@push('scripts')
+<script>
+(function () {
+    async function fill(id, url, template) {
+        const section = document.getElementById(id);
+        const res = await VV.request(url);
+        if (!res.data.length) return;
+        section.querySelector('.reviews-grid').innerHTML = res.data.map(template).join('');
+        section.hidden = false;
+    }
+
+    // A section that fails to load simply stays hidden
+    fill('expert-reviews', @json(url('api/expert_reviews')), (r) => `
+        <article class="expert">
+            <img src="${VV.escape(r.image_url)}" alt="" loading="lazy">
+            <div>
+                <h3>${VV.escape(r.title_en)}</h3>
+                <p>${VV.escape(r.description_en)}</p>
+            </div>
+        </article>
+    `).catch(() => {});
+
+    const productUrl = @json(url('product'));
+    const stars = (rate) => [1, 2, 3, 4, 5].map((i) => `<i class="${i <= rate ? 'fas' : 'far'} fa-star"></i>`).join('');
+
+    fill('user-reviews', @json(url('api/reviews')), (r) => `
+        <article class="quote">
+            ${r.rate ? `<div class="quote__stars" role="img" aria-label="${VV.escape(r.rate)} out of 5 stars">${stars(r.rate)}</div>` : ''}
+            <p>${VV.escape(r.comment)}</p>
+            <footer>
+                <span class="avatar">${r.user_image ? `<img src="${VV.escape(r.user_image)}" alt="">` : '<i class="far fa-user"></i>'}</span>
+                <div>
+                    <strong>${VV.escape(r.user_name)}</strong>
+                    ${r.product_name_en ? `<a href="${productUrl}/${VV.escape(r.product_id)}">${VV.escape(r.product_name_en)}</a>` : ''}
+                </div>
+            </footer>
+        </article>
+    `).catch(() => {});
+})();
+</script>
+@endpush

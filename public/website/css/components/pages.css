@@ -79,6 +79,20 @@ a.chip:hover, .chip.is-active { border-color: var(--wine); background: var(--win
 .about { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center; }
 .about img { width: 100%; border-radius: var(--radius); }
 
+/* Home reviews */
+.reviews-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 1.5rem; }
+.expert { overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius); background: var(--white); }
+.expert > img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.expert div { padding: 1.25rem; }
+.expert h3 { margin-bottom: .5rem; }
+.expert p { color: var(--muted); font-size: .88rem; }
+.quote { display: flex; flex-direction: column; gap: .9rem; padding: 1.5rem; border-radius: var(--radius); background: var(--blush); }
+.quote__stars { color: var(--star); font-size: .85rem; }
+.quote footer { display: flex; align-items: center; gap: .75rem; margin-top: auto; font-size: .82rem; }
+.quote footer .avatar { width: 44px; height: 44px; font-size: 1rem; }
+.quote footer strong { display: block; }
+.quote footer a { color: var(--muted); }
+
 /* Perks strip */
 .perks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; padding: 1.75rem; border-radius: var(--radius); background: var(--blush); text-align: center; font-size: .83rem; }
 .perks i { display: block; margin-bottom: .4rem; font-size: 1.35rem; color: var(--pink); }

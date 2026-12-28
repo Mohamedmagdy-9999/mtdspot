@@ -23,22 +23,9 @@
                 </div>
             </div>
 
-            {{-- ALERTS --}}
-            @if(session()->has('message'))
-                <div class="alert alert-success alert-dismissible fade show">
-                    <i class="fe fe-check-circle me-2"></i>
-                    {{ session('message') }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-            @endif
+            
 
-            @if(session('error'))
-                <div class="alert alert-danger alert-dismissible fade show">
-                    <i class="fe fe-alert-circle me-2"></i>
-                    {{ session('error') }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-            @endif
+            
 
             {{-- STATISTICS --}}
             <div class="row mb-4">
@@ -136,7 +123,7 @@
 
                             <tbody>
 
-                                @forelse($orders as $key => $order)
+                                @foreach($orders as $key => $order)
 
                                     <tr>
 
@@ -251,19 +238,7 @@
 
                                     </tr>
 
-                                @empty
-
-                                    <tr>
-                                        <td colspan="8" class="text-center py-5">
-                                            <i class="fe fe-shopping-cart fs-30 text-muted d-block mb-2"></i>
-                                            <h5>No Orders Found</h5>
-                                            <p class="text-muted mb-0">
-                                                There are no orders available at the moment.
-                                            </p>
-                                        </td>
-                                    </tr>
-
-                                @endforelse
+@endforeach
 
                             </tbody>
 

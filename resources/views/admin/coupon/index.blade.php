@@ -1,183 +1,64 @@
 @extends('admin.layout')
+
 @section('content')
-		
+    <div class="vv-head"><h1>{{ trans('main.coupon') }}</h1></div>
 
-              
+    <div class="vv-card">
+        <form action="{{ route('admin.coupon.store') }}" method="POST">
+            @csrf
+            <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label" for="code">{{ trans('main.code') }}</label>
+                <input type="text" id="code" name="code" class="form-control" value="{{ old('code') }}" required>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="value">{{ trans('main.value') }}</label>
+                <input type="number" id="value" name="value" class="form-control" value="{{ old('value') }}" step="any" min="0" required>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="end_date">{{ trans('main.end_date') }}</label>
+                <input type="date" id="end_date" name="end_date" class="form-control" value="{{ old('end_date') }}" required>
+            </div>
+            </div>
+            <div class="vv-actions justify-content-end mt-3">
+                <button type="submit" class="btn btn-primary px-4">{{ trans('main.save') }}</button>
+            </div>
+        </form>
+    </div>
 
-
-                                
-                            <!-- PAGE-HEADER -->
-                            <div class="page-header">
-                                <div>
-                                    <h1 class="page-title">{{trans('main.dashboard')}}</h1>
+    <div class="vv-card">
+        <div class="table-responsive">
+            <table id="file-datatable" class="table text-nowrap w-100">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>{{ trans('main.code') }}</th>
+                        <th>{{ trans('main.value') }}</th>
+                        <th>{{ trans('main.end_date') }}</th>
+                        <th>{{ trans('main.action') }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($coupons as $coupon)
+                        <tr>
+                            <td>{{ $loop->iteration }}</td>
+                            <td><strong>{{ $coupon->code }}</strong></td>
+                            <td>{{ $coupon->value }}</td>
+                            <td>{{ optional($coupon->end_date)->format('Y-m-d') }}</td>
+                            <td>
+                                <div class="d-flex gap-2">
+                                    <a href="{{ route('admin.coupon.edit', $coupon->id) }}" class="btn btn-sm btn-primary"><i class="fa fa-pencil"></i> {{ trans('main.edit') }}</a>
+                                    <form action="{{ route('admin.coupon.destroy', $coupon->id) }}" method="POST">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-sm btn-danger"><i class="fa fa-trash"></i> {{ trans('main.delete') }}</button>
+                                    </form>
                                 </div>
-                                <div class="ms-auto pageheader-btn">
-                                    <ol class="breadcrumb">
-                                        <li class="breadcrumb-item"><a href="javascript:void(0);">{{trans('main.coupon')}}</a></li>
-                                        <li class="breadcrumb-item active" aria-current="page">{{trans('main.dashboard')}}</li>
-                                    </ol>
-                                </div>
-                            </div>
-                            <!-- PAGE-HEADER END -->
-
-                            <!-- ROW-1 -->
-                            <div class="container mt-5">
-                                <div class="row mb-5">
-                                    
-                                </div>
-                                <div class="row">
-                                    <div class="col-md-12">
-                                        <div class="card">
-                                            
-                                            <div class="card-body">
-                                            @if (session()->has('message'))
-                                                <div class="alert alert-success text-center">{{ session('message') }}</div>
-                                            @endif
-
-                                            @if (session('error'))
-                                                <div class="alert alert-danger">{{ session('error') }}</div>
-                                            @endif
-                                                
-
-                                                <form action="{{route('admin.coupon.store')}}" method="POST" enctype="multipart/form-data">
-                                                    @csrf
-                                                    
-                                                        
-
-                                                        <div class="form-group-row">
-                                                            <label for="name">{{trans('main.code')}}</label>
-                                                            
-                                                            <input type="text" class="form-control" name="code">
-                                                            @if($errors->has('code'))
-                                                                <div class="error">{{ $errors->first('code') }}</div>
-                                                            @endif
-                                                            
-                                                        </div>
-
-                                                        <div class="form-group-row">
-                                                            <label for="name">{{trans('main.value')}}</label>
-                                                            
-                                                            <input type="text" class="form-control" name="value">
-                                                            @if($errors->has('value'))
-                                                                <div class="error">{{ $errors->first('value') }}</div>
-                                                            @endif
-                                                            
-                                                        </div>
-
-                                                        <div class="form-group-row">
-                                                            <label for="name">{{trans('main.end_date')}}</label>
-                                                            
-                                                            <input type="date" class="form-control" name="end_date">
-                                                            @if($errors->has('end_date'))
-                                                                <div class="error">{{ $errors->first('end_date') }}</div>
-                                                            @endif
-                                                            
-                                                        </div>
-
-                                                    <div class="form-group row">
-                                                        <label for="" class="col-3"></label>
-                                                        <div class="col-9">
-                                                            <button type="submit" id="plus" class="btn btn-sm btn-primary">{{trans('main.save')}}</button>
-                                                        </div>
-                                                    </div>
-
-                                                </form>
-                                                <br>
-                                               
-                        
-                                                <div class="row">
-                                                    <div class="col-lg-12 col-sm-12 col-md-6 col-xl-12">
-                                                        <div class="card overflow-hidden">
-                                                            <div class="card-body">
-                                                                <div class="table-responsive export-table">
-                                                                    <table  id="file-datatable" class="table table-bordered text-nowrap key-buttons border-bottom  w-100">
-                                                                        <thead>
-                                                                            <tr>
-                                                                                <th class="wd-15p border-bottom-0">#</th>
-                                                                                <th class="wd-15p border-bottom-0">{{trans('main.code')}}</th>
-                                                                                <th class="wd-15p border-bottom-0">{{trans('main.value')}}</th>
-                                                                                <th class="wd-15p border-bottom-0">{{trans('main.end_date')}}</th>
-                                                                                <th class="wd-15p border-bottom-0">{{trans('main.action')}}</th>
-                                                                                
-                                                                            </tr>
-                                                                        </thead>
-                                                                        <tbody>
-                                                                            
-                                                                               
-                                                                                    @foreach ($coupons as $key=> $coupon)
-                                                                                        <tr>
-                                                                                            <td>{{$key+1}}</td>
-                                                                                            <td>{{ $coupon->code}}</td>
-                                                                                            <td>{{ $coupon->value}}</td>
-                                                                                            <td>{{ $coupon->end_date}}</td>
-                                                                                            
-                                                                                            
-                                                                                            
-                                                                                         
-                                                                                          
-                                                                                        
-                                                                                            <td style="text-align: center;">
-                                                                                                
-                                                                                                    
-                                                                                               <a href="{{route('admin.coupon.edit',$coupon->id)}}" class="btn btn-success">{{trans('main.edit')}}</a>
-                        
-                                                                                               
-                                                                                                    <form action="{{ route('admin.coupon.destroy', $coupon->id) }}"
-                                                                                                        onsubmit="return confirm('are you sure')"
-                                                                                                        method="post">
-                                                                                                        @method('delete')
-                                                                                                        @csrf
-                                                                                                        <button class="btn btn-danger">{{trans('main.delete')}}</button>
-                                                                                                    </form>
-                                                                                                
-                                                                                                
-                                                                                               
-                                                                                               
-                                                                                            </td>
-                                                                                        </tr>
-
-                                                                                       
-
-                                                                                    @endforeach
-                                                                                
-                                                                        
-                                                            
-                                                                        </tbody>
-                                                                    </table>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                   
-                                                </div>
-                        
-                                               
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        
-                            
-                        
-                        
-                                
-                        
-                              
-                          
-
-                  
-            
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    </div>
 @endsection
-         
-
-                    
-@push('scripts')
-
-
-
-@endpush 
-		
-
-        
-      

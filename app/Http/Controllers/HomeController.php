@@ -382,26 +382,37 @@ class HomeController extends Controller
    
     public function supplierImportExcel(Request $request)
     {
-        $path1 = $request->file('data')->store('temp');
-        $path=storage_path('app').'/'.$path1;
+        $request->validate(['data' => 'required|file|mimes:xlsx,xls,csv,txt|max:10240']);
 
+        try {
+            Excel::import(new SupplierImport(), $request->file('data'));
+        } catch (\Throwable $e) {
+            report($e);
 
-            Excel::import(new SupplierImport(),$path);
+            return back()->with('error', trans('main.import_failed'));
+        }
 
-            return redirect()->back()->with('message','تمت الاضافة بنجاح');
-
+        return back()->with('message', trans('main.inserted_successfully'));
     }
    
     public function productImportExcel(Request $request)
     {
-        $path1 = $request->file('data')->store('temp');
-        $path=storage_path('app').'/'.$path1;
+        $request->validate(['data' => 'required|file|mimes:xlsx,xls,csv,txt|max:10240']);
 
+        $import = new ProductImport();
 
-            Excel::import(new ProductImport(),$path);
+        try {
+            // Import the uploaded file directly so the reader keeps the real extension (CSV included)
+            Excel::import($import, $request->file('data'));
+        } catch (\Throwable $e) {
+            report($e);
 
-            return redirect()->back()->with('message','تمت الاضافة بنجاح');
+            return back()->with('error', trans('main.import_failed'));
+        }
 
+        return back()
+            ->with($import->created ? 'message' : 'error', $import->summary())
+            ->with('import_errors', $import->errors);
     }
 
     public function create_order(Request $request)

@@ -61,6 +61,14 @@ Mobile apps depend on current response shapes and status values. Do not change t
 - The website is currently English only; the admin panel supports Arabic (RTL) and English.
 - The admin theme uses `--vv-*` CSS variables with light and dark modes, defined in `admin/layout.blade.php`.
 
+## Features
+
+- Products: `ProductController`, shared form `admin/product/_form.blade.php`, Excel import `app/Imports/ProductImport.php` (its `COLUMNS` is the file template).
+- Admin theme is `public/admin/vv/admin.css` (bump `?v=` in the layout after changes). New pages use `.vv-head` for the title and `.vv-card` for sections; follow `admin/category/`.
+- The admin layout shows `message`, `error` and validation errors and asks before DELETE forms. Do not repeat that in pages. Menu items are the `$menu` array in the layout.
+- Home reviews are loaded by the website from the API: `GET api/reviews` (customer comments with `show_on_home`) and `GET api/expert_reviews`. Managed in the admin panel and the `v-admin` API.
+- The production schema has columns that older migrations lack. Run new migrations one at a time with `php artisan migrate --path=...`.
+
 ## Rules for new code
 
 These are deliberately stricter than parts of the existing code.

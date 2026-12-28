@@ -9,9 +9,9 @@
 
 @import url('./components/buttons.css?v=2');
 @import url('./components/forms.css?v=2');
-@import url('./components/cards.css?v=2');
+@import url('./components/cards.css?v=3');
 @import url('./components/slider.css?v=2');
-@import url('./components/pages.css?v=2');
+@import url('./components/pages.css?v=3');
 
 @import url('./utilities/animations.css?v=2');
 @import url('./utilities/accessibility.css?v=2');

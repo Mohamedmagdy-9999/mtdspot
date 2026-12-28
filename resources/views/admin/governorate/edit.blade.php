@@ -1,95 +1,26 @@
 @extends('admin.layout')
+
 @section('content')
-		
+    <div class="vv-head"><h1>{{ trans('main.governorate') }} {{ $item->name_ar }}</h1></div>
 
-              
-
-
-                                
-                            <!-- PAGE-HEADER -->
-                            <div class="page-header">
-                                <div>
-                                    <h1 class="page-title">{{trans('main.dashboard')}}</h1>
-                                </div>
-                                <div class="ms-auto pageheader-btn">
-                                    <ol class="breadcrumb">
-                                        <li class="breadcrumb-item"><a href="javascript:void(0);">{{trans('main.governorate')}} {{$item->name_ar}}</a></li>
-                                        <li class="breadcrumb-item active" aria-current="page">{{trans('main.dashboard')}}</li>
-                                    </ol>
-                                </div>
-                            </div>
-                            <!-- PAGE-HEADER END -->
-
-                            <!-- ROW-1 -->
-                            <div class="container mt-5">
-                                <div class="row mb-5">
-                                    
-                                </div>
-                                <div class="row">
-                                    <div class="col-md-12">
-                                        <div class="card">
-                                            
-                                            <div class="card-body">
-                                                @if (session()->has('message'))
-                                                    <div class="alert alert-success text-center">{{ session('message') }}</div>
-                                                @endif
-                                                <br>
-                                               
-                                                <form action="{{route('admin.governorate.update',$item->id)}}" method="POST" enctype="multipart/form-data">
-                                                    @csrf
-                                                    @method('PUT')
-                                                    
-                                                    <div class="row">
-                                                        <div class="col-md-6">
-                                                            <label for="">{{trans('main.arabic_name')}}</label>
-                                                            <input type="text" name="name_ar" class="form-control" value="{{$item->name_ar}}">
-                                                            @if($errors->has('name_ar'))
-                                                                <div class="error">{{ $errors->first('name_ar') }}</div>
-                                                            @endif
-                                                        </div>
-                                                        <div class="col-md-6">
-                                                            <label for="">{{trans('main.english_name')}}</label>
-                                                            <input type="text" name="name_en" class="form-control" value="{{$item->name_en}}">
-                                                            @if($errors->has('name_en'))
-                                                                <div class="error">{{ $errors->first('name_en') }}</div>
-                                                            @endif
-                                                        </div>
-                                                     
-
-                                                    
-                                                    </div>
-                                                            
-                                        
-                                    
-                                                    <div class="form-group row">
-                                                        <label for="" class="col-3"></label>
-                                                        <div class="col-9">
-                                                            <button type="submit" id="plus" class="btn btn-sm btn-primary">{{trans('main.update')}}</button>
-                                                        </div>
-                                                    </div>
-
-                                                </form>
-
-                                              
-                                                
-                        
-                                               
-                        
-                                               
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                          
-
-                    
-            
+    <div class="vv-card">
+        <form action="{{ route('admin.governorate.update', $item->id) }}" method="POST">
+            @csrf
+            @method('PUT')
+            <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label" for="name_ar">{{ trans('main.arabic_name') }}</label>
+                <input type="text" id="name_ar" name="name_ar" class="form-control" value="{{ old('name_ar', $item->name_ar) }}" dir="rtl" required>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="name_en">{{ trans('main.english_name') }}</label>
+                <input type="text" id="name_en" name="name_en" class="form-control" value="{{ old('name_en', $item->name_en) }}" dir="ltr" required>
+            </div>
+            </div>
+            <div class="vv-actions justify-content-end mt-3">
+                <a href="{{ route('admin.governorate.index') }}" class="btn btn-light">{{ trans('main.back') }}</a>
+                <button type="submit" class="btn btn-primary px-4">{{ trans('main.update') }}</button>
+            </div>
+        </form>
+    </div>
 @endsection
-         
-
-            
-		
-
-        
-      

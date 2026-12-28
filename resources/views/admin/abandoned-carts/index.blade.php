@@ -305,7 +305,7 @@
 
                 <!-- PAGINATION -->
                 <div class="mt-4">
-                    {{ $carts->links() }}
+                    {{ $carts->appends(request()->query())->links('pagination::bootstrap-4') }}
                 </div>
 
             </div>

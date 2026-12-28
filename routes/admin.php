@@ -17,7 +17,11 @@
          Route::resource('supplier', 'SupplierController');
           Route::resource('category', 'CategoryController');
           Route::resource('color', 'ColorController');
+          Route::get('product-import-template', 'ProductController@importTemplate')->name('product_import_template');
           Route::resource('product', 'ProductController');
+          Route::resource('expert-review', 'ExpertReviewController')->except(['create', 'show']);
+          Route::get('reviews', 'ReviewController@index')->name('review.index');
+          Route::put('reviews/{id}/toggle', 'ReviewController@toggle')->name('review.toggle');
           Route::resource('order', 'UserPurchaseController');
           Route::put('orders/{id}/update-quantity', 'UserPurchaseController@updateQuantity')
          ->name('order.updateQuantity');
