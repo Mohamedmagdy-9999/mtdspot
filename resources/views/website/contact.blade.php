@@ -71,30 +71,6 @@
                 </div>
             @endif
         </section>
-
-        <section class="section">
-            <div class="section__intro">
-                <span class="section__eyebrow">Quick links</span>
-                <h2>Looking for something else?</h2>
-            </div>
-            <div class="features">
-                <a href="{{ route('profile') }}#orders" class="feature feature--link">
-                    <span class="feature__icon"><i class="fas fa-box" aria-hidden="true"></i></span>
-                    <h3>Track an order</h3>
-                    <p>See where your order stands.</p>
-                </a>
-                <a href="{{ route('user_wishlist') }}" class="feature feature--link">
-                    <span class="feature__icon"><i class="far fa-heart" aria-hidden="true"></i></span>
-                    <h3>Your wishlist</h3>
-                    <p>Return to the items you saved.</p>
-                </a>
-                <a href="{{ route('website_about_us') }}" class="feature feature--link">
-                    <span class="feature__icon"><i class="fas fa-spa" aria-hidden="true"></i></span>
-                    <h3>About Vibe Vamp</h3>
-                    <p>Read our story.</p>
-                </a>
-            </div>
-        </section>
     </div>
 </main>
 @endsection
