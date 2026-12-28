@@ -51,7 +51,7 @@
     <link href="{{ asset('admin/assets/plugins/datatable/css/dataTables.bootstrap5.css') }}" rel="stylesheet">
     <link href="{{ asset('admin/assets/plugins/datatable/css/buttons.bootstrap5.min.css') }}" rel="stylesheet">
     <link href="{{ asset('admin/assets/plugins/datatable/responsive.bootstrap5.min.css') }}" rel="stylesheet">
-    <link href="{{ asset('admin/vv/admin.css') }}?v=4" rel="stylesheet">
+    <link href="{{ asset('admin/vv/admin.css') }}?v=5" rel="stylesheet">
     @livewireStyles
     @stack('styles')
 
@@ -63,11 +63,17 @@
         try { if (localStorage.getItem('vibe-vamp-menu') === 'closed') document.documentElement.classList.add('vv-collapsed'); } catch (e) {}
     </script>
 </head>
-<body class="app" data-confirm="{{ trans('main.confirm_delete') }}">
+@php
+    $tableText = [];
+    foreach (['search', 'export', 'columns', 'copy', 'info', 'info_empty', 'info_filtered', 'no_matches', 'no_data', 'per_page'] as $key) {
+        $tableText[$key] = trans('main.dt_' . $key);
+    }
+@endphp
+<body class="app" data-confirm="{{ trans('main.confirm_delete') }}" data-table-text="{{ json_encode($tableText) }}">
 
     <aside class="vv-sidebar">
         <a href="{{ route('admin.dashboard') }}" class="vv-brand">
-            <img src="{{ asset('admin/vv/logo-mark.png') }}" alt=""> Vibe Vamp
+            <img src="{{ asset('admin/vv/logo-mark.png') }}" alt=""> <span>Vibe Vamp</span>
         </a>
         <nav class="vv-nav">
             @foreach($menu as $title => $links)
@@ -75,7 +81,7 @@
                     <div class="vv-nav-title">{{ trans('main.' . $title) }}</div>
                 @endif
                 @foreach($links as [$route, $pattern, $icon, $label])
-                    <a href="{{ route($route) }}" class="{{ request()->routeIs($pattern) ? 'active' : '' }}">
+                    <a href="{{ route($route) }}" class="{{ request()->routeIs($pattern) ? 'active' : '' }}" title="{{ trans('main.' . $label) }}">
                         <i class="fa {{ $icon }}"></i> <span>{{ trans('main.' . $label) }}</span>
                     </a>
                 @endforeach
@@ -100,19 +106,37 @@
     <main class="vv-main">
         <div class="vv-content">
             @if(session('message'))
-                <div class="alert alert-success alert-dismissible fade show">{{ session('message') }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+                <div class="vv-toast" role="status" data-autohide>
+                    <i class="fa fa-check"></i>
+                    <div><b>{{ trans('main.success_title') }}</b><p>{{ session('message') }}</p></div>
+                    <button type="button" data-dismiss aria-label="{{ trans('main.close') }}">&times;</button>
+                </div>
             @endif
             @if(session('error'))
-                <div class="alert alert-danger alert-dismissible fade show">{{ session('error') }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+                <div class="vv-alert vv-alert--error" role="alert">
+                    <i class="fa fa-exclamation-circle"></i>
+                    <div><b>{{ trans('main.error_title') }}</b><p>{{ session('error') }}</p></div>
+                    <button type="button" data-dismiss aria-label="{{ trans('main.close') }}">&times;</button>
+                </div>
             @endif
             @if(session('import_errors'))
-                <div class="alert alert-warning" style="max-height: 220px; overflow-y: auto;" dir="ltr">
-                    @foreach(session('import_errors') as $problem)<div>{{ $problem }}</div>@endforeach
+                <div class="vv-alert vv-alert--warning" role="alert">
+                    <i class="fa fa-exclamation-triangle"></i>
+                    <div>
+                        <b>{{ trans('main.warning_title') }}</b>
+                        <ul dir="ltr">@foreach(session('import_errors') as $problem)<li>{{ $problem }}</li>@endforeach</ul>
+                    </div>
+                    <button type="button" data-dismiss aria-label="{{ trans('main.close') }}">&times;</button>
                 </div>
             @endif
             @if($errors->any())
-                <div class="alert alert-danger">
-                    @foreach($errors->all() as $error)<div>{{ $error }}</div>@endforeach
+                <div class="vv-alert vv-alert--error" role="alert">
+                    <i class="fa fa-exclamation-circle"></i>
+                    <div>
+                        <b>{{ trans('main.fix_errors') }}</b>
+                        <ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
+                    </div>
+                    <button type="button" data-dismiss aria-label="{{ trans('main.close') }}">&times;</button>
                 </div>
             @endif
 
@@ -120,6 +144,16 @@
         </div>
         <footer class="vv-footer">&copy; {{ date('Y') }} Vibe Vamp</footer>
     </main>
+
+    <dialog class="vv-dialog" id="vvConfirm">
+        <div class="vv-dialog__icon"><i class="fa fa-exclamation-triangle"></i></div>
+        <h2>{{ trans('main.are_you_sure') }}</h2>
+        <p></p>
+        <div class="vv-dialog__actions">
+            <button type="button" class="btn btn-light" data-cancel>{{ trans('main.cancel') }}</button>
+            <button type="button" class="btn btn-primary" data-ok>{{ trans('main.confirm') }}</button>
+        </div>
+    </dialog>
 
     <script src="{{ asset('admin/assets/plugins/jquery/jquery.min.js') }}"></script>
     <script src="{{ asset('admin/assets/plugins/bootstrap/js/popper.min.js') }}"></script>
@@ -138,8 +172,7 @@
     <script src="{{ asset('admin/assets/plugins/datatable/js/buttons.html5.min.js') }}"></script>
     <script src="{{ asset('admin/assets/plugins/datatable/js/buttons.print.min.js') }}"></script>
     <script src="{{ asset('admin/assets/plugins/datatable/js/buttons.colVis.min.js') }}"></script>
-    <script src="{{ asset('admin/assets/js/table-data.js') }}"></script>
-    <script src="{{ asset('admin/vv/admin.js') }}?v=2"></script>
+    <script src="{{ asset('admin/vv/admin.js') }}?v=3"></script>
     @livewireScripts
     @stack('scripts')
 </body>

@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\UserPurchase;
 use Illuminate\Http\Request;
 use App\Models\UserPurchaseDetail;
+use App\Models\Log;
+use Illuminate\Support\Facades\DB;
 class UserPurchaseController extends Controller
 {
     /**
@@ -47,7 +49,7 @@ class UserPurchaseController extends Controller
      */
     public function show($id)
     {
-        $order = UserPurchase::findOrFail($id);
+        $order = UserPurchase::with('user', 'coupon', 'address.city', 'address.governorate', 'details.product', 'details.category', 'details.supplier', 'details.slider')->findOrFail($id);
         return view('admin.order.show',compact('order'));
     }
 
@@ -114,13 +116,15 @@ class UserPurchaseController extends Controller
 
         try {
 
-            $order = Order::with('details')->lockForUpdate()->findOrFail($id);
+            $order = UserPurchase::with('details')->lockForUpdate()->findOrFail($id);
 
             // Only pending orders can be edited
             if ($order->order_status !== 'pending') {
+                DB::rollBack();
+
                 return redirect()
                     ->back()
-                    ->with('error', 'You can only edit quantities for pending orders.');
+                    ->with('error', trans('main.only_pending_editable'));
             }
 
             $total = 0;
@@ -139,23 +143,35 @@ class UserPurchaseController extends Controller
                 $total += $quantity * (float) $detail->price;
             }
 
+            // Keep the same coupon discount rate on the new total
+            if ($order->total_after_coupon !== null && (float) $order->total > 0) {
+                $order->total_after_coupon = round($total * (float) $order->total_after_coupon / (float) $order->total, 2);
+            }
+
             // Update order total
             $order->total = $total;
             $order->save();
+
+            $log = new Log();
+            $log->username = auth()->guard('admin')->user()->name;
+            $log->details = 'تعديل كميات الطلب ' . $order->id;
+            $log->save();
 
             DB::commit();
 
             return redirect()
                 ->back()
-                ->with('message', 'Order quantities updated successfully.');
+                ->with('message', trans('main.updated_successfully'));
 
         } catch (\Throwable $e) {
 
             DB::rollBack();
 
+            report($e);
+
             return redirect()
                 ->back()
-                ->with('error', 'Something went wrong: ' . $e->getMessage());
+                ->with('error', trans('main.something_wrong'));
         }
     }
 

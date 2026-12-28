@@ -68,7 +68,7 @@
                         <td>{{ $order->id }}</td>
                         <td>{{ $order->user->name ?? '-' }}</td>
                         <td>{{ number_format((float) $order->total, 2) }}</td>
-                        <td><span class="badge bg-primary-transparent">{{ ucfirst($order->order_status ?? '-') }}</span></td>
+                        <td>@include('admin.partials.order-status', ['status' => $order->order_status])</td>
                         <td>{{ optional($order->created_at)->format('Y-m-d h:i A') }}</td>
                         <td><a href="{{ route('admin.order.show', $order->id) }}" class="btn btn-sm btn-light"><i class="fa fa-eye"></i></a></td>
                     </tr>

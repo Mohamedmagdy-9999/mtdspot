@@ -3,317 +3,78 @@
 
 @section('content')
 
-<!-- PAGE HEADER -->
-<div class="page-header">
+<div class="vv-head">
     <div>
-        <h1 class="page-title">
-            {{ trans('main.abandoned_carts') }}
-        </h1>
-
-        <p class="text-muted mb-0">
-            {{ trans('main.abandoned_carts_desc') }}
-        </p>
-    </div>
-
-    <div class="ms-auto pageheader-btn">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item">
-                <a href="{{ route('admin.dashboard') }}">
-                    {{ trans('main.dashboard') }}
-                </a>
-            </li>
-
-            <li class="breadcrumb-item active">
-                {{ trans('main.abandoned_carts') }}
-            </li>
-        </ol>
+        <h1>{{ trans('main.abandoned_carts') }}</h1>
+        <p>{{ trans('main.abandoned_carts_desc') }}</p>
     </div>
 </div>
 
-<!-- STATISTICS -->
-<div class="row">
-
-    <div class="col-xl-3 col-lg-6 col-md-6 col-sm-12">
-        <div class="card overflow-hidden">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <p class="text-muted mb-1">
-                            {{ trans('main.total_abandoned_carts') }}
-                        </p>
-                        <h3 class="fw-bold mb-0">
-                            {{ number_format($totalCarts) }}
-                        </h3>
-                    </div>
-
-                    <div class="counter-icon bg-primary text-white">
-                        <i class="zmdi zmdi-shopping-cart"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-xl-3 col-lg-6 col-md-6 col-sm-12">
-        <div class="card overflow-hidden">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <p class="text-muted mb-1">
-                            {{ trans('main.total_users') }}
-                        </p>
-                        <h3 class="fw-bold mb-0">
-                            {{ number_format($totalUsers) }}
-                        </h3>
-                    </div>
-
-                    <div class="counter-icon bg-success text-white">
-                        <i class="zmdi zmdi-accounts"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-xl-3 col-lg-6 col-md-6 col-sm-12">
-        <div class="card overflow-hidden">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <p class="text-muted mb-1">
-                            {{ trans('main.products_quantity') }}
-                        </p>
-                        <h3 class="fw-bold mb-0">
-                            {{ number_format($totalItems) }}
-                        </h3>
-                    </div>
-
-                    <div class="counter-icon bg-warning text-white">
-                        <i class="zmdi zmdi-shopping-basket"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-xl-3 col-lg-6 col-md-6 col-sm-12">
-        <div class="card overflow-hidden">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <p class="text-muted mb-1">
-                            {{ trans('main.potential_revenue') }}
-                        </p>
-
-                        <h3 class="fw-bold mb-0">
-                            {{ number_format($potentialRevenue, 2) }}
-                            <small class="fs-12">
-                                {{ trans('main.le') }}
-                            </small>
-                        </h3>
-                    </div>
-
-                    <div class="counter-icon bg-info text-white">
-                        <i class="zmdi zmdi-money"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
+<div class="vv-stats">
+    <div class="vv-card"><span>{{ trans('main.total_abandoned_carts') }}</span><strong>{{ number_format($totalCarts) }}</strong></div>
+    <div class="vv-card"><span>{{ trans('main.total_users') }}</span><strong>{{ number_format($totalUsers) }}</strong></div>
+    <div class="vv-card"><span>{{ trans('main.products_quantity') }}</span><strong>{{ number_format($totalItems) }}</strong></div>
+    <div class="vv-card"><span>{{ trans('main.potential_revenue') }}</span><strong>{{ number_format($potentialRevenue, 2) }} {{ trans('main.le') }}</strong></div>
 </div>
 
-<!-- ABANDONED CARTS TABLE -->
-<div class="row">
-    <div class="col-xl-12 col-md-12">
+<div class="vv-card">
+    <form action="{{ route('admin.abandoned-carts.index') }}" method="GET" class="vv-search">
+        <input type="search" name="search" class="form-control" placeholder="{{ trans('main.search_user_cart') }}" value="{{ request('search') }}">
+        <button type="submit" class="btn btn-primary"><i class="fa fa-search"></i> {{ trans('main.search') }}</button>
+        <a href="{{ route('admin.abandoned-carts.index') }}" class="btn btn-light d-inline-flex align-items-center">{{ trans('main.reset') }}</a>
+    </form>
 
-        <div class="card">
-
-            <div class="card-header border-bottom">
-                <div>
-                    <h3 class="card-title">
-                        {{ trans('main.abandoned_carts_list') }}
-                    </h3>
-
-                    <span class="text-muted fs-12">
-                        {{ trans('main.manage_abandoned_carts') }}
-                    </span>
-                </div>
-            </div>
-
-            <div class="card-body">
-
-                <!-- SEARCH -->
-                <form action="{{ route('admin.abandoned-carts.index') }}"
-                      method="GET"
-                      class="row mb-4">
-
-                    <div class="col-md-5">
-                        <input type="text"
-                               name="search"
-                               class="form-control"
-                               placeholder="{{ trans('main.search_user_cart') }}"
-                               value="{{ request('search') }}">
-                    </div>
-
-                    <div class="col-md-2">
-                        <button type="submit" class="btn btn-primary w-100">
-                            <i class="fe fe-search"></i>
-                            {{ trans('main.search') }}
-                        </button>
-                    </div>
-
-                    <div class="col-md-2">
-                        <a href="{{ route('admin.abandoned-carts.index') }}"
-                           class="btn btn-light w-100">
-                            {{ trans('main.reset') }}
-                        </a>
-                    </div>
-
-                </form>
-
-                <div class="table-responsive">
-
-                    <table class="table table-bordered table-hover text-nowrap mb-0">
-
-                        <thead class="bg-light">
-                            <tr>
-                                <th>#</th>
-                                <th>{{ trans('main.user') }}</th>
-                                <th>{{ trans('main.email') }}</th>
-                                <th>{{ trans('main.phone') }}</th>
-                                <th>{{ trans('main.products') }}</th>
-                                <th>{{ trans('main.total_quantity') }}</th>
-                                <th>{{ trans('main.cart_value') }}</th>
-                                <th>{{ trans('main.last_activity') }}</th>
-                                <th>{{ trans('main.action') }}</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-
-                            @forelse($carts as $cart)
-
-                                @php
-                                    $user = $cart->user;
-
-                                    $itemsCount = $cart->items->count();
-
-                                    $totalQuantity = $cart->items->sum('quantity');
-
-                                    $cartTotal = $cart->items->sum(function($item) {
-                                        return ($item->product->price ?? 0) * $item->quantity;
-                                    });
-                                @endphp
-
-                                <tr>
-
-                                    <td>
-                                        {{ $carts->firstItem() + $loop->index }}
-                                    </td>
-
-                                    <td>
-                                        <div class="d-flex align-items-center">
-
-                                            @if($user && $user->image)
-                                                <img src="{{ $user->image_url }}"
-                                                     class="rounded-circle me-2"
-                                                     width="35"
-                                                     height="35"
-                                                     style="object-fit:cover;">
-                                            @else
-                                                <div class="avatar avatar-md me-2 bg-primary text-white rounded-circle d-flex align-items-center justify-content-center">
-                                                    <i class="zmdi zmdi-account"></i>
-                                                </div>
-                                            @endif
-
-                                            <strong>
-                                                {{ $user->name ?? trans('main.unknown_user') }}
-                                            </strong>
-
-                                        </div>
-                                    </td>
-
-                                    <td>
-                                        {{ $user->email ?? '-' }}
-                                    </td>
-
-                                    <td>
-                                        {{ $user->phone ?? '-' }}
-                                    </td>
-
-                                    <td>
-                                        <span class="badge bg-info">
-                                            {{ $itemsCount }}
-                                            {{ trans('main.products') }}
-                                        </span>
-                                    </td>
-
-                                    <td>
-                                        {{ $totalQuantity }}
-                                    </td>
-
-                                    <td>
-                                        <strong class="text-success">
-                                            {{ number_format($cartTotal, 2) }}
-                                            {{ trans('main.le') }}
-                                        </strong>
-                                    </td>
-
-                                    <td>
-                                        {{ optional($cart->updated_at)->format('Y-m-d h:i A') }}
-                                    </td>
-
-                                    <td>
-                                        <a href="{{ route('admin.abandoned-carts.show', $cart->id) }}"
-                                           class="btn btn-sm btn-primary">
-
-                                            <i class="zmdi zmdi-eye"></i>
-
-                                            {{ trans('main.view_details') }}
-
-                                        </a>
-                                    </td>
-
-                                </tr>
-
-                            @empty
-
-                                <tr>
-                                    <td colspan="9" class="text-center py-5">
-
-                                        <i class="zmdi zmdi-shopping-cart fs-40 text-muted"></i>
-
-                                        <h5 class="mt-3">
-                                            {{ trans('main.no_abandoned_carts') }}
-                                        </h5>
-
-                                        <p class="text-muted mb-0">
-                                            {{ trans('main.no_abandoned_carts_desc') }}
-                                        </p>
-
-                                    </td>
-                                </tr>
-
-                            @endforelse
-
-                        </tbody>
-
-                    </table>
-
-                </div>
-
-                <!-- PAGINATION -->
-                <div class="mt-4">
-                    {{ $carts->appends(request()->query())->links('pagination::bootstrap-4') }}
-                </div>
-
-            </div>
-
-        </div>
-
+    <div class="table-responsive">
+        <table class="table text-nowrap">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>{{ trans('main.customer') }}</th>
+                    <th>{{ trans('main.products') }}</th>
+                    <th>{{ trans('main.total_quantity') }}</th>
+                    <th>{{ trans('main.cart_value') }}</th>
+                    <th>{{ trans('main.last_activity') }}</th>
+                    <th class="vv-col-actions">{{ trans('main.action') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($carts as $cart)
+                    @php
+                        $user = $cart->user;
+                        $cartTotal = $cart->items->sum(function ($item) {
+                            return (float) ($item->product->price ?? 0) * $item->quantity;
+                        });
+                    @endphp
+                    <tr>
+                        <td>{{ $carts->firstItem() + $loop->index }}</td>
+                        <td>
+                            <div class="vv-person">
+                                <span class="vv-avatar">{{ mb_strtoupper(mb_substr($user->name ?? '?', 0, 1)) }}</span>
+                                <div>
+                                    <b>{{ $user->name ?? trans('main.unknown_user') }}</b>
+                                    <small dir="ltr">{{ collect([$user->phone ?? null, $user->email ?? null])->filter()->implode(' · ') }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>{{ $cart->items->count() }}</td>
+                        <td>{{ $cart->items->sum('quantity') }}</td>
+                        <td class="fw-bold">{{ number_format($cartTotal, 2) }} {{ trans('main.le') }}</td>
+                        <td dir="ltr">{{ optional($cart->updated_at)->format('Y-m-d h:i A') }}</td>
+                        <td class="vv-col-actions"><a href="{{ route('admin.abandoned-carts.show', $cart->id) }}" class="btn btn-sm btn-light"><i class="fa fa-eye"></i> {{ trans('main.view_details') }}</a></td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="7" class="vv-empty">
+                            <b class="d-block">{{ trans('main.no_abandoned_carts') }}</b>
+                            {{ trans('main.no_abandoned_carts_desc') }}
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
     </div>
+
+    <div class="mt-3">{{ $carts->links('pagination::bootstrap-4') }}</div>
 </div>
 
 @endsection
-```

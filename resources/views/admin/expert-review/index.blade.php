@@ -35,7 +35,7 @@
                             <td>
                                 <div class="d-flex gap-2">
                                     <a href="{{ route('admin.expert-review.edit', $review->id) }}" class="btn btn-sm btn-primary" title="{{ trans('main.edit') }}"><i class="fa fa-pencil"></i></a>
-                                    <form action="{{ route('admin.expert-review.destroy', $review->id) }}" method="POST" onsubmit='return confirm(@json(trans("main.confirm_delete")))'>
+                                    <form action="{{ route('admin.expert-review.destroy', $review->id) }}" method="POST" data-confirm="{{ trans('main.confirm_delete') }}">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-sm btn-danger" title="{{ trans('main.delete') }}"><i class="fa fa-trash"></i></button>

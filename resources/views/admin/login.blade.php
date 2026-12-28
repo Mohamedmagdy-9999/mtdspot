@@ -6,7 +6,7 @@
     <title>Vibe Vamp | Login</title>
     <link rel="icon" href="{{ asset('admin/vv/logo-mark.png') }}">
     <link href="{{ asset('admin/assets/plugins/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
-    <link href="{{ asset('admin/vv/admin.css') }}?v=1" rel="stylesheet">
+    <link href="{{ asset('admin/vv/admin.css') }}?v=5" rel="stylesheet">
 </head>
 <body class="vv-login">
     <div class="vv-card">

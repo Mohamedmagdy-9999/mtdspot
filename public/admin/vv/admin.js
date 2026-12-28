@@ -1,4 +1,4 @@
-/* Vibe Vamp admin: sidebar, theme, delete confirmation */
+/* Vibe Vamp admin: sidebar, theme, confirmations, messages, tables */
 document.addEventListener('DOMContentLoaded', function () {
     var body = document.body;
     var root = document.documentElement;
@@ -39,12 +39,86 @@ document.addEventListener('DOMContentLoaded', function () {
     var active = document.querySelector('.vv-nav a.active');
     if (active) active.scrollIntoView({ block: 'nearest' });
 
-    // Ask before any delete that does not already ask
+    // Ask before deleting, and for any form marked with data-confirm
+    var dialog = document.getElementById('vvConfirm');
+    var pending = null;
+
     document.addEventListener('submit', function (event) {
         var form = event.target;
         var method = form.querySelector('input[name="_method"]');
-        if (method && method.value.toUpperCase() === 'DELETE' && !form.getAttribute('onsubmit') && !window.confirm(body.dataset.confirm)) {
-            event.preventDefault();
+        var deleting = method && method.value.toUpperCase() === 'DELETE';
+        var message = form.getAttribute('data-confirm') || (deleting ? body.dataset.confirm : '');
+        if (!message || event.defaultPrevented) return;
+
+        event.preventDefault();
+        if (!dialog || !dialog.showModal) {
+            if (window.confirm(message)) form.submit();
+            return;
         }
+        pending = form;
+        dialog.classList.toggle('vv-dialog--danger', deleting);
+        dialog.querySelector('p').textContent = message;
+        dialog.showModal();
     });
+
+    if (dialog) {
+        dialog.querySelector('[data-cancel]').addEventListener('click', function () { dialog.close(); });
+        dialog.querySelector('[data-ok]').addEventListener('click', function () {
+            this.disabled = true;
+            pending.submit();
+        });
+    }
+
+    // Success and error messages
+    document.addEventListener('click', function (event) {
+        var close = event.target.closest('[data-dismiss]');
+        if (close) close.parentElement.remove();
+    });
+    document.querySelectorAll('[data-autohide]').forEach(function (toast) {
+        setTimeout(function () { toast.remove(); }, 5000);
+    });
+
+    initTable();
+
+    // Every list page: search, rows per page, export and column choice. The last column holds the actions.
+    function initTable() {
+        var $ = window.jQuery;
+        if (!$ || !$.fn.DataTable || !$('#file-datatable').length) return;
+
+        var text = JSON.parse(body.dataset.tableText || '{}');
+        var table = $('#file-datatable');
+        var exported = { columns: ':not(:last-child)' };
+        var item = function (type, label) { return { extend: type, text: label, exportOptions: exported }; };
+
+        // Keeps the theme from turning the "rows per page" list into a select2
+        $.fn.dataTable.ext.classes.sLengthSelect = 'form-select';
+        // The table gets its own scroll area, so menus above it are not clipped
+        table.parent('.table-responsive').removeClass('table-responsive');
+
+        table.DataTable({
+            dom: '<"vv-toolbar"f<"vv-toolbar__end"lB>><"table-responsive"t><"vv-tablefoot"ip>',
+            autoWidth: false,
+            order: [],
+            columnDefs: [{ targets: -1, orderable: false, searchable: false, className: 'vv-col-actions' }],
+            buttons: [
+                {
+                    extend: 'collection',
+                    text: '<i class="fa fa-download"></i> ' + text.export,
+                    buttons: [item('copy', text.copy), item('excel', 'Excel'), item('pdf', 'PDF')]
+                },
+                { extend: 'colvis', text: '<i class="fa fa-columns"></i> ' + text.columns }
+            ],
+            language: {
+                search: '',
+                searchPlaceholder: text.search,
+                lengthMenu: text.per_page + ' _MENU_',
+                info: text.info,
+                infoEmpty: text.info_empty,
+                infoFiltered: text.info_filtered,
+                zeroRecords: text.no_matches,
+                emptyTable: text.no_data,
+                paginate: { previous: '\u2039', next: '\u203a' }
+            }
+        });
+    }
 });

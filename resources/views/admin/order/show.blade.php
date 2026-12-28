@@ -1,486 +1,165 @@
 @extends('admin.layout')
 
 @section('content')
+@php
+    $locale = app()->getLocale() === 'ar' ? 'name_ar' : 'name_en';
+    $other = $locale === 'name_ar' ? 'name_en' : 'name_ar';
+    // A record named in only one language must not show as blank
+    $named = function ($model) use ($locale, $other) {
+        return optional($model)->$locale ?: optional($model)->$other;
+    };
+    $pending = $order->order_status === 'pending';
+    $itemsTotal = $order->details->sum(function ($detail) {
+        return (float) $detail->quantity * (float) $detail->price;
+    });
+    $total = (float) $order->total;
+    $afterCoupon = (float) $order->total_after_coupon;
+    $toPay = $afterCoupon > 0 ? $afterCoupon : $total;
+    $customer = $order->user;
+    $address = $order->address;
+@endphp
 
+<div class="vv-head">
+    <div>
+        <a href="{{ route('admin.order.index') }}" class="vv-back"><i class="fa fa-arrow-left"></i> {{ trans('main.orders') }}</a>
+        <div class="vv-title">
+            <h1>{{ trans('main.order') }} <span dir="ltr">{{ $order->order_code ?: '#' . $order->id }}</span></h1>
+            @include('admin.partials.order-status', ['status' => $order->order_status])
+        </div>
+        <p dir="ltr">{{ optional($order->created_at)->format('d M Y, h:i A') }}</p>
+    </div>
+    <div class="vv-actions">
+        <button type="button" class="btn btn-light" onclick="window.print()"><i class="fa fa-print"></i> {{ trans('main.print') }}</button>
+        @if($pending)
+            <form action="{{ route('admin.start_order', $order->id) }}" method="POST" data-confirm="{{ trans('main.start_order_confirm') }}">
+                @csrf
+                <button type="submit" class="btn btn-primary"><i class="fa fa-play"></i> {{ trans('main.start_order') }}</button>
+            </form>
+        @endif
+    </div>
+</div>
 
+<div class="vv-detail">
+    <div class="vv-card">
+        <h2>{{ trans('main.order_items') }} <span class="badge bg-primary-transparent">{{ $order->details->count() }}</span></h2>
 
-            {{-- PAGE HEADER --}}
-            <div class="page-header">
-                <div>
-                    <h1 class="page-title">Order Details</h1>
-                    <p class="text-muted mb-0">
-                        View customer information and order details.
-                    </p>
-                </div>
+        @if($pending)
+            <form action="{{ route('admin.order.updateQuantity', $order->id) }}" method="POST">
+                @csrf
+                @method('PUT')
+        @endif
 
-                <div class="ms-auto pageheader-btn">
-                    <ol class="breadcrumb">
-                        <li class="breadcrumb-item">
-                            <a href="{{ route('admin.order.index') }}">Orders</a>
-                        </li>
-                        <li class="breadcrumb-item active">Order Details</li>
-                    </ol>
-                </div>
-            </div>
-
-            
-
-            
-
-            
-
-            {{-- ORDER INFORMATION --}}
-            <div class="row mb-4">
-
-                <div class="col-xl-4 col-md-6 mb-3">
-                    <div class="card border-0 shadow-sm h-100">
-                        <div class="card-body">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <div>
-                                    <p class="text-muted mb-1">Order ID</p>
-                                    <h3 class="fw-bold mb-0">#{{ $order->id }}</h3>
-                                </div>
-                                <div class="avatar avatar-lg bg-primary-transparent rounded-circle">
-                                    <i class="fe fe-shopping-bag fs-24 text-primary"></i>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-xl-4 col-md-6 mb-3">
-                    <div class="card border-0 shadow-sm h-100">
-                        <div class="card-body">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <div>
-                                    <p class="text-muted mb-1">Order Status</p>
-                                    <h4 class="fw-bold mb-0">
-                                        {{ ucfirst($order->order_status) }}
-                                    </h4>
-                                </div>
-                                <div class="avatar avatar-lg bg-warning-transparent rounded-circle">
-                                    <i class="fe fe-clock fs-24 text-warning"></i>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-xl-4 col-md-6 mb-3">
-                    <div class="card border-0 shadow-sm h-100">
-                        <div class="card-body">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <div>
-                                    <p class="text-muted mb-1">Order Date</p>
-                                    <h5 class="fw-bold mb-0">
-                                        {{ $order->created_at->format('Y-m-d') }}
-                                    </h5>
-                                    <small class="text-muted">
-                                        {{ $order->created_at->format('h:i A') }}
-                                    </small>
-                                </div>
-                                <div class="avatar avatar-lg bg-info-transparent rounded-circle">
-                                    <i class="fe fe-calendar fs-24 text-info"></i>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-
-            {{-- CUSTOMER AND ADDRESS --}}
-            <div class="row mb-4">
-
-                {{-- CUSTOMER INFORMATION --}}
-                <div class="col-xl-6 col-md-12 mb-3">
-                    <div class="card border-0 shadow-sm h-100">
-
-                        <div class="card-header bg-transparent">
-                            <h4 class="card-title mb-0">
-                                <i class="fe fe-user text-primary me-2"></i>
-                                Customer Information
-                            </h4>
-                        </div>
-
-                        <div class="card-body">
-
-                            @if($order->user)
-
-                                <div class="d-flex align-items-center mb-4">
-                                    <div class="avatar avatar-xl bg-primary-transparent rounded-circle me-3">
-                                        <i class="fe fe-user fs-30 text-primary"></i>
-                                    </div>
-
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>{{ trans('main.product') }}</th>
+                        <th>{{ trans('main.supplier') }}</th>
+                        <th>{{ trans('main.unit_price') }}</th>
+                        <th>{{ trans('main.quantity') }}</th>
+                        <th class="text-end">{{ trans('main.line_total') }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($order->details as $detail)
+                        @php
+                            $product = $detail->product;
+                            $image = $product ? ($product->clean_image_link_1 ?: ($product->images_urls[0] ?? null)) : null;
+                        @endphp
+                        <tr>
+                            <td style="width:auto">
+                                <div class="vv-product">
+                                    <img src="{{ $image ?: asset('admin/vv/logo-mark.png') }}" class="vv-thumb" alt="">
                                     <div>
-                                        <h4 class="fw-bold mb-1">
-                                            {{ $order->user->name ?? '' }}
-                                            {{ $order->user->last_name ?? '' }}
-                                        </h4>
-
-                                        <span class="text-muted">
-                                            Customer #{{ $order->user->id }}
-                                        </span>
+                                        <b>{{ $named($product) ?: '-' }}</b>
+                                        <small>{{ $named($detail->category) }}</small>
+                                        @if($detail->slider_id)
+                                            <span class="status-badge neutral-status">{{ trans('main.offer') }}: {{ $named($detail->slider) ?: '#' . $detail->slider_id }}</span>
+                                        @endif
                                     </div>
                                 </div>
+                            </td>
+                            <td>
+                                <div class="mb-1">{{ $detail->supplier->name ?? '-' }}</div>
+                                @include('admin.partials.order-status', ['status' => $detail->transefer])
+                            </td>
+                            <td dir="ltr">{{ number_format((float) $detail->price, 2) }}</td>
+                            <td>
+                                @if($pending)
+                                    <input type="number" name="quantities[{{ $detail->id }}]" value="{{ old('quantities.' . $detail->id, $detail->quantity) }}" min="1" required class="form-control vv-qty" aria-label="{{ trans('main.quantity') }}">
+                                @else
+                                    <b>&times; {{ $detail->quantity }}</b>
+                                @endif
+                            </td>
+                            <td class="text-end fw-bold" dir="ltr">{{ number_format((float) $detail->quantity * (float) $detail->price, 2) }}</td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="5" class="vv-empty">{{ trans('main.no_items') }}</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
 
-                                <div class="border-top pt-3">
+        <dl class="vv-totals">
+            <div><dt>{{ trans('main.items_total') }}</dt><dd dir="ltr">{{ number_format($itemsTotal, 2) }}</dd></div>
+            @if($total - $toPay > 0.005)
+                <div><dt>{{ trans('main.coupon_discount') }}</dt><dd dir="ltr">−{{ number_format($total - $toPay, 2) }}</dd></div>
+            @endif
+            <div><dt>{{ trans('main.total_to_pay') }}</dt><dd dir="ltr">{{ number_format($toPay, 2) }}</dd></div>
+        </dl>
 
-                                    <div class="d-flex justify-content-between py-2">
-                                        <span class="text-muted">
-                                            <i class="fe fe-mail me-2"></i>
-                                            Email
-                                        </span>
-                                        <span class="fw-semibold">
-                                            {{ $order->user->email ?? '-' }}
-                                        </span>
-                                    </div>
-
-                                    <div class="d-flex justify-content-between py-2">
-                                        <span class="text-muted">
-                                            <i class="fe fe-phone me-2"></i>
-                                            Phone
-                                        </span>
-                                        <span class="fw-semibold">
-                                            {{ $order->user->phone ?? '-' }}
-                                        </span>
-                                    </div>
-
-                                    <div class="d-flex justify-content-between py-2">
-                                        <span class="text-muted">
-                                            <i class="fe fe-calendar me-2"></i>
-                                            Registered At
-                                        </span>
-                                        <span class="fw-semibold">
-                                            {{ $order->user->created_at ? $order->user->created_at->format('Y-m-d') : '-' }}
-                                        </span>
-                                    </div>
-
-                                </div>
-
-                            @else
-
-                                <div class="text-center py-4 text-muted">
-                                    Customer information not available.
-                                </div>
-
-                            @endif
-
-                        </div>
-                    </div>
+        @if($pending)
+                <div class="vv-actions justify-content-end mt-3">
+                    <button type="submit" class="btn btn-outline-primary"><i class="fa fa-save"></i> {{ trans('main.save_quantities') }}</button>
                 </div>
+            </form>
+        @else
+            <small class="text-muted d-block mt-3"><i class="fa fa-info-circle"></i> {{ trans('main.only_pending_editable') }}</small>
+        @endif
+    </div>
 
-                {{-- DELIVERY ADDRESS --}}
-                <div class="col-xl-6 col-md-12 mb-3">
-                    <div class="card border-0 shadow-sm h-100">
-
-                        <div class="card-header bg-transparent">
-                            <h4 class="card-title mb-0">
-                                <i class="fe fe-map-pin text-danger me-2"></i>
-                                Delivery Address
-                            </h4>
-                        </div>
-
-                        <div class="card-body">
-
-                            @if($order->address)
-
-                                <div class="d-flex align-items-center mb-3">
-                                    <div class="avatar avatar-lg bg-danger-transparent rounded-circle me-3">
-                                        <i class="fe fe-map-pin fs-24 text-danger"></i>
-                                    </div>
-
-                                    <div>
-                                        <h5 class="fw-bold mb-1">
-                                            {{ $order->address->governorate_name ?? '-' }}
-                                        </h5>
-                                        <span class="text-muted">
-                                            {{ $order->address->city_name ?? '-' }}
-                                        </span>
-                                    </div>
-                                </div>
-
-                                <div class="border-top pt-3">
-
-                                    <div class="mb-3">
-                                        <small class="text-muted d-block mb-1">Full Address</small>
-                                        <span class="fw-semibold">
-                                            {{ $order->address->address ?? '-' }}
-                                        </span>
-                                    </div>
-
-                                    <div class="row">
-
-                                        <div class="col-6 mb-3">
-                                            <small class="text-muted d-block mb-1">Building No.</small>
-                                            <strong>{{ $order->address->building_no ?? '-' }}</strong>
-                                        </div>
-
-                                        <div class="col-6 mb-3">
-                                            <small class="text-muted d-block mb-1">Floor No.</small>
-                                            <strong>{{ $order->address->floor_no ?? '-' }}</strong>
-                                        </div>
-
-                                        <div class="col-6">
-                                            <small class="text-muted d-block mb-1">Flat No.</small>
-                                            <strong>{{ $order->address->flat_no ?? '-' }}</strong>
-                                        </div>
-
-                                    </div>
-
-                                </div>
-
-                            @else
-
-                                <div class="text-center py-4 text-muted">
-                                    Delivery address not available.
-                                </div>
-
-                            @endif
-
-                        </div>
-                    </div>
+    <aside>
+        <div class="vv-card">
+            <h2>{{ trans('main.customer') }}</h2>
+            @if($customer)
+                <div class="vv-person mb-2">
+                    <span class="vv-avatar">{{ mb_strtoupper(mb_substr($customer->name, 0, 1)) }}</span>
+                    <div><b>{{ $customer->name }} {{ $customer->last_name }}</b><small>#{{ $customer->id }}</small></div>
                 </div>
+                <dl class="vv-facts">
+                    <div><dt>{{ trans('main.phone') }}</dt><dd dir="ltr">@if($customer->phone)<a href="tel:{{ $customer->phone }}">{{ $customer->phone }}</a>@else - @endif</dd></div>
+                    <div><dt>{{ trans('main.email') }}</dt><dd>{{ $customer->email ?: '-' }}</dd></div>
+                </dl>
+            @else
+                <p class="text-muted mb-0">{{ trans('main.unknown_user') }}</p>
+            @endif
+        </div>
 
-            </div>
-
-            {{-- PAYMENT INFORMATION --}}
-            <div class="card border-0 shadow-sm mb-4">
-
-                <div class="card-header bg-transparent">
-                    <h4 class="card-title mb-0">
-                        <i class="fe fe-credit-card text-success me-2"></i>
-                        Payment Information
-                    </h4>
-                </div>
-
-                <div class="card-body">
-
-                    <div class="row">
-
-                        <div class="col-md-4 mb-3">
-                            <small class="text-muted d-block mb-1">Payment Method</small>
-
-                            @if($order->status == 1)
-                                <span class="badge bg-primary-transparent text-primary p-2">
-                                    Visa
-                                </span>
-                            @else
-                                <span class="badge bg-success-transparent text-success p-2">
-                                    Cash
-                                </span>
-                            @endif
-                        </div>
-
-                        <div class="col-md-4 mb-3">
-                            <small class="text-muted d-block mb-1">Coupon Code</small>
-                            <strong>
-                                {{ $order->coupon->code ?? 'No Coupon' }}
-                            </strong>
-                        </div>
-
-                        <div class="col-md-4 mb-3">
-                            <small class="text-muted d-block mb-1">Total Products</small>
-                            <strong>{{ $order->details->count() }}</strong>
-                        </div>
-
-                    </div>
-
-                </div>
-            </div>
-
-            {{-- PRODUCTS TABLE --}}
-            <div class="card border-0 shadow-sm mb-4">
-
-                <div class="card-header bg-transparent">
-                    <div>
-                        <h4 class="card-title mb-1">
-                            <i class="fe fe-package text-primary me-2"></i>
-                            Order Products
-                        </h4>
-                        <small class="text-muted">
-                            All products included in this order.
-                        </small>
-                    </div>
-                </div>
-
-                <div class="card-body">
-
-                    @if($order->order_status === 'pending')
-                        <form action="{{ route('admin.order.updateQuantity', $order->id) }}"
-                              method="POST">
-                            @csrf
-                            @method('PUT')
+        <div class="vv-card">
+            <h2>{{ trans('main.delivery_address') }}</h2>
+            @if($address)
+                <p class="fw-bold mb-1">{{ collect([$named($address->governorate), $named($address->city)])->filter()->implode(' · ') }}</p>
+                <p class="mb-2">{{ $address->address }}</p>
+                <dl class="vv-facts">
+                    <div><dt>{{ trans('main.building') }}</dt><dd>{{ $address->building_no ?: '-' }}</dd></div>
+                    <div><dt>{{ trans('main.floor') }}</dt><dd>{{ $address->floor_no ?: '-' }}</dd></div>
+                    <div><dt>{{ trans('main.flat') }}</dt><dd>{{ $address->flat_no ?: '-' }}</dd></div>
+                    @if($address->phone)
+                        <div><dt>{{ trans('main.phone') }}</dt><dd dir="ltr">{{ $address->phone }}</dd></div>
                     @endif
+                </dl>
+            @else
+                <p class="text-muted mb-0">{{ trans('main.no_address') }}</p>
+            @endif
+        </div>
 
-                    <div class="table-responsive">
-
-                        <table class="table table-bordered text-nowrap key-buttons border-bottom w-100">
-
-                            <thead>
-                                <tr>
-                                    <th>#</th>
-                                    <th>{{ trans('main.product') }}</th>
-                                    <th>{{ trans('main.transefer') }}</th>
-                                    <th>{{ trans('main.quantity') }}</th>
-                                    <th>{{ trans('main.price') }}</th>
-                                    <th>{{ trans('main.category') }}</th>
-                                    <th>{{ trans('main.supplier') }}</th>
-                                    <th>Subtotal</th>
-                                </tr>
-                            </thead>
-
-                            <tbody>
-
-                                @forelse($order->details as $key => $detail)
-
-                                    <tr>
-
-                                        <td>{{ $key + 1 }}</td>
-
-                                        <td class="fw-semibold">
-                                            @if(app()->isLocale('ar'))
-                                                {{ $detail->product->name_ar ?? '-' }}
-                                            @else
-                                                {{ $detail->product->name_en ?? '-' }}
-                                            @endif
-                                            @if($detail->slider_id)
-                                                <span class="badge bg-primary-transparent d-block mt-1">{{ trans('main.offer') }}: {{ (app()->isLocale('ar') ? optional($detail->slider)->name_ar : optional($detail->slider)->name_en) ?: '#' . $detail->slider_id }}</span>
-                                            @endif
-                                        </td>
-
-                                        <td>{{ $detail->transefer ?? '-' }}</td>
-
-                                        {{-- QUANTITY --}}
-                                        <td>
-                                            @if($order->order_status === 'pending')
-
-                                                <input type="number"
-                                                       name="quantities[{{ $detail->id }}]"
-                                                       value="{{ old('quantities.' . $detail->id, $detail->quantity) }}"
-                                                       min="1"
-                                                       required
-                                                       class="form-control text-center"
-                                                       style="width: 100px;">
-
-                                            @else
-
-                                                <span class="badge bg-info-transparent text-info p-2">
-                                                    {{ $detail->quantity }}
-                                                </span>
-
-                                            @endif
-                                        </td>
-
-                                        <td>
-                                            {{ number_format((float)$detail->price, 2) }}
-                                        </td>
-
-                                        <td>
-                                            @if(app()->isLocale('ar'))
-                                                {{ $detail->category->name_ar ?? '-' }}
-                                            @else
-                                                {{ $detail->category->name_en ?? '-' }}
-                                            @endif
-                                        </td>
-
-                                        <td>
-                                            {{ $detail->supplier->name ?? '-' }}
-                                        </td>
-
-                                        <td class="fw-bold">
-                                            {{ number_format((float)$detail->quantity * (float)$detail->price, 2) }}
-                                        </td>
-
-                                    </tr>
-
-                                @empty
-
-                                    <tr>
-                                        <td colspan="8" class="text-center py-4 text-muted">
-                                            No products found in this order.
-                                        </td>
-                                    </tr>
-
-                                @endforelse
-
-                            </tbody>
-
-                        </table>
-
-                    </div>
-
-                    {{-- SAVE QUANTITIES BUTTON --}}
-                    @if($order->order_status === 'pending')
-
-                        <div class="d-flex justify-content-end mt-3">
-                            <button type="submit" class="btn btn-primary">
-                                <i class="fe fe-save me-2"></i>
-                                Save Quantities
-                            </button>
-                        </div>
-
-                        </form>
-
-                    @endif
-
-                    @if($order->order_status !== 'pending')
-                        <div class="alert alert-info mt-3 mb-0">
-                            <i class="fe fe-info me-2"></i>
-                            Quantities can only be edited while the order is pending.
-                        </div>
-                    @endif
-
-                </div>
-
-            </div>
-
-            {{-- ORDER SUMMARY --}}
-            <div class="row justify-content-end mb-4">
-
-                <div class="col-xl-4 col-lg-5 col-md-6">
-
-                    <div class="card border-0 shadow-sm">
-
-                        <div class="card-header bg-transparent">
-                            <h4 class="card-title mb-0">Order Summary</h4>
-                        </div>
-
-                        <div class="card-body">
-
-                            <div class="d-flex justify-content-between mb-3">
-                                <span class="text-muted">Products Total</span>
-                                <strong>
-                                    {{ number_format($order->details->sum(function($detail) {
-                                        return (float)$detail->quantity * (float)$detail->price;
-                                    }), 2) }}
-                                </strong>
-                            </div>
-
-                            <div class="border-top pt-3 d-flex justify-content-between">
-                                <h5 class="fw-bold">Order Total</h5>
-                                <h4 class="fw-bold text-success">
-                                    {{ number_format((float)$order->total, 2) }}
-                                </h4>
-                            </div>
-
-                        </div>
-                    </div>
-
-                </div>
-
-            </div>
-
-            {{-- BACK BUTTON --}}
-            <div class="mb-4">
-                <a href="{{ route('admin.order.index') }}" class="btn btn-secondary">
-                    <i class="fe fe-arrow-left me-2"></i>
-                    Back to Orders
-                </a>
-            </div>
-
-
+        <div class="vv-card">
+            <h2>{{ trans('main.payment') }}</h2>
+            <dl class="vv-facts">
+                <div><dt>{{ trans('main.payment_method') }}</dt><dd>{{ $order->status == 1 ? trans('main.visa') : trans('main.cash') }}</dd></div>
+                <div><dt>{{ trans('main.coupon') }}</dt><dd>{{ $order->coupon->code ?? '-' }}</dd></div>
+            </dl>
+        </div>
+    </aside>
+</div>
 @endsection
-
-@push('scripts')
-@endpush
