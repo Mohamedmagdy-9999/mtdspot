@@ -23,7 +23,9 @@
 <div class="vv-detail">
     <div class="vv-card">
         <h2>{{ trans('main.cart_products') }} <span class="badge bg-primary-transparent">{{ $cart->items->count() }}</span></h2>
-        @php($canEdit = auth()->guard('admin')->user()->canRoute('admin.abandoned-carts.update'))
+        @php
+            $canEdit = auth()->guard('admin')->user()->canRoute('admin.abandoned-carts.update');
+        @endphp
         <form action="{{ route('admin.abandoned-carts.update', $cart->id) }}" method="POST">
             @csrf
             @method('PUT')
