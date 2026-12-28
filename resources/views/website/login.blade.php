@@ -1,100 +1,49 @@
 @extends('website.layout')
 
+@section('title', 'Log in')
+
 @section('content')
-
 <main>
-
-    {{-- Page Header --}}
     <div class="page-header">
         <div class="container">
-            <h1 class="page-header__title">Login</h1>
-            <nav class="page-header__breadcrumb" aria-label="Breadcrumb">
-                <a href="{{ route('home') }}" class="page-header__breadcrumb-link">Home</a>
-                <span class="page-header__breadcrumb-separator">/</span>
-                <span>Login</span>
+            <h1>Welcome back</h1>
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+                <a href="{{ route('home') }}">Home</a><span>/</span><span>Log in</span>
             </nav>
         </div>
     </div>
 
     <div class="container">
-        <div class="auth-form" id="login-form">
-
-            <h2 class="auth-form__title">Welcome Back</h2>
-
-            {{-- Validation Errors --}}
-            @if ($errors->any())
+        <div class="auth">
+            @if($errors->any())
                 <div class="alert alert--danger">
-                    <ul>
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
+                    @foreach($errors->all() as $error)<div>{{ $error }}</div>@endforeach
                 </div>
             @endif
-
-            {{-- Session Messages --}}
-            @if (session('error'))
-                <div class="alert alert--danger">
-                    {{ session('error') }}
-                </div>
+            @if(session('error'))
+                <div class="alert alert--danger">{{ session('error') }}</div>
+            @endif
+            @if(session('message'))
+                <div class="alert">{{ session('message') }}</div>
             @endif
 
-            @if (session('message'))
-                <div class="alert alert--success">
-                    {{ session('message') }}
-                </div>
-            @endif
-
-            <form class="form" action="{{ route('postLogin') }}" method="POST">
+            <form action="{{ route('postLogin') }}" method="POST">
                 @csrf
-
-                {{-- Email --}}
                 <div class="form__group">
-                    <label class="form__label">Email Address *</label>
-                    <input
-                        type="email"
-                        name="email"
-                        value="{{ old('email') }}"
-                        placeholder="your.email@example.com"
-                        class="form__input @error('email') is-invalid @enderror"
-                    >
-                    @error('email')
-                        <span class="form__error">{{ $message }}</span>
-                    @enderror
+                    <label class="form__label" for="email">Email address</label>
+                    <input type="email" id="email" name="email" value="{{ old('email') }}" autocomplete="email" required class="form__input @error('email') is-invalid @enderror">
                 </div>
-
-                {{-- Password --}}
                 <div class="form__group">
-                    <label class="form__label">Password *</label>
-                    <input
-                        type="password"
-                        name="password"
-                        placeholder="Enter your password"
-                        class="form__input @error('password') is-invalid @enderror"
-                    >
-                    @error('password')
-                        <span class="form__error">{{ $message }}</span>
-                    @enderror
+                    <label class="form__label" for="password">Password</label>
+                    <div class="password">
+                        <input type="password" id="password" name="password" autocomplete="current-password" required class="form__input @error('password') is-invalid @enderror">
+                        <button type="button" class="password__toggle" data-toggle-password aria-label="Show password"><i class="far fa-eye"></i></button>
+                    </div>
                 </div>
-
-                {{-- Submit --}}
-                <button type="submit" class="btn btn--primary btn--lg" style="width: 100%; margin-top: 1rem;">
-                    Login
-                </button>
-
-                {{-- Register Link --}}
-                <p style="margin-top: 1rem; text-align: center; font-size: 0.9rem;">
-                    Don’t have an account?
-                    <a href="{{ route('register') }}"
-                       style="color: var(--primary-color); font-weight: 600; margin-left: 5px;">
-                        Sign up
-                    </a>
-                </p>
-
+                <button type="submit" class="btn btn--primary btn--block">Log in</button>
+                <p class="auth__foot">New to Vibe Vamp? <a href="{{ route('register') }}">Create an account</a></p>
             </form>
         </div>
     </div>
-
 </main>
-
 @endsection

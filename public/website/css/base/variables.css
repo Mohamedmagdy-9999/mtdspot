@@ -1,26 +1,25 @@
-/* ============================================
-   CSS Variables / Design Tokens
-   ============================================ */
-
+/* Design tokens, taken from the Vibe Vamp logo */
 :root {
-    --primary-color: #ffb703;
-    --primary-dark: #fb8500;
-    --secondary-color: #8ecae6;
-    --danger-color: #ef4444;
-    --warning-color: #f59e0b;
-    --accent-orange: #ffb703;
-    --accent-green: #10b981;
-    --text-primary: #ffffff;
-    --text-secondary: #e2e8f0;
-    --text-light: #cbd5e1;
-    --text-dark-blue: #f8fafc;
-    --bg-primary: #1a2130;
-    --bg-secondary: #242d40;
-    --bg-tertiary: #181d2b;
-    --bg-dark: #0f172a;
-    --border-color: #334155;
-    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
-    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
-    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.4);
-    --transition: all 0.3s ease;
+    --pink: #e1095c;
+    --pink-dark: #b80649;
+    --wine: #3b0d24;
+    --blush: #fff3f6;
+    --blush-deep: #fbe3ea;
+    --white: #ffffff;
+    --text: #2b1620;
+    --muted: #75606a;
+    --border: #f0dfe5;
+    --success: #1d7a4f;
+    --danger: #c0262d;
+    --star: #d89a2b;
+
+    --font-title: 'Cormorant Garamond', Georgia, serif;
+    --font-body: 'Montserrat', 'Segoe UI', Arial, sans-serif;
+
+    --radius: 16px;
+    --radius-sm: 10px;
+    --pill: 999px;
+    --shadow: 0 6px 24px rgba(59, 13, 36, .07);
+    --shadow-lg: 0 18px 48px rgba(59, 13, 36, .16);
+    --ease: .25s ease;
 }

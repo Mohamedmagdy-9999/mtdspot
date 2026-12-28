@@ -1,159 +1,93 @@
 @extends('website.layout')
+
 @section('content')
-    <main>
-        <div class="container">
-            <!-- Hero Slider -->
-            <section class="slider">
-                <div class="slider__container">
+<main>
+    <div class="container">
+        @if($sliders->count())
+            <section class="hero" data-slider aria-label="Highlights">
+                <div class="hero__track">
                     @foreach($sliders as $slider)
-                    <div class="slider__slide">
-                        
-                        <div class="slider__image-wrapper">
-                            <img src="{{$slider->image_url}}" alt="Modern Furniture" class="slider__image">
+                        <div class="hero__slide">
+                            <img src="{{ $slider->image_url }}" alt="{{ $slider->name_en ?? 'Vibe Vamp' }}">
+                            @if($slider->name_en)
+                                <div class="hero__caption">
+                                    <h2>{{ $slider->name_en }}</h2>
+                                    @if($slider->desc_en)
+                                        <p>{{ \Illuminate\Support\Str::limit($slider->desc_en, 120) }}</p>
+                                    @endif
+                                    <a href="#new-arrivals" class="btn btn--light">Shop now</a>
+                                </div>
+                            @endif
                         </div>
-                    </div>
-                    
                     @endforeach
                 </div>
-                <button class="slider__nav slider__nav--prev" aria-label="Previous slide"><i class="fas fa-chevron-left"></i></button>
-                <button class="slider__nav slider__nav--next" aria-label="Next slide"><i class="fas fa-chevron-right"></i></button>
-                <!-- <div class="slider__indicators">
-                    <button class="slider__indicator slider__indicator--active" aria-label="Slide 1"></button>
-                    <button class="slider__indicator" aria-label="Slide 2"></button>
-                </div> -->
+                @if($sliders->count() > 1)
+                    <button type="button" class="icon-btn hero__nav hero__nav--prev" aria-label="Previous slide"><i class="fas fa-chevron-left"></i></button>
+                    <button type="button" class="icon-btn hero__nav hero__nav--next" aria-label="Next slide"><i class="fas fa-chevron-right"></i></button>
+                    <div class="hero__dots">
+                        @foreach($sliders as $slider)
+                            <button type="button" class="hero__dot {{ $loop->first ? 'is-active' : '' }}" aria-label="Slide {{ $loop->iteration }}"></button>
+                        @endforeach
+                    </div>
+                @endif
             </section>
+        @else
+            <section class="hero hero--brand">
+                <span class="section__eyebrow">Vibe Vamp Beauty</span>
+                <h1>Beauty that matches your vibe</h1>
+                <a href="#new-arrivals" class="btn btn--primary">Shop new arrivals</a>
+            </section>
+        @endif
 
-        <div class="container" style="padding-top: 4rem;">
-            <!-- Category Section -->
+        @if($cats->count())
             <section class="section">
-                <h2 class="section__title animate-on-scroll" style="text-align: center;">Choose Your Category</h2>
-                <div class="grid grid--5">
+                <div class="section__head">
+                    <div>
+                        <span class="section__eyebrow">Explore</span>
+                        <h2>Shop by category</h2>
+                    </div>
+                </div>
+                <div class="category-row">
                     @foreach($cats as $cat)
-                        <a href="{{route('single_category',$cat->id)}}" style="text-decoration: none;">
-                        <div class="category-card animate-on-scroll" style="transition: transform 0.3s ease; text-align: center;">
-                            <div class="category-card__image" style="width: 120px; height: 120px; margin: 0 auto 1.5rem; border-radius: 50%; overflow: hidden; background: #f0f0f0; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+                        <a href="{{ route('single_category', $cat->id) }}" class="category">
+                            <span class="category__media">
                                 @if($cat->image_url)
-                                    <img src="{{ $cat->image_url }}" alt="{{$cat->name_en}}" style="width: 100%; height: 100%; object-fit: cover;">
+                                    <img src="{{ $cat->image_url }}" alt="" loading="lazy">
                                 @else
-                                    <div style="height: 100%; display: flex; align-items: center; justify-content: center;">
-                                        <i class="fas fa-couch" style="font-size: 2.5rem; color: #ccc;"></i>
-                                    </div>
+                                    <i class="fas fa-spa"></i>
                                 @endif
-                            </div>
-                            <h3 class="category-card__title" style="color: var(--text-primary); font-size: 1.1rem; font-weight: bold;">{{$cat->name_en}}</h3>
-                        </div>
+                            </span>
+                            <span class="category__name">{{ $cat->name_en }}</span>
                         </a>
                     @endforeach
-                   
                 </div>
             </section>
+        @endif
 
-            <!-- Best Selling Products Section -->
-            <section class="section" style="margin-top: 4rem;">
-                <div class="section__header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2.5rem;">
-                    <h2 class="section__title animate-on-scroll" style="margin-bottom: 0;">Best Selling Products</h2>
-                    <a href="#" style="color: var(--primary-color); font-weight: bold; text-decoration: none; font-size: 1rem; display: flex; align-items: center;">
-                        See More <i class="fas fa-arrow-right" style="margin-left: 8px;"></i>
-                    </a>
+        <section class="section" id="new-arrivals">
+            <div class="section__head">
+                <div>
+                    <span class="section__eyebrow">Just in</span>
+                    <h2>New arrivals</h2>
                 </div>
-                <div class="grid grid--4" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px;">
-                    @if(isset($best_products))
-                        @forelse($best_products as $product)
-                            <div class="product-card" style="background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; position: relative; transition: box-shadow 0.3s ease; display: flex; flex-direction: column; text-align: center;">
-                                <a href="{{route('single_product', $product->id)}}" style="display: block; text-decoration: none; color: inherit; height: 100%;">
-                                    <!-- Product Image -->
-                                    <div style="padding: 1.5rem; border-bottom: 1px solid var(--border-color); background: var(--bg-secondary);">
-                                        <img src="{{ $product->clean_image_link_1 }}" alt="{{ $product->name_en }}" style="width: 100%; height: 180px; object-fit: contain;">
-                                    </div>
-                                    
-                                    <!-- Product Details -->
-                                    <div style="padding: 1rem;">
-                                        <h3 style="color: var(--text-primary); font-size: 15px; margin-bottom: 6px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $product->name_en }}</h3>
-                                        
-                                        <!-- Stars -->
-                                        <div style="color: #fbb308; font-size: 13px; margin-bottom: 8px;">
-                                            <i class="fas fa-star"></i>
-                                            <i class="fas fa-star"></i>
-                                            <i class="fas fa-star"></i>
-                                            <i class="fas fa-star"></i>
-                                            <i class="far fa-star"></i>
-                                        </div>
-                                        
-                                        <!-- Price and Cart Icon -->
-                                        <div style="display: flex; justify-content: center; align-items: center; gap: 8px;">
-                                            <span style="font-weight: 700; font-size: 16px; color: var(--text-primary);">{{ number_format($product->price, 2) }} EGP</span>
-                                            <i class="fas fa-shopping-cart" style="color: var(--primary-color); font-size: 18px; cursor: pointer; padding: 5px;" onclick="event.preventDefault(); addToCartQuick({{ $product->id }});"></i>
-                                        </div>
-                                    </div>
-                                </a>
-                            </div>
-                        @empty
-                            <p style="color: var(--text-secondary);">No products available.</p>
-                        @endforelse
-                    @endif
-                </div>
-            </section>
+            </div>
+            <div class="grid grid--products">
+                @forelse($best_products as $product)
+                    @include('website.partials.product-card', ['product' => $product])
+                @empty
+                    <div class="empty">
+                        <i class="fas fa-spa"></i>
+                        <h3>New products are on the way</h3>
+                    </div>
+                @endforelse
+            </div>
+        </section>
 
-
-            <!-- Promotional Banners -->
-            {{-- <section class="section">
-                <div class="promo-banners-grid">
-                    <div class="promo-banner promo-banner--dark animate-on-scroll">
-                        <div class="promo-banner__content">
-                            <div class="promo-banner__badge">UP TO 20% OFF</div>
-                            <h3 class="promo-banner__title">Modern & Minimal</h3>
-                            <p class="promo-banner__description">Don't miss avail the saving opportunity</p>
-                            <a href="products.html" class="btn promo-banner__button promo-banner__button--green">Shop Now <i class="fas fa-arrow-right"></i></a>
-                        </div>
-                        <div class="promo-banner__image-wrapper">
-                            <img src="https://via.placeholder.com/400x300?text=Modern+Furniture" alt="Modern Furniture" class="promo-banner__image">
-                        </div>
-                    </div>
-                    <div class="promo-banner promo-banner--light animate-on-scroll">
-                        <div class="promo-banner__content">
-                            <div class="promo-banner__badge">UP TO 20% OFF</div>
-                            <h3 class="promo-banner__title">New Sofa Collections</h3>
-                            <p class="promo-banner__description">Discover our latest sofa collections</p>
-                            <a href="products.html" class="btn promo-banner__button promo-banner__button--orange">Shop Now <i class="fas fa-arrow-right"></i></a>
-                        </div>
-                        <div class="promo-banner__image-wrapper">
-                            <img src="https://via.placeholder.com/400x300?text=Sofa+Collection" alt="Sofa Collection" class="promo-banner__image">
-                        </div>
-                    </div>
-                    <div class="promo-banner promo-banner--light promo-banner--full animate-on-scroll">
-                        <div class="promo-banner__content">
-                            <div class="promo-banner__badge">UP TO 20% OFF</div>
-                            <h3 class="promo-banner__title">Save An Extra <span class="promo-banner__title-highlight">50%</span></h3>
-                            <p class="promo-banner__description">Limited time offer on selected items</p>
-                            <a href="products.html" class="btn promo-banner__button promo-banner__button--black">Shop Now <i class="fas fa-arrow-right"></i></a>
-                        </div>
-                        <div class="promo-banner__image-wrapper">
-                            <img src="https://via.placeholder.com/600x300?text=Special+Offer" alt="Special Offer" class="promo-banner__image">
-                        </div>
-                    </div>
-                </div>
-            </section> --}}
-        </div>
-    </main>
+        <section class="section perks">
+            <div><i class="fas fa-truck-fast"></i><strong>Delivery to your door</strong>Across Egypt’s governorates</div>
+            <div><i class="fas fa-money-bill-wave"></i><strong>Cash on delivery</strong>Pay when your order arrives</div>
+            <div><i class="far fa-heart"></i><strong>Your wishlist</strong>Save favourites for later</div>
+        </section>
+    </div>
+</main>
 @endsection
-@push('scripts')
-<script>
-function addToCartQuick(productId) {
-    fetch("{{ route('addtocart') }}",{
-        method:'POST',
-        headers:{
-            'Content-Type':'application/json',
-            'X-CSRF-TOKEN': '{{ csrf_token() }}'
-        },
-        body:JSON.stringify({product_id: productId, quantity: 1})
-    }).then(res=>res.json()).then(data=>{
-        if(data.status===200) {
-            alert('Item added to cart!');
-            // Optional: update cart badge here
-        } else {
-            alert('حدث خطأ');
-        }
-    }).catch(err => console.error(err));
-}
-</script>
-@endpush

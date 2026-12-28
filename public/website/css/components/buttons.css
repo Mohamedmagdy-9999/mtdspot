@@ -1,76 +1,14 @@
-/* ============================================
-   Button Components
-   ============================================ */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 46px; padding: .7rem 1.6rem; border: 1.5px solid transparent; border-radius: var(--pill); font-size: .85rem; font-weight: 600; text-align: center; transition: var(--ease); }
+.btn--primary { background: var(--pink); color: var(--white); }
+.btn--primary:hover { background: var(--pink-dark); color: var(--white); }
+.btn--outline { border-color: var(--wine); color: var(--wine); }
+.btn--outline:hover { background: var(--wine); color: var(--white); }
+.btn--light { background: var(--white); color: var(--wine); }
+.btn--light:hover { background: var(--blush-deep); }
+.btn--block { width: 100%; }
+.btn--sm { min-height: 38px; padding: .45rem 1rem; font-size: .78rem; }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
 
-.btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.75rem 1.5rem;
-    border-radius: 0.5rem;
-    font-weight: 500;
-    font-size: 1rem;
-    transition: var(--transition);
-    cursor: pointer;
-    border: none;
-}
-
-.btn--primary {
-    background-color: var(--primary-color);
-    color: white;
-    border-radius: 0.5rem;
-}
-
-.btn--primary:hover {
-    background-color: var(--primary-dark);
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-md);
-}
-
-.btn--secondary {
-    background-color: var(--secondary-color);
-    color: white;
-}
-
-.btn--secondary:hover {
-    background-color: #059669;
-    transform: translateY(-1px);
-    box-shadow: var(--shadow-md);
-}
-
-.btn--outline {
-    background-color: transparent;
-    border: 2px solid var(--primary-color);
-    color: var(--primary-color);
-}
-
-.btn--outline:hover {
-    background-color: var(--primary-color);
-    color: white;
-}
-
-.btn--danger {
-    background-color: var(--danger-color);
-    color: white;
-}
-
-.btn--danger:hover {
-    background-color: #dc2626;
-}
-
-.btn--icon {
-    padding: 0.5rem;
-    border-radius: 50%;
-    width: 2.5rem;
-    height: 2.5rem;
-}
-
-.btn--sm {
-    padding: 0.5rem 1rem;
-    font-size: 0.875rem;
-}
-
-.btn--lg {
-    padding: 1rem 2rem;
-    font-size: 1.125rem;
-}
+.icon-btn { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--white); box-shadow: var(--shadow); transition: var(--ease); }
+.icon-btn:hover { color: var(--pink); transform: scale(1.06); }
+.icon-btn.is-active { color: var(--pink); }

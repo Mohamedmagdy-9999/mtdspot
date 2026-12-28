@@ -1,25 +1,7 @@
-/* ============================================
-   Grid System
-   ============================================ */
+.grid { display: grid; gap: 1.5rem; }
+.grid--products { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
 
-.grid {
-    display: grid;
-    gap: 1.5rem;
-}
-
-.grid--2 {
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-}
-
-.grid--3 {
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-}
-
-.grid--4 {
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-}
-
-.grid--5 {
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 1.5rem;
+@media (max-width: 600px) {
+    .grid { gap: .75rem; }
+    .grid--products { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

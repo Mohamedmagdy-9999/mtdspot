@@ -1,27 +1,17 @@
-/* ============================================
-   Main Stylesheet - Imports
-   ============================================ */
+/* Vibe Vamp website styles. Bump ?v= when a file changes. */
+@import url('./base/variables.css?v=2');
+@import url('./base/reset.css?v=2');
 
-/* Base Styles */
-@import url('./base/variables.css?v=1');
-@import url('./base/reset.css?v=1');
+@import url('./layout/container.css?v=2');
+@import url('./layout/grid.css?v=2');
+@import url('./layout/header.css?v=2');
+@import url('./layout/footer.css?v=2');
 
-/* Layout */
-@import url('./layout/container.css?v=1');
-@import url('./layout/grid.css?v=1');
-@import url('./layout/header.css?v=1');
-@import url('./layout/footer.css?v=1');
+@import url('./components/buttons.css?v=2');
+@import url('./components/forms.css?v=2');
+@import url('./components/cards.css?v=2');
+@import url('./components/slider.css?v=2');
+@import url('./components/pages.css?v=2');
 
-/* Components */
-@import url('./components/buttons.css?v=1');
-@import url('./components/cards.css?v=1');
-@import url('./components/slider.css?v=1');
-@import url('./components/banners.css?v=1');
-@import url('./components/forms.css?v=1');
-@import url('./components/icons.css?v=1');
-@import url('./components/modal.css?v=1');
-
-/* Utilities */
-@import url('./utilities/animations.css?v=1');
-@import url('./utilities/responsive.css?v=1');
-@import url('./utilities/accessibility.css?v=1');
+@import url('./utilities/animations.css?v=2');
+@import url('./utilities/accessibility.css?v=2');

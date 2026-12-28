@@ -1,15 +1,5 @@
-/* ============================================
-   Accessibility Utilities
-   ============================================ */
-
-.sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border-width: 0;
-}
+:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip-link { position: absolute; left: 1rem; top: -4rem; z-index: 200; padding: .5rem 1rem; background: var(--wine); color: var(--white); border-radius: 8px; }
+.skip-link:focus { top: 1rem; }
+[hidden] { display: none !important; }
