@@ -19,7 +19,7 @@ class SliderController extends Controller
     public function index()
     {
         $sliders = Slider::withCount('products')->latest()->get();
-        $products = Product::latest()->get();
+        $products = Product::with('category')->latest()->get();
         $categories = Category::latest()->get();
 
         return view('admin.slider.index', compact('sliders', 'products', 'categories'));
@@ -36,7 +36,7 @@ class SliderController extends Controller
     public function edit($id)
     {
         $slider = Slider::with('products')->findOrFail($id);
-        $products = Product::latest()->get();
+        $products = Product::with('category')->latest()->get();
         $categories = Category::latest()->get();
 
         return view('admin.slider.edit', compact('slider', 'products', 'categories'));

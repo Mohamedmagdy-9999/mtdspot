@@ -1,7 +1,16 @@
 @extends('admin.layout')
 
 @section('content')
-    <div class="vv-head"><h1>{{ trans('main.slider') }}</h1></div>
+    @php($formOpen = $errors->any() || $sliders->isEmpty())
+    <div class="vv-head">
+        <div>
+            <h1>{{ trans('main.slider') }}</h1>
+            <p>{{ trans('main.offers_summary', ['total' => $sliders->count(), 'live' => $sliders->filter(function ($s) { return $s->is_active && !$s->isExpired(); })->count()]) }}</p>
+        </div>
+        <button type="button" class="btn btn-primary px-3" data-bs-toggle="collapse" data-bs-target="#offer-form" aria-expanded="{{ $formOpen ? 'true' : 'false' }}" aria-controls="offer-form">
+            <i class="fa fa-plus"></i> {{ trans('main.add_offer') }}
+        </button>
+    </div>
 
     @unless(App\Models\Slider::hasOfferColumns())
         <div class="alert alert-warning d-flex flex-wrap align-items-center justify-content-between gap-3">
@@ -13,24 +22,26 @@
         </div>
     @endunless
 
-    <div class="vv-card">
-        <form action="{{ route('admin.slider.store') }}" method="POST" enctype="multipart/form-data">
-            @csrf
-            @include('admin.slider._form', ['slider' => new App\Models\Slider()])
-            <div class="vv-actions justify-content-end mt-3">
-                <button type="submit" class="btn btn-primary px-4">{{ trans('main.save') }}</button>
-            </div>
-        </form>
+    <div class="collapse {{ $formOpen ? 'show' : '' }}" id="offer-form">
+        <div class="vv-card">
+            <form action="{{ route('admin.slider.store') }}" method="POST" enctype="multipart/form-data">
+                @csrf
+                @include('admin.slider._form', ['slider' => new App\Models\Slider()])
+                <div class="vv-savebar vv-savebar--card">
+                    <button type="button" class="btn btn-light" data-bs-toggle="collapse" data-bs-target="#offer-form">{{ trans('main.cancel') }}</button>
+                    <button type="submit" class="btn btn-primary px-4">{{ trans('main.save') }}</button>
+                </div>
+            </form>
+        </div>
     </div>
 
     <div class="vv-card">
         <div class="table-responsive">
-            <table id="file-datatable" class="table align-middle text-nowrap w-100">
+            <table id="file-datatable" class="table align-middle w-100">
                 <thead>
                     <tr>
                         <th>#</th>
-                        <th>{{ trans('main.image') }}</th>
-                        <th>{{ trans('main.english_name') }}</th>
+                        <th>{{ trans('main.offer') }}</th>
                         <th>{{ trans('main.products') }}</th>
                         <th>{{ trans('main.price') }}</th>
                         <th>{{ trans('main.expire_date') }}</th>
@@ -40,31 +51,34 @@
                 </thead>
                 <tbody>
                     @foreach($sliders as $slider)
+                        @php($name = (app()->getLocale() === 'ar' ? $slider->name_ar : $slider->name_en) ?: ($slider->name_en ?: $slider->name_ar))
                         <tr>
                             <td>{{ $loop->iteration }}</td>
                             <td>
-                                @if($slider->image_url)
-                                    <img src="{{ $slider->image_url }}" style="width:120px;height:56px;object-fit:cover;border-radius:10px" alt="">
-                                @else
-                                    -
-                                @endif
+                                <div class="vv-offer">
+                                    @if($slider->image_url)
+                                        <img src="{{ $slider->image_url }}" alt="">
+                                    @else
+                                        <span class="vv-offer__blank"><i class="fa fa-picture-o"></i></span>
+                                    @endif
+                                    <b>{{ $name ?: '-' }}</b>
+                                </div>
                             </td>
-                            <td>{{ $slider->name_en ?? '-' }}</td>
-                            <td>{{ $slider->products_count }}</td>
-                            <td>
+                            <td><span class="badge {{ $slider->products_count ? 'bg-primary-transparent' : 'bg-secondary' }}">{{ $slider->products_count }}</span></td>
+                            <td class="text-nowrap">
                                 {{ $slider->price ?? '-' }}
                                 @if($slider->discount)
                                     <del class="text-muted ms-1">{{ $slider->discount }}</del>
                                 @endif
                             </td>
-                            <td dir="ltr">{{ optional($slider->expire_date)->format('Y-m-d H:i') ?? trans('main.no_expiry') }}</td>
+                            <td class="text-nowrap" dir="ltr">{{ optional($slider->expire_date)->format('Y-m-d H:i') ?? trans('main.no_expiry') }}</td>
                             <td>
                                 @if($slider->isExpired())
-                                    <span class="badge bg-danger">{{ trans('main.expired') }}</span>
+                                    <span class="status-badge inactive-status">{{ trans('main.expired') }}</span>
                                 @elseif($slider->is_active)
-                                    <span class="badge bg-success">{{ trans('main.active') }}</span>
+                                    <span class="status-badge active-status">{{ trans('main.active') }}</span>
                                 @else
-                                    <span class="badge bg-secondary">{{ trans('main.stopped') }}</span>
+                                    <span class="status-badge inactive-status">{{ trans('main.stopped') }}</span>
                                 @endif
                             </td>
                             <td>
@@ -73,17 +87,15 @@
                                         <form action="{{ route('admin.slider.toggle', $slider->id) }}" method="POST">
                                             @csrf
                                             @method('PUT')
-                                            <button type="submit" class="btn btn-sm {{ $slider->is_active ? 'btn-warning' : 'btn-success' }}">
-                                                <i class="fa {{ $slider->is_active ? 'fa-pause' : 'fa-play' }}"></i>
-                                                {{ trans($slider->is_active ? 'main.stop_offer' : 'main.resume_offer') }}
-                                            </button>
+                                            @php($toggle = trans($slider->is_active ? 'main.stop_offer' : 'main.resume_offer'))
+                                            <button type="submit" class="vv-icon-btn" title="{{ $toggle }}" aria-label="{{ $toggle }}"><i class="fa {{ $slider->is_active ? 'fa-pause' : 'fa-play' }}"></i></button>
                                         </form>
                                     @endunless
-                                    <a href="{{ route('admin.slider.edit', $slider->id) }}" class="btn btn-sm btn-primary"><i class="fa fa-pencil"></i> {{ trans('main.edit') }}</a>
+                                    <a href="{{ route('admin.slider.edit', $slider->id) }}" class="vv-icon-btn" title="{{ trans('main.edit') }}" aria-label="{{ trans('main.edit') }}"><i class="fa fa-pencil"></i></a>
                                     <form action="{{ route('admin.slider.destroy', $slider->id) }}" method="POST">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-danger"><i class="fa fa-trash"></i> {{ trans('main.delete') }}</button>
+                                        <button type="submit" class="vv-icon-btn vv-icon-btn--danger" title="{{ trans('main.delete') }}" aria-label="{{ trans('main.delete') }}"><i class="fa fa-trash"></i></button>
                                     </form>
                                 </div>
                             </td>

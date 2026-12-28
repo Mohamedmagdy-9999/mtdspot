@@ -51,7 +51,7 @@
     <link href="{{ asset('admin/assets/plugins/datatable/css/dataTables.bootstrap5.css') }}" rel="stylesheet">
     <link href="{{ asset('admin/assets/plugins/datatable/css/buttons.bootstrap5.min.css') }}" rel="stylesheet">
     <link href="{{ asset('admin/assets/plugins/datatable/responsive.bootstrap5.min.css') }}" rel="stylesheet">
-    <link href="{{ asset('admin/vv/admin.css') }}?v=2" rel="stylesheet">
+    <link href="{{ asset('admin/vv/admin.css') }}?v=4" rel="stylesheet">
     @livewireStyles
     @stack('styles')
 
@@ -59,6 +59,8 @@
     <script>
         // Apply the saved theme before the page is drawn
         try { document.documentElement.setAttribute('data-theme', localStorage.getItem('vibe-vamp-theme') || 'light'); } catch (e) {}
+        // Keep the side menu closed if it was left closed
+        try { if (localStorage.getItem('vibe-vamp-menu') === 'closed') document.documentElement.classList.add('vv-collapsed'); } catch (e) {}
     </script>
 </head>
 <body class="app" data-confirm="{{ trans('main.confirm_delete') }}">
@@ -83,7 +85,7 @@
     <div class="vv-overlay" id="vvOverlay"></div>
 
     <header class="vv-header">
-        <button type="button" class="vv-icon-btn vv-menu-toggle" id="vvSidebarToggle" aria-label="Menu"><i class="fa fa-bars"></i></button>
+        <button type="button" class="vv-icon-btn" id="vvSidebarToggle" aria-label="Menu"><i class="fa fa-bars"></i></button>
         <div class="vv-header-end">
             <a href="{{ url('/') }}" target="_blank" class="vv-icon-btn" title="{{ trans('main.view_website') }}"><i class="fa fa-external-link"></i></a>
             <button type="button" class="vv-icon-btn" id="vvThemeToggle" aria-label="Theme"><i class="fa fa-adjust"></i></button>
@@ -137,7 +139,7 @@
     <script src="{{ asset('admin/assets/plugins/datatable/js/buttons.print.min.js') }}"></script>
     <script src="{{ asset('admin/assets/plugins/datatable/js/buttons.colVis.min.js') }}"></script>
     <script src="{{ asset('admin/assets/js/table-data.js') }}"></script>
-    <script src="{{ asset('admin/vv/admin.js') }}?v=1"></script>
+    <script src="{{ asset('admin/vv/admin.js') }}?v=2"></script>
     @livewireScripts
     @stack('scripts')
 </body>

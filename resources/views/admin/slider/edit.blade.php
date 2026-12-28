@@ -8,7 +8,7 @@
             @csrf
             @method('PUT')
             @include('admin.slider._form')
-            <div class="vv-actions justify-content-end mt-3">
+            <div class="vv-savebar vv-savebar--card">
                 <a href="{{ route('admin.slider.index') }}" class="btn btn-light">{{ trans('main.back') }}</a>
                 <button type="submit" class="btn btn-primary px-4">{{ trans('main.update') }}</button>
             </div>

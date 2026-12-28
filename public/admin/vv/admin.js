@@ -8,8 +8,28 @@ document.addEventListener('DOMContentLoaded', function () {
         if (element) element.addEventListener('click', handler);
     }
 
-    on('vvSidebarToggle', function () { body.classList.toggle('vv-open'); });
-    on('vvOverlay', function () { body.classList.remove('vv-open'); });
+    var wide = window.matchMedia('(min-width: 992px)');
+    var toggle = document.getElementById('vvSidebarToggle');
+
+    function syncToggle() {
+        var open = wide.matches ? !root.classList.contains('vv-collapsed') : body.classList.contains('vv-open');
+        if (toggle) toggle.setAttribute('aria-expanded', open);
+    }
+
+    on('vvSidebarToggle', function () {
+        if (wide.matches) {
+            var closed = root.classList.toggle('vv-collapsed');
+            try { localStorage.setItem('vibe-vamp-menu', closed ? 'closed' : 'open'); } catch (e) {}
+            // Lets tables recalculate their columns for the new width
+            setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 300);
+        } else {
+            body.classList.toggle('vv-open');
+        }
+        syncToggle();
+    });
+    wide.addEventListener('change', syncToggle);
+    syncToggle();
+    on('vvOverlay', function () { body.classList.remove('vv-open'); syncToggle(); });
     on('vvThemeToggle', function () {
         var theme = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
         root.setAttribute('data-theme', theme);
