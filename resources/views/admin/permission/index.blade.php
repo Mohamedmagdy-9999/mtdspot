@@ -15,10 +15,14 @@
             <form action="{{ route('admin.permission.update', $position->id) }}" method="POST" class="vv-card">
                 @csrf
                 @method('PUT')
-                @php($granted = App\Models\Admin::normalizePermissions((array) $position->permissions))
+                @php
+                    $granted = App\Models\Admin::normalizePermissions((array) $position->permissions);
+                    $me = auth()->guard('admin')->user();
+                    $changeable = $me->canRoute('admin.permission.update') && $me->canChangePosition($position);
+                @endphp
                 <div class="vv-perm__head">
                     <h2>{{ $position->localName() }} <small>({{ $position->members_count }} {{ trans('main.team_members') }})</small></h2>
-                    <label class="vv-perm__all"><input type="checkbox" data-check-all> {{ trans('main.select_all') }}</label>
+                    <label class="vv-perm__all"><input type="checkbox" data-check-all {{ $changeable ? '' : 'disabled' }}> {{ trans('main.select_all') }}</label>
                 </div>
                 <div class="table-responsive">
                     <table class="table vv-perm">
@@ -38,21 +42,23 @@
                                     @foreach($actions as $action)
                                         <td>
                                             @if(isset($available[$action]))
-                                                <input type="checkbox" name="permissions[]" value="{{ $page . '.' . $action }}" data-action="{{ $action }}" aria-label="{{ trans('main.' . $page) }}: {{ trans('main.act_' . $action) }}" {{ in_array($page . '.' . $action, $granted, true) ? 'checked' : '' }}>
+                                                <input type="checkbox" name="permissions[]" value="{{ $page . '.' . $action }}" data-action="{{ $action }}" aria-label="{{ trans('main.' . $page) }}: {{ trans('main.act_' . $action) }}" {{ in_array($page . '.' . $action, $granted, true) ? 'checked' : '' }} {{ $changeable && $me->covers([$page . '.' . $action]) ? '' : 'disabled' }}>
                                             @else
                                                 <span aria-hidden="true">–</span>
                                             @endif
                                         </td>
                                     @endforeach
-                                    <td><input type="checkbox" data-check-row aria-label="{{ trans('main.' . $page) }}: {{ trans('main.select_all') }}"></td>
+                                    <td><input type="checkbox" data-check-row aria-label="{{ trans('main.' . $page) }}: {{ trans('main.select_all') }}" {{ $changeable ? '' : 'disabled' }}></td>
                                 </tr>
                             @endforeach
                         </tbody>
                     </table>
                 </div>
+                @if($changeable)
                 <div class="vv-actions justify-content-end mt-3">
                     <button type="submit" class="btn btn-primary px-4">{{ trans('main.save') }}</button>
                 </div>
+                @endif
             </form>
         @empty
             <div class="vv-card vv-empty">
@@ -67,12 +73,12 @@
 <script>
 document.querySelectorAll('[data-check-all]').forEach(function (all) {
     var form = all.closest('form');
-    var boxes = function (scope) { return Array.from(scope.querySelectorAll('input[name="permissions[]"]')); };
+    var boxes = function (scope) { return Array.from(scope.querySelectorAll('input[name="permissions[]"]:not(:disabled)')); };
     var checked = function (box) { return box.checked; };
     var sync = function () {
-        all.checked = boxes(form).every(checked);
+        all.checked = boxes(form).length > 0 && boxes(form).every(checked);
         form.querySelectorAll('tbody tr').forEach(function (row) {
-            row.querySelector('[data-check-row]').checked = boxes(row).every(checked);
+            row.querySelector('[data-check-row]').checked = boxes(row).length > 0 && boxes(row).every(checked);
         });
     };
 

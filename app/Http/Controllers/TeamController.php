@@ -10,14 +10,14 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
-/** "My team": admin accounts limited to their position's pages (owner accounts only). */
+/** "My team": admin accounts limited to their position's pages. */
 class TeamController extends Controller
 {
     public function index()
     {
         $ready = Position::ready();
         $members = $ready ? Admin::where('is_team', true)->with('position')->latest()->get() : collect();
-        $positions = $ready ? Position::orderBy('id')->get() : collect();
+        $positions = $ready ? $this->assignable() : collect();
 
         return view('admin.team.index', compact('members', 'positions', 'ready'));
     }
@@ -38,7 +38,7 @@ class TeamController extends Controller
     public function edit($id)
     {
         $member = $this->member($id);
-        $positions = Position::orderBy('id')->get();
+        $positions = $this->assignable();
 
         return view('admin.team.edit', compact('member', 'positions'));
     }
@@ -67,7 +67,23 @@ class TeamController extends Controller
     {
         abort_unless(Position::ready(), 404);
 
-        return Admin::where('is_team', true)->findOrFail($id);
+        $member = Admin::where('is_team', true)->findOrFail($id);
+        abort_unless($this->me()->canManageMember($member), 403);
+
+        return $member;
+    }
+
+    // Positions the signed-in admin may give to someone
+    private function assignable()
+    {
+        return Position::orderBy('id')->get()->filter(function ($position) {
+            return $this->me()->covers((array) $position->permissions);
+        })->values();
+    }
+
+    private function me()
+    {
+        return auth()->guard('admin')->user();
     }
 
     private function save(Request $request, Admin $member)
@@ -77,7 +93,7 @@ class TeamController extends Controller
             // The sign-in page is shared with suppliers, so their emails are taken too
             'email'       => ['required', 'email', 'max:150', Rule::unique('admins', 'email')->ignore($member->id), Rule::unique('suppliers', 'email')],
             'phone'       => 'required|string|max:30',
-            'position_id' => 'required|exists:positions,id',
+            'position_id' => ['required', Rule::in($this->assignable()->pluck('id')->all())],
             'gender'      => 'required|in:male,female',
             'salary'      => 'required|numeric|min:0|max:9999999999',
             'password'    => ($member->exists ? 'nullable' : 'required') . '|string|min:8|max:100',

@@ -14,9 +14,6 @@ class TeamLog extends Model
 
     const ACTIONS = ['login', 'logout', 'failed_login', 'add', 'edit', 'delete', 'status', 'reply', 'start_order', 'import', 'payment', 'cancel', 'database_update'];
 
-    // Sections that are not in Admin::PERMISSIONS because only owners open them
-    const OWNER_SECTIONS = ['my_team' => 'admin.team.*', 'positions' => 'admin.position.*', 'permissions' => 'admin.permission.*'];
-
     public static function ready()
     {
         return Schema::hasTable('team_logs');
@@ -46,13 +43,13 @@ class TeamLog extends Model
 
     public static function sections()
     {
-        return array_merge(array_keys(Admin::PERMISSIONS), array_keys(self::OWNER_SECTIONS), ['account', 'database']);
+        return array_merge(array_keys(Admin::PERMISSIONS), ['account', 'database']);
     }
 
     public static function sectionFor($route)
     {
-        foreach (Admin::PERMISSIONS + self::OWNER_SECTIONS as $section => $patterns) {
-            if (Str::is(Arr::flatten((array) $patterns), (string) $route)) {
+        foreach (Admin::PERMISSIONS as $section => $patterns) {
+            if (Str::is(Arr::flatten($patterns), (string) $route)) {
                 return $section;
             }
         }

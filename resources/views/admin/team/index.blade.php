@@ -11,6 +11,7 @@
     @if(!$ready)
         @include('admin.partials.team-update-needed')
     @else
+        @allowed('admin.team.store')
         @if($positions->isEmpty())
             <div class="vv-card vv-empty">
                 <p>{{ trans('main.no_positions_yet') }}</p>
@@ -24,6 +25,7 @@
                 </form>
             </div>
         @endif
+        @endallowed
 
         <div class="vv-card">
             <div class="table-responsive">
@@ -56,7 +58,8 @@
                                 <td>{{ $member->gender ? trans('main.' . $member->gender) : '-' }}</td>
                                 <td>{{ number_format((float) $member->salary, 2) }}</td>
                                 <td>
-                                    @include('admin.partials.row-actions', ['resource' => 'team', 'editRoute' => 'admin.team.edit', 'edit' => route('admin.team.edit', $member->id), 'delete' => route('admin.team.destroy', $member->id), 'name' => $member->name])
+                                    @php($manage = auth()->guard('admin')->user()->canManageMember($member))
+                                    @include('admin.partials.row-actions', ['resource' => 'team', 'editRoute' => 'admin.team.edit', 'edit' => $manage ? route('admin.team.edit', $member->id) : null, 'delete' => $manage ? route('admin.team.destroy', $member->id) : null, 'name' => $member->name])
                                 </td>
                             </tr>
                         @endforeach

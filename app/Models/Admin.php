@@ -20,8 +20,8 @@ class Admin extends Authenticatable
 
     /**
      * What a position can be given: page (also its translation) => action => route names.
-     * A stored permission reads "page.action". Anything not listed here (team, positions,
-     * permissions, team logs, database update) is for the owner accounts only.
+     * A stored permission reads "page.action". Anything not listed here (the database
+     * update) is for the owner accounts only.
      */
     const PERMISSIONS = [
         'dashboard' => ['view' => ['admin.dashboard']],
@@ -135,6 +135,23 @@ class Admin extends Authenticatable
             'cancel' => ['admin.invoice.cancel'],
             'delete' => ['admin.invoice.destroy', 'admin.invoice.payment_destroy'],
         ],
+        'my_team' => [
+            'view' => ['admin.team.index'],
+            'add' => ['admin.team.store'],
+            'edit' => ['admin.team.edit', 'admin.team.update'],
+            'delete' => ['admin.team.destroy'],
+        ],
+        'team_logs' => ['view' => ['admin.team_log.*']],
+        'positions' => [
+            'view' => ['admin.position.index'],
+            'add' => ['admin.position.store'],
+            'edit' => ['admin.position.edit', 'admin.position.update'],
+            'delete' => ['admin.position.destroy'],
+        ],
+        'permissions' => [
+            'view' => ['admin.permission.index'],
+            'edit' => ['admin.permission.update'],
+        ],
         'settings' => [
             'view' => ['admin.setting'],
             'edit' => ['admin.update_setting'],
@@ -178,6 +195,24 @@ class Admin extends Authenticatable
         return self::normalizePermissions((array) optional($this->position)->permissions);
     }
 
+    // Team members can never hand out more than they were given
+    public function covers(array $permissions)
+    {
+        return $this->isOwner() || !array_diff(self::normalizePermissions($permissions), $this->grants());
+    }
+
+    // Changing permissions: never of one's own position, nor of a position above one's own
+    public function canChangePosition(Position $position)
+    {
+        return $this->isOwner() || ((int) $position->id !== (int) $this->position_id && $this->covers((array) $position->permissions));
+    }
+
+    // Editing or removing a member: never oneself, nor someone with more access
+    public function canManageMember(Admin $member)
+    {
+        return $this->isOwner() || ((int) $member->id !== (int) $this->id && $this->covers((array) optional($member->position)->permissions));
+    }
+
     public function canRoute($route)
     {
         if ($this->isOwner() || in_array($route, self::ALWAYS, true)) {
@@ -207,6 +242,8 @@ class Admin extends Authenticatable
             'notifications' => 'admin.notifications.index', 'governorates' => 'admin.governorate.index',
             'cities' => 'admin.city.index', 'settings' => 'admin.setting',
             'accounts' => 'admin.accounts.index', 'supplier_invoices' => 'admin.invoice.index',
+            'my_team' => 'admin.team.index', 'team_logs' => 'admin.team_log.index',
+            'positions' => 'admin.position.index', 'permissions' => 'admin.permission.index',
         ];
 
         if ($this->isOwner()) {

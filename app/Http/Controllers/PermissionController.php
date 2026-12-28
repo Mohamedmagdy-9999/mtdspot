@@ -7,7 +7,7 @@ use App\Models\Log;
 use App\Models\Position;
 use Illuminate\Http\Request;
 
-/** Which admin pages each position can open (owner accounts only). */
+/** Which admin pages each position can open. */
 class PermissionController extends Controller
 {
     public function index()
@@ -34,6 +34,9 @@ class PermissionController extends Controller
             'permissions'   => 'nullable|array',
             'permissions.*' => 'in:' . implode(',', $allowed),
         ]);
+
+        $me = auth()->guard('admin')->user();
+        abort_unless($me->canChangePosition($position) && $me->covers($request->input('permissions', [])), 403);
 
         $position->update(['permissions' => Admin::normalizePermissions($request->input('permissions', []))]);
 

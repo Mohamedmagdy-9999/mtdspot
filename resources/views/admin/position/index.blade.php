@@ -11,6 +11,7 @@
     @if(!$ready)
         @include('admin.partials.team-update-needed')
     @else
+        @allowed('admin.position.store')
         <div class="vv-card">
             <form action="{{ route('admin.position.store') }}" method="POST">
                 @csrf
@@ -29,6 +30,7 @@
                 </div>
             </form>
         </div>
+        @endallowed
 
         <div class="vv-card">
             <div class="table-responsive">

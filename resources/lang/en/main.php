@@ -400,7 +400,7 @@ return [
     'positions' => 'Positions',
     'positions_desc' => 'The jobs in your team.',
     'permissions' => 'Permissions',
-    'permissions_desc' => 'Choose the pages each position can open. Team, positions and permissions stay with the owner accounts.',
+    'permissions_desc' => 'Choose the pages each position can open. Members cannot change their own position or give out more than they have.',
     'my_team' => 'My team',
     'my_team_desc' => 'People who sign in to this panel with the pages of their position.',
     'team_members' => 'Members',
