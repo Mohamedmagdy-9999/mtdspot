@@ -7,6 +7,8 @@ use App\Models\Product;
 use App\Models\Category;
 use App\Models\Log;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Str;
 
 class SliderController extends Controller
@@ -48,6 +50,7 @@ class SliderController extends Controller
     // Stop or resume an offer
     public function toggle($id)
     {
+        $this->requireOfferColumns();
         $slider = Slider::findOrFail($id);
         $slider->is_active = !$slider->is_active;
         $slider->save();
@@ -66,8 +69,45 @@ class SliderController extends Controller
         return back()->with('message', trans('main.deleted_successfully'));
     }
 
+    // Runs this project's two new migrations, for hosting without a terminal. Both only add what is missing.
+    public function updateDatabase()
+    {
+        $migrations = [
+            '2026_12_28_000001_add_reviews_and_missing_product_columns',
+            '2026_12_28_000002_add_offer_fields_to_sliders',
+        ];
+
+        try {
+            foreach ($migrations as $migration) {
+                Artisan::call('migrate', ['--path' => 'database/migrations/' . $migration . '.php', '--force' => true]);
+            }
+        } catch (\Throwable $e) {
+            report($e);
+
+            return back()->with('error', trans('main.database_update_failed'));
+        }
+
+        // The command succeeds even when the files are not on the server
+        if (!Slider::hasOfferColumns()) {
+            return back()->with('error', trans('main.database_update_failed'));
+        }
+
+        $this->log('تحديث قاعدة البيانات');
+
+        return back()->with('message', trans('main.database_updated'));
+    }
+
+    private function requireOfferColumns()
+    {
+        if (!Slider::hasOfferColumns()) {
+            throw ValidationException::withMessages(['database' => trans('main.database_update_needed')]);
+        }
+    }
+
     private function save(Request $request, Slider $slider)
     {
+        $this->requireOfferColumns();
+
         $data = $request->validate([
             'image'        => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
             'name_ar'      => 'nullable|string|max:255',

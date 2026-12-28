@@ -70,6 +70,7 @@ Route::prefix('v-admin')->group(function () {
                 Route::get('slider_single/{id}','AdminApiController@slider_single');
                 Route::post('update_slider/{id}', 'AdminApiController@update_slider');
                 Route::post('delete_slider/{id}', 'AdminApiController@delete_slider');
+                Route::post('toggle_slider/{id}', 'AdminApiController@toggle_slider');
 
 
                 Route::get('users','AdminApiController@users');

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Schema;
 
 class Slider extends Model
 {
@@ -28,9 +29,19 @@ class Slider extends Model
     // Offers customers can see: not stopped and not expired
     public function scopeLive($query)
     {
+        // Until the database is updated no offer can be stopped or expired, so show them all
+        if (!static::hasOfferColumns()) {
+            return $query;
+        }
+
         return $query->where('is_active', true)->where(function ($q) {
             $q->whereNull('expire_date')->orWhere('expire_date', '>', now());
         });
+    }
+
+    public static function hasOfferColumns()
+    {
+        return Schema::hasColumn('sliders', 'is_active') && Schema::hasColumn('sliders', 'expire_date');
     }
 
     public function isExpired()

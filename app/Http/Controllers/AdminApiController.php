@@ -14,6 +14,7 @@ use App\Models\Supplier;
 use App\Models\Color;
 use App\Models\ProductColor;
 use App\Models\Slider;
+use Illuminate\Support\Facades\Validator;
 use App\Models\UserPurchase;
 use App\Models\UserPurchaseDetail;
 use Str;
@@ -147,105 +148,138 @@ class AdminApiController extends Controller
 
     public function add_slider(Request $request)
     {
-
-
-        $slider = new Slider();
-
-        // صورة
-        if ($file = $request->file('image')) {
-            $name = time() . '_' . $file->getClientOriginalName();
-            $file->move(public_path('sliders'), $name);
-            $slider->image = $name;
+        if ($error = $this->saveSlider($request, new Slider())) {
+            return $error;
         }
-
-        // باقي البيانات
-        $slider->name_ar  = $request->name_ar;
-        $slider->name_en  = $request->name_en;
-        $slider->desc_ar  = $request->desc_ar;
-        $slider->desc_en  = $request->desc_en;
-        $slider->price    = $request->price;
-        $slider->discount = $request->discount;
-        $request->validate(['expire_date' => 'nullable|date']);
-        $slider->expire_date = $request->expire_date;
-        $slider->save();
-
-        // ربط المنتجات
-        $slider->products()->sync($request->product_id);
-
-        // Log
-        $log = new Log();
-        $log->username = auth('api_admins')->user()->name;
-        $log->details  = "اضافة شريط صور";
-        $log->save();
+        $this->logSlider('اضافة شريط صور');
 
         return response()->json([
                'message' => 'Slider Store successfully',
                 'status' => 200,
                 'data' => [],
-                
+
          ], 200);
     }
 
     public function slider_single($id)
     {
-        $slider = Slider::findOrFail($id);
+        $slider = Slider::with('products')->findOrFail($id);
          return response()->json(['slider' =>$slider]);
-        
+
     }
 
-     public function update_slider(Request $request,$id)
+    public function update_slider(Request $request,$id)
     {
-        
-        if ($file = $request->file('image')) {
-            $name = time() . $file->getClientOriginalName();
-            $file->move('sliders', $name);
-            
+        if ($error = $this->saveSlider($request, Slider::findOrFail($id))) {
+            return $error;
         }
-       $slider = Slider::findOrFail($id);
-        if(!empty($name))
-        {
-            $slider->image = $name;
-        }
-        // Optional, so older app versions keep working
-        $data = $request->validate(['expire_date' => 'nullable|date', 'is_active' => 'nullable|boolean']);
-        if ($request->has('expire_date')) {
-            $slider->expire_date = $data['expire_date'];
-        }
-        if ($request->filled('is_active')) {
-            $slider->is_active = $data['is_active'];
-        }
-       
-       $slider->save();
+        $this->logSlider('تعديل شريط صور');
 
-        $log = new Log();
-        $log->username = auth('api_admins')->user()->name;
-        $log->details = "تعديل شريط صور" ;
-        $log->save();
         return response()->json([
                'message' => 'Slider Updated successfully',
                 'status' => 200,
                 'data' => [],
-                
+
+         ], 200);
+    }
+
+    // Stop or resume an offer
+    public function toggle_slider($id)
+    {
+        $slider = Slider::findOrFail($id);
+
+        if (!Slider::hasOfferColumns()) {
+            return $this->sliderError(trans('main.database_update_needed'));
+        }
+
+        $slider->is_active = !$slider->is_active;
+        $slider->save();
+        $this->logSlider($slider->is_active ? 'تشغيل عرض' : 'ايقاف عرض');
+
+        return response()->json([
+               'message' => 'Slider Updated successfully',
+                'status' => 200,
+                'data' => ['is_active' => $slider->is_active],
          ], 200);
     }
 
     public function delete_slider($id)
     {
-        
-       $slider = Slider::findOrFail($id);
-        
-
-        $log = new Log();
-        $log->username = auth('api_admins')->user()->name;
-        $log->details = "حذف شريط صور" ;
-        $log->save();
+        $slider = Slider::findOrFail($id);
+        $slider->products()->detach();
         $slider->delete();
+        $this->logSlider('حذف شريط صور');
+
         return response()->json([
                'message' => 'Slider Deleted successfully',
                 'status' => 200,
                 'data' => [],
-                
+
          ], 200);
+    }
+
+    // All fields are optional. On update, only the fields that are sent are changed.
+    // Returns an error response, or null when the slider was saved.
+    private function saveSlider(Request $request, Slider $slider)
+    {
+        if (!Slider::hasOfferColumns()) {
+            return $this->sliderError(trans('main.database_update_needed'));
+        }
+
+        $validator = Validator::make($request->all(), [
+            'image'        => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
+            'name_ar'      => 'nullable|string|max:255',
+            'name_en'      => 'nullable|string|max:255',
+            'desc_ar'      => 'nullable|string|max:2000',
+            'desc_en'      => 'nullable|string|max:2000',
+            'price'        => 'nullable|numeric|min:0',
+            'discount'     => 'nullable|numeric|min:0',
+            'expire_date'  => 'nullable|date',
+            'is_active'    => 'nullable|boolean',
+            'product_id'   => 'nullable|array',
+            'product_id.*' => 'integer|exists:products,id',
+        ]);
+
+        if ($validator->fails()) {
+            return $this->sliderError($validator->errors()->first());
+        }
+
+        $data = $validator->validated();
+        unset($data['image'], $data['product_id']);
+        // is_active cannot be empty in the database
+        if (!isset($data['is_active'])) {
+            unset($data['is_active']);
+        }
+        $slider->fill($data);
+
+        if ($file = $request->file('image')) {
+            $name = time() . '_' . Str::random(12) . '.' . $file->extension();
+            $file->move(public_path('sliders'), $name);
+            $slider->image = $name;
+        }
+        // The image column does not accept NULL
+        $slider->image = $slider->image ?? '';
+        $slider->save();
+
+        // Sending product_id empty removes all items; leaving it out keeps them
+        if ($request->has('product_id')) {
+            $slider->products()->sync((array) $request->input('product_id'));
+        }
+
+        return null;
+    }
+
+    private function sliderError($message)
+    {
+        return response()->json(['message' => $message, 'status' => 422, 'data' => []], 422);
+    }
+
+    private function logSlider($details)
+    {
+        $log = new Log();
+        $log->username = auth('api_admins')->user()->name;
+        $log->details = $details;
+        $log->save();
     }
 
     public function users()

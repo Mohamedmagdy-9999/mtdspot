@@ -3,6 +3,16 @@
 @section('content')
     <div class="vv-head"><h1>{{ trans('main.slider') }}</h1></div>
 
+    @unless(App\Models\Slider::hasOfferColumns())
+        <div class="alert alert-warning d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <span>{{ trans('main.database_update_needed') }}</span>
+            <form action="{{ route('admin.update_database') }}" method="POST">
+                @csrf
+                <button type="submit" class="btn btn-primary">{{ trans('main.update_database') }}</button>
+            </form>
+        </div>
+    @endunless
+
     <div class="vv-card">
         <form action="{{ route('admin.slider.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
