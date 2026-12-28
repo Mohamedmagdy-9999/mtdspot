@@ -84,6 +84,6 @@
             </div>
             </div>
         </div>
-        <div class="vv-savebar"><button type="submit" class="btn btn-primary px-5">{{ trans('main.save') }}</button></div>
+        <div class="vv-savebar">@allowed('admin.update_setting') <button type="submit" class="btn btn-primary px-5">{{ trans('main.save') }}</button> @endallowed</div>
     </form>
 @endsection

@@ -7,12 +7,16 @@
             <p>{{ trans('main.products_subtitle') }}</p>
         </div>
         <div class="vv-actions">
+            @allowed('admin.product_import_excel')
             <button type="button" class="btn btn-outline-primary" data-bs-toggle="collapse" data-bs-target="#import-panel">
                 <i class="fa fa-upload"></i> {{ trans('main.import_excel') }}
             </button>
+            @endallowed
+            @allowed('admin.product.store')
             <a href="{{ route('admin.product.create') }}" class="btn btn-primary">
                 <i class="fa fa-plus"></i> {{ trans('main.add_new_product') }}
             </a>
+            @endallowed
         </div>
     </div>
 
@@ -24,6 +28,7 @@
         <div class="vv-card"><span>{{ trans('main.out_of_stock') }}</span><strong>{{ $products->filter(function ($p) { return is_numeric($p->stock) && $p->stock <= 0; })->count() }}</strong></div>
     </div>
 
+    @allowed('admin.product_import_excel')
     <div class="collapse {{ session('import_errors') || $errors->has('data') ? 'show' : '' }}" id="import-panel">
         <div class="vv-card">
             <h2>{{ trans('main.import_excel') }}</h2>
@@ -40,6 +45,7 @@
             <small class="text-muted">{{ trans('main.import_help') }}</small>
         </div>
     </div>
+    @endallowed
 
     <div class="vv-card">
         <div class="table-responsive">
@@ -76,12 +82,16 @@
                             <td>{{ $product->stock ?? '-' }}</td>
                             <td>
                                 <div class="d-flex gap-2">
+                                    @allowed('admin.product.edit')
                                     <a href="{{ route('admin.product.edit', $product->id) }}" class="btn btn-sm btn-primary" title="{{ trans('main.edit') }}"><i class="fa fa-pencil"></i></a>
+                                    @endallowed
+                                    @allowed('admin.product.destroy')
                                     <form action="{{ route('admin.product.destroy', $product->id) }}" method="POST" data-confirm="{{ trans('main.confirm_delete') }}">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-sm btn-danger" title="{{ trans('main.delete') }}"><i class="fa fa-trash"></i></button>
                                     </form>
+                                    @endallowed
                                 </div>
                             </td>
                         </tr>

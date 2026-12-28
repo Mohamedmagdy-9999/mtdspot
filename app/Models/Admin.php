@@ -19,32 +19,121 @@ class Admin extends Authenticatable
     protected $casts = ['is_team' => 'boolean'];
 
     /**
-     * Pages a position can be given: key (also its translation) => route names.
-     * Anything not listed here (team, positions, permissions, database update)
-     * is for the owner accounts only.
+     * What a position can be given: page (also its translation) => action => route names.
+     * A stored permission reads "page.action". Anything not listed here (team, positions,
+     * permissions, team logs, database update) is for the owner accounts only.
      */
     const PERMISSIONS = [
-        'dashboard'        => ['admin.dashboard'],
-        'reports'          => ['admin.report.*'],
-        'orders'           => ['admin.order.*', 'admin.start_order'],
-        'abandoned_carts'  => ['admin.abandoned-carts.*'],
-        'products'         => ['admin.product.*', 'admin.product_import_excel', 'admin.product_import_template'],
-        'categories'       => ['admin.category.*'],
-        'colors'           => ['admin.color.*'],
-        'coupon'           => ['admin.coupon.*'],
-        'users'            => ['admin.user.*', 'admin.activate_user', 'admin.suspend_user'],
-        'suppliers'        => ['admin.supplier.*', 'admin.upload_supplier', 'admin.supplier_import_excel'],
-        'users_ask'        => ['admin.support.*'],
-        'customer_reviews' => ['admin.review.*'],
-        'expert_reviews'   => ['admin.expert-review.*'],
-        'slider'           => ['admin.slider.*'],
-        'about_us'         => ['admin.about.*'],
-        'terms'            => ['admin.terms.*'],
-        'notifications'    => ['admin.notifications.*'],
-        'governorates'     => ['admin.governorate.*'],
-        'cities'           => ['admin.city.*'],
-        'settings'         => ['admin.setting', 'admin.update_setting'],
+        'dashboard' => ['view' => ['admin.dashboard']],
+        'reports' => ['view' => ['admin.report.*']],
+        'orders' => [
+            'view' => ['admin.order.index', 'admin.order.show'],
+            'edit' => ['admin.order.updateQuantity', 'admin.order.removeItem'],
+            'start' => ['admin.start_order'],
+            'delete' => ['admin.order.destroy'],
+        ],
+        'abandoned_carts' => [
+            'view' => ['admin.abandoned-carts.index', 'admin.abandoned-carts.show'],
+            'edit' => ['admin.abandoned-carts.update', 'admin.abandoned-carts.removeItem'],
+            'delete' => ['admin.abandoned-carts.destroy'],
+        ],
+        'products' => [
+            'view' => ['admin.product.index'],
+            'add' => ['admin.product.create', 'admin.product.store'],
+            'edit' => ['admin.product.edit', 'admin.product.update'],
+            'delete' => ['admin.product.destroy'],
+            'import' => ['admin.product_import_excel', 'admin.product_import_template'],
+        ],
+        'categories' => [
+            'view' => ['admin.category.index'],
+            'add' => ['admin.category.store'],
+            'edit' => ['admin.category.edit', 'admin.category.update'],
+            'delete' => ['admin.category.destroy'],
+        ],
+        'colors' => [
+            'view' => ['admin.color.index'],
+            'add' => ['admin.color.store'],
+            'edit' => ['admin.color.edit', 'admin.color.update'],
+            'delete' => ['admin.color.destroy'],
+        ],
+        'coupon' => [
+            'view' => ['admin.coupon.index'],
+            'add' => ['admin.coupon.store'],
+            'edit' => ['admin.coupon.edit', 'admin.coupon.update'],
+            'delete' => ['admin.coupon.destroy'],
+        ],
+        'users' => [
+            'view' => ['admin.user.index', 'admin.user.show'],
+            'edit' => ['admin.user.edit', 'admin.user.update'],
+            'status' => ['admin.activate_user', 'admin.suspend_user'],
+            'delete' => ['admin.user.destroy'],
+        ],
+        'suppliers' => [
+            'view' => ['admin.supplier.index', 'admin.supplier.show'],
+            'add' => ['admin.supplier.create', 'admin.supplier.store'],
+            'edit' => ['admin.supplier.edit', 'admin.supplier.update'],
+            'delete' => ['admin.supplier.destroy'],
+            'import' => ['admin.upload_supplier', 'admin.supplier_import_excel'],
+        ],
+        'users_ask' => [
+            'view' => ['admin.support.index', 'admin.support.show'],
+            'reply' => ['admin.support.reply'],
+            'delete' => ['admin.support.destroy'],
+        ],
+        'customer_reviews' => [
+            'view' => ['admin.review.index'],
+            'add' => ['admin.review.store'],
+            'edit' => ['admin.review.edit', 'admin.review.update'],
+            'status' => ['admin.review.toggle'],
+            'delete' => ['admin.review.destroy'],
+        ],
+        'expert_reviews' => [
+            'view' => ['admin.expert-review.index'],
+            'add' => ['admin.expert-review.store'],
+            'edit' => ['admin.expert-review.edit', 'admin.expert-review.update'],
+            'delete' => ['admin.expert-review.destroy'],
+        ],
+        'slider' => [
+            'view' => ['admin.slider.index'],
+            'add' => ['admin.slider.store'],
+            'edit' => ['admin.slider.edit', 'admin.slider.update'],
+            'status' => ['admin.slider.toggle'],
+            'delete' => ['admin.slider.destroy'],
+        ],
+        'about_us' => [
+            'view' => ['admin.about.index'],
+            'edit' => ['admin.about.edit', 'admin.about.update'],
+        ],
+        'terms' => [
+            'view' => ['admin.terms.index'],
+            'edit' => ['admin.terms.edit', 'admin.terms.update'],
+        ],
+        'notifications' => [
+            'view' => ['admin.notifications.index'],
+            'add' => ['admin.notifications.store'],
+            'edit' => ['admin.notifications.edit', 'admin.notifications.update'],
+            'delete' => ['admin.notifications.destroy'],
+        ],
+        'governorates' => [
+            'view' => ['admin.governorate.index'],
+            'add' => ['admin.governorate.store'],
+            'edit' => ['admin.governorate.edit', 'admin.governorate.update'],
+            'delete' => ['admin.governorate.destroy'],
+        ],
+        'cities' => [
+            'view' => ['admin.city.index'],
+            'add' => ['admin.city.store'],
+            'edit' => ['admin.city.edit', 'admin.city.update'],
+            'delete' => ['admin.city.destroy'],
+        ],
+        'settings' => [
+            'view' => ['admin.setting'],
+            'edit' => ['admin.update_setting'],
+        ],
     ];
+
+    // Column order on the Permissions page
+    const ACTIONS = ['view', 'add', 'edit', 'delete', 'status', 'import', 'reply', 'start'];
 
     // Open to every signed-in admin
     const ALWAYS = ['admin.logout_admin', 'admin.switch_language', 'admin.no_access'];
@@ -60,9 +149,24 @@ class Admin extends Authenticatable
         return !$this->is_team;
     }
 
-    public function allowedPages()
+    // The position's permissions as "page.action". Any action on a page also lets it be seen.
+    public static function normalizePermissions(array $permissions)
     {
-        return (array) optional($this->position)->permissions;
+        $grants = [];
+        foreach ($permissions as $permission) {
+            [$page, $action] = array_pad(explode('.', $permission, 2), 2, 'view');
+            if (isset(self::PERMISSIONS[$page][$action])) {
+                $grants[] = $page . '.view';
+                $grants[] = $page . '.' . $action;
+            }
+        }
+
+        return array_values(array_unique($grants));
+    }
+
+    public function grants()
+    {
+        return self::normalizePermissions((array) optional($this->position)->permissions);
     }
 
     public function canRoute($route)
@@ -71,8 +175,9 @@ class Admin extends Authenticatable
             return true;
         }
 
-        foreach ($this->allowedPages() as $page) {
-            if (Str::is(self::PERMISSIONS[$page] ?? [], (string) $route)) {
+        foreach ($this->grants() as $grant) {
+            [$page, $action] = explode('.', $grant);
+            if (Str::is(self::PERMISSIONS[$page][$action], (string) $route)) {
                 return true;
             }
         }
@@ -99,7 +204,7 @@ class Admin extends Authenticatable
         }
 
         foreach ($routes as $page => $route) {
-            if (in_array($page, $this->allowedPages(), true)) {
+            if (in_array($page . '.view', $this->grants(), true)) {
                 return $route;
             }
         }
@@ -109,6 +214,6 @@ class Admin extends Authenticatable
 
     public function getImageUrlAttribute()
     {
-        return $this->image ? asset('admin/team/' . $this->image) : null;
+        return $this->image ? asset('team_photos/' . $this->image) : null;
     }
 }

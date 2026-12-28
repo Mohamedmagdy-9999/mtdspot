@@ -95,7 +95,7 @@
 
             
 
-             <button type="submit" id="plus" class="btn btn-sm btn-primary">{{trans('main.save')}}</button>
+             @allowed('admin.terms.update') <button type="submit" id="plus" class="btn btn-sm btn-primary">{{trans('main.save')}}</button> @endallowed
 
         </div>
 

@@ -7,9 +7,11 @@
             <h1>{{ trans('main.slider') }}</h1>
             <p>{{ trans('main.offers_summary', ['total' => $sliders->count(), 'live' => $sliders->filter(function ($s) { return $s->is_active && !$s->isExpired(); })->count()]) }}</p>
         </div>
+        @allowed('admin.slider.store')
         <button type="button" class="btn btn-primary px-3" data-bs-toggle="collapse" data-bs-target="#offer-form" aria-expanded="{{ $formOpen ? 'true' : 'false' }}" aria-controls="offer-form">
             <i class="fa fa-plus"></i> {{ trans('main.add_offer') }}
         </button>
+        @endallowed
     </div>
 
     @unless(App\Models\Slider::hasOfferColumns() && App\Models\Slider::hasShopTables())
@@ -22,6 +24,7 @@
         </div>
     @endunless
 
+    @allowed('admin.slider.store')
     <div class="collapse {{ $formOpen ? 'show' : '' }}" id="offer-form">
         <div class="vv-card">
             <form action="{{ route('admin.slider.store') }}" method="POST" enctype="multipart/form-data">
@@ -34,6 +37,7 @@
             </form>
         </div>
     </div>
+    @endallowed
 
     <div class="vv-card">
         <div class="table-responsive">
@@ -84,19 +88,25 @@
                             <td>
                                 <div class="d-flex gap-2">
                                     @unless($slider->isExpired())
+                                        @allowed('admin.slider.toggle')
                                         <form action="{{ route('admin.slider.toggle', $slider->id) }}" method="POST">
                                             @csrf
                                             @method('PUT')
                                             @php($toggle = trans($slider->is_active ? 'main.stop_offer' : 'main.resume_offer'))
                                             <button type="submit" class="vv-icon-btn" title="{{ $toggle }}" aria-label="{{ $toggle }}"><i class="fa {{ $slider->is_active ? 'fa-pause' : 'fa-play' }}"></i></button>
                                         </form>
+                                        @endallowed
                                     @endunless
+                                    @allowed('admin.slider.edit')
                                     <a href="{{ route('admin.slider.edit', $slider->id) }}" class="vv-icon-btn" title="{{ trans('main.edit') }}" aria-label="{{ trans('main.edit') }}"><i class="fa fa-pencil"></i></a>
+                                    @endallowed
+                                    @allowed('admin.slider.destroy')
                                     <form action="{{ route('admin.slider.destroy', $slider->id) }}" method="POST">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="vv-icon-btn vv-icon-btn--danger" title="{{ trans('main.delete') }}" aria-label="{{ trans('main.delete') }}"><i class="fa fa-trash"></i></button>
                                     </form>
+                                    @endallowed
                                 </div>
                             </td>
                         </tr>

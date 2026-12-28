@@ -53,7 +53,7 @@
                                 <td>
                                     <div class="d-flex gap-2">
                                         <a href="{{ route('admin.support.show', $chat->id) }}" class="btn btn-sm btn-primary"><i class="fa fa-reply"></i> {{ trans('main.reply') }}</a>
-                                        @include('admin.partials.row-actions', ['delete' => route('admin.support.destroy', $chat->id), 'name' => $chat->displayName()])
+                                        @include('admin.partials.row-actions', ['resource' => 'support', 'editRoute' => 'admin.support.edit', 'delete' => route('admin.support.destroy', $chat->id), 'name' => $chat->displayName()])
                                     </div>
                                 </td>
                             </tr>

@@ -14,20 +14,28 @@ class PermissionController extends Controller
     {
         $ready = Position::ready();
         $positions = $ready ? Position::withCount('members')->orderBy('id')->get() : collect();
-        $pages = array_keys(Admin::PERMISSIONS);
+        $pages = Admin::PERMISSIONS;
+        $actions = Admin::ACTIONS;
 
-        return view('admin.permission.index', compact('positions', 'pages', 'ready'));
+        return view('admin.permission.index', compact('positions', 'pages', 'actions', 'ready'));
     }
 
     public function update(Request $request, $id)
     {
         $position = Position::findOrFail($id);
+        $allowed = [];
+        foreach (Admin::PERMISSIONS as $page => $actions) {
+            foreach (array_keys($actions) as $action) {
+                $allowed[] = $page . '.' . $action;
+            }
+        }
+
         $request->validate([
             'permissions'   => 'nullable|array',
-            'permissions.*' => 'in:' . implode(',', array_keys(Admin::PERMISSIONS)),
+            'permissions.*' => 'in:' . implode(',', $allowed),
         ]);
 
-        $position->update(['permissions' => array_values($request->input('permissions', []))]);
+        $position->update(['permissions' => Admin::normalizePermissions($request->input('permissions', []))]);
 
         $log = new Log();
         $log->username = auth()->guard('admin')->user()->name;

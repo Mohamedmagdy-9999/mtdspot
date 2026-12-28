@@ -56,7 +56,7 @@
                                 <td>{{ $member->gender ? trans('main.' . $member->gender) : '-' }}</td>
                                 <td>{{ number_format((float) $member->salary, 2) }}</td>
                                 <td>
-                                    @include('admin.partials.row-actions', ['edit' => route('admin.team.edit', $member->id), 'delete' => route('admin.team.destroy', $member->id), 'name' => $member->name])
+                                    @include('admin.partials.row-actions', ['resource' => 'team', 'editRoute' => 'admin.team.edit', 'edit' => route('admin.team.edit', $member->id), 'delete' => route('admin.team.destroy', $member->id), 'name' => $member->name])
                                 </td>
                             </tr>
                         @endforeach

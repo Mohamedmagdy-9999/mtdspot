@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\Blade;
 class AppServiceProvider extends ServiceProvider
 {
     /**
@@ -24,5 +25,12 @@ class AppServiceProvider extends ServiceProvider
     public function boot()
     {
         Paginator::useBootstrap();
+
+        // @allowed('admin.category.store') ... @endallowed, see App\Models\Admin
+        Blade::if('allowed', function ($route) {
+            $admin = auth()->guard('admin')->user();
+
+            return $admin && $admin->canRoute($route);
+        });
     }
 }

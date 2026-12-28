@@ -3,6 +3,7 @@
 @section('content')
     <div class="vv-head"><h1>{{ trans('main.coupon') }}</h1></div>
 
+    @allowed('admin.coupon.store')
     <div class="vv-card">
         <form action="{{ route('admin.coupon.store') }}" method="POST">
             @csrf
@@ -25,6 +26,7 @@
             </div>
         </form>
     </div>
+    @endallowed
 
     <div class="vv-card">
         <div class="table-responsive">
@@ -47,12 +49,16 @@
                             <td>{{ optional($coupon->end_date)->format('Y-m-d') }}</td>
                             <td>
                                 <div class="d-flex gap-2">
+                                    @allowed('admin.coupon.edit')
                                     <a href="{{ route('admin.coupon.edit', $coupon->id) }}" class="btn btn-sm btn-primary"><i class="fa fa-pencil"></i> {{ trans('main.edit') }}</a>
+                                    @endallowed
+                                    @allowed('admin.coupon.destroy')
                                     <form action="{{ route('admin.coupon.destroy', $coupon->id) }}" method="POST">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-sm btn-danger"><i class="fa fa-trash"></i> {{ trans('main.delete') }}</button>
                                     </form>
+                                    @endallowed
                                 </div>
                             </td>
                         </tr>

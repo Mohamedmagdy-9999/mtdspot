@@ -77,7 +77,9 @@
                         <tr>
                             <td dir="auto">{{ app()->isLocale('ar') ? $product->name_ar : $product->name_en }}</td>
                             <td><span class="status-badge {{ $product->stock <= 0 ? 'inactive-status' : 'warning-status' }}">{{ (float) $product->stock }}</span></td>
+                            @allowed('admin.product.edit')
                             <td class="text-end"><a href="{{ route('admin.product.edit', $product->id) }}" class="btn btn-sm btn-light">{{ trans('main.edit') }}</a></td>
+                            @endallowed
                         </tr>
                     @endforeach
                 </tbody>

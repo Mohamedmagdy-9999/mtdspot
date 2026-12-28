@@ -445,4 +445,12 @@ return [
     'log_start_order' => 'Started order',
     'log_import' => 'Imported',
     'log_database_update' => 'Updated database',
+    'act_view' => 'View',
+    'act_add' => 'Add',
+    'act_edit' => 'Edit',
+    'act_delete' => 'Delete',
+    'act_status' => 'Status',
+    'act_import' => 'Import',
+    'act_reply' => 'Reply',
+    'act_start' => 'Start order',
 ];

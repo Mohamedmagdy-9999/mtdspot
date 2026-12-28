@@ -23,6 +23,7 @@
 <div class="vv-detail">
     <div class="vv-card">
         <h2>{{ trans('main.cart_products') }} <span class="badge bg-primary-transparent">{{ $cart->items->count() }}</span></h2>
+        @php($canEdit = auth()->guard('admin')->user()->canRoute('admin.abandoned-carts.update'))
         <form action="{{ route('admin.abandoned-carts.update', $cart->id) }}" method="POST">
             @csrf
             @method('PUT')
@@ -55,13 +56,15 @@
                                 </div>
                             </td>
                             <td dir="ltr">{{ number_format($price, 2) }}</td>
-                            <td><input type="number" name="quantities[{{ $item->id }}]" value="{{ $item->quantity }}" min="1" max="99" required class="form-control vv-qty" aria-label="{{ trans('main.quantity') }}"></td>
+                            <td><input type="number" name="quantities[{{ $item->id }}]" value="{{ $item->quantity }}" min="1" max="99" required {{ $canEdit ? '' : 'readonly' }} class="form-control vv-qty" aria-label="{{ trans('main.quantity') }}"></td>
                             <td class="text-end fw-bold" dir="ltr">{{ number_format($price * $item->quantity, 2) }}</td>
                             <td class="vv-col-actions">
+                                @if($canEdit)
                                 <div class="d-flex gap-2">
                                     <button type="button" class="vv-icon-btn" title="{{ trans('main.edit') }}" aria-label="{{ trans('main.edit') }}" onclick="this.closest('tr').querySelector('.vv-qty').select()"><i class="fa fa-pencil"></i></button>
                                     <button type="submit" form="remove-item-{{ $item->id }}" class="vv-icon-btn vv-icon-btn--danger" title="{{ trans('main.delete') }}" aria-label="{{ trans('main.delete') }}"><i class="fa fa-trash"></i></button>
                                 </div>
+                                @endif
                             </td>
                         </tr>
                     @empty
@@ -74,7 +77,7 @@
             <div><dt>{{ trans('main.total_quantity') }}</dt><dd>{{ $totalQuantity }}</dd></div>
             <div><dt>{{ trans('main.potential_total') }}</dt><dd>{{ number_format($cartTotal, 2) }} {{ trans('main.le') }}</dd></div>
         </dl>
-        @if($cart->items->count())
+        @if($canEdit && $cart->items->count())
             <div class="vv-actions justify-content-end mt-3">
                 <button type="submit" class="btn btn-outline-primary"><i class="fa fa-save"></i> {{ trans('main.save_quantities') }}</button>
             </div>

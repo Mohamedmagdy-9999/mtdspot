@@ -3,6 +3,7 @@
 @section('content')
     <div class="vv-head"><h1>{{ trans('main.colors') }}</h1></div>
 
+    @allowed('admin.color.store')
     <div class="vv-card">
         <form action="{{ route('admin.color.store') }}" method="POST">
             @csrf
@@ -21,6 +22,7 @@
             </div>
         </form>
     </div>
+    @endallowed
 
     <div class="vv-card">
         <div class="table-responsive">
@@ -41,7 +43,7 @@
                             <td><span style="display:inline-block;width:28px;height:28px;border-radius:50%;border:1px solid var(--vv-border);background:{{ $color->color }}"></span></td>
                             <td>
                                 <div class="d-flex gap-2">
-                                    @include('admin.partials.row-actions', ['edit' => route('admin.color.edit', $color->id), 'delete' => route('admin.color.destroy', $color->id), 'name' => $color->name])
+                                    @include('admin.partials.row-actions', ['resource' => 'color', 'editRoute' => 'admin.color.edit', 'edit' => route('admin.color.edit', $color->id), 'delete' => route('admin.color.destroy', $color->id), 'name' => $color->name])
                                 </div>
                             </td>
                         </tr>

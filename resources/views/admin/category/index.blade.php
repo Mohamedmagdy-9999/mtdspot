@@ -3,6 +3,7 @@
 @section('content')
     <div class="vv-head"><h1>{{ trans('main.categories') }}</h1></div>
 
+    @allowed('admin.category.store')
     <div class="vv-card">
         <form action="{{ route('admin.category.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
@@ -25,6 +26,7 @@
             </div>
         </form>
     </div>
+    @endallowed
 
     <div class="vv-card">
         <div class="table-responsive">
@@ -47,7 +49,7 @@
                             <td>{{ $category->name_en }}</td>
                             <td>
                                 <div class="d-flex gap-2">
-                                    @include('admin.partials.row-actions', ['edit' => route('admin.category.edit', $category->id), 'delete' => route('admin.category.destroy', $category->id), 'name' => $category->name_ar])
+                                    @include('admin.partials.row-actions', ['resource' => 'category', 'editRoute' => 'admin.category.edit', 'edit' => route('admin.category.edit', $category->id), 'delete' => route('admin.category.destroy', $category->id), 'name' => $category->name_ar])
                                 </div>
                             </td>
                         </tr>

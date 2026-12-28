@@ -3,6 +3,7 @@
 @section('content')
     <div class="vv-head"><h1>{{ trans('main.governorates') }}</h1></div>
 
+    @allowed('admin.governorate.store')
     <div class="vv-card">
         <form action="{{ route('admin.governorate.store') }}" method="POST">
             @csrf
@@ -21,6 +22,7 @@
             </div>
         </form>
     </div>
+    @endallowed
 
     <div class="vv-card">
         <div class="table-responsive">
@@ -41,7 +43,7 @@
                             <td>{{ $item->name_en }}</td>
                             <td>
                                 <div class="d-flex gap-2">
-                                    @include('admin.partials.row-actions', ['edit' => route('admin.governorate.edit', $item->id), 'delete' => route('admin.governorate.destroy', $item->id), 'name' => $item->name_ar])
+                                    @include('admin.partials.row-actions', ['resource' => 'governorate', 'editRoute' => 'admin.governorate.edit', 'edit' => route('admin.governorate.edit', $item->id), 'delete' => route('admin.governorate.destroy', $item->id), 'name' => $item->name_ar])
                                 </div>
                             </td>
                         </tr>

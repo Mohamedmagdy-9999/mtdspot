@@ -445,4 +445,12 @@ return [
     'log_start_order' => 'بدء الطلب',
     'log_import' => 'استيراد',
     'log_database_update' => 'تحديث قاعدة البيانات',
+    'act_view' => 'عرض',
+    'act_add' => 'إضافة',
+    'act_edit' => 'تعديل',
+    'act_delete' => 'حذف',
+    'act_status' => 'الحالة',
+    'act_import' => 'استيراد',
+    'act_reply' => 'رد',
+    'act_start' => 'بدء الطلب',
 ];

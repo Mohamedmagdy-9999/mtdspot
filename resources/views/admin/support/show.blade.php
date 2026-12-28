@@ -26,6 +26,7 @@
             @endforeach
         </div>
 
+        @allowed('admin.support.reply')
         <form action="{{ route('admin.support.reply', $chat->id) }}" method="POST" enctype="multipart/form-data" class="vv-reply">
             @csrf
             <textarea name="body" class="form-control" rows="2" maxlength="2000" dir="auto" placeholder="{{ trans('main.write_reply') }}" aria-label="{{ trans('main.write_reply') }}">{{ old('body') }}</textarea>
@@ -35,6 +36,7 @@
                 <button type="submit" class="btn btn-primary px-4"><i class="fa fa-paper-plane"></i> {{ trans('main.send') }}</button>
             </div>
         </form>
+        @endallowed
     </div>
 @endsection
 

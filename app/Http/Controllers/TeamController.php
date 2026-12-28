@@ -93,7 +93,7 @@ class TeamController extends Controller
 
         if ($file = $request->file('image')) {
             $name = Str::random(40) . '.' . $file->extension();
-            $file->move(public_path('admin/team'), $name);
+            $file->move(public_path('team_photos'), $name);
             $this->removeImage($member->image);
             $member->image = $name;
         }
@@ -103,7 +103,7 @@ class TeamController extends Controller
 
     private function removeImage($image)
     {
-        if ($image && is_file($path = public_path('admin/team/' . basename($image)))) {
+        if ($image && is_file($path = public_path('team_photos/' . basename($image)))) {
             unlink($path);
         }
     }

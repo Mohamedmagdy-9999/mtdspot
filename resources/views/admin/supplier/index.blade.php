@@ -10,15 +10,20 @@
         <p>{{ trans('main.suppliers_desc') }}</p>
     </div>
     <div class="vv-actions">
+        @allowed('admin.supplier_import_excel')
         <button type="button" class="btn btn-outline-primary" data-bs-toggle="collapse" data-bs-target="#supplier-import">
             <i class="fa fa-upload"></i> {{ trans('main.import_excel') }}
         </button>
+        @endallowed
+        @allowed('admin.supplier.store')
         <button type="button" class="btn btn-primary" data-bs-toggle="collapse" data-bs-target="#supplier-form">
             <i class="fa fa-plus"></i> {{ trans('main.add_supplier') }}
         </button>
+        @endallowed
     </div>
 </div>
 
+@allowed('admin.supplier_import_excel')
 <div class="collapse {{ $errors->has('data') ? 'show' : '' }}" id="supplier-import">
     <div class="vv-card">
         <h2>{{ trans('main.import_excel') }}</h2>
@@ -29,7 +34,9 @@
         </form>
     </div>
 </div>
+@endallowed
 
+@allowed('admin.supplier.store')
 <div class="collapse {{ ($errors->any() && !$errors->has('data')) || $suppliers->isEmpty() ? 'show' : '' }}" id="supplier-form">
     <div class="vv-card">
         <h2>{{ trans('main.add_supplier') }}</h2>
@@ -78,6 +85,7 @@
         </form>
     </div>
 </div>
+@endallowed
 
 <div class="vv-card">
     <div class="table-responsive">
@@ -113,7 +121,7 @@
                         <td class="text-wrap">{{ $supplier->address }}</td>
                         <td>{{ $supplier->sheet_name }}</td>
                         <td><span class="status-badge {{ $supplier->status == 0 ? 'active-status' : 'inactive-status' }}">{{ $supplier->status == 0 ? trans('main.active') : trans('main.not_active') }}</span></td>
-                        <td>@include('admin.partials.row-actions', ['edit' => route('admin.supplier.edit', $supplier->id), 'delete' => route('admin.supplier.destroy', $supplier->id), 'name' => $supplier->name])</td>
+                        <td>@include('admin.partials.row-actions', ['resource' => 'supplier', 'editRoute' => 'admin.supplier.edit', 'edit' => route('admin.supplier.edit', $supplier->id), 'delete' => route('admin.supplier.destroy', $supplier->id), 'name' => $supplier->name])</td>
                     </tr>
                 @endforeach
             </tbody>

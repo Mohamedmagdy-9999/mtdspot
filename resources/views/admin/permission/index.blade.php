@@ -15,17 +15,40 @@
             <form action="{{ route('admin.permission.update', $position->id) }}" method="POST" class="vv-card">
                 @csrf
                 @method('PUT')
+                @php($granted = App\Models\Admin::normalizePermissions((array) $position->permissions))
                 <div class="vv-perm__head">
                     <h2>{{ $position->localName() }} <small>({{ $position->members_count }} {{ trans('main.team_members') }})</small></h2>
                     <label class="vv-perm__all"><input type="checkbox" data-check-all> {{ trans('main.select_all') }}</label>
                 </div>
-                <div class="vv-perm">
-                    @foreach($pages as $page)
-                        <label class="vv-perm__item">
-                            <input type="checkbox" name="permissions[]" value="{{ $page }}" {{ in_array($page, (array) $position->permissions) ? 'checked' : '' }}>
-                            <span>{{ trans('main.' . $page) }}</span>
-                        </label>
-                    @endforeach
+                <div class="table-responsive">
+                    <table class="table vv-perm">
+                        <thead>
+                            <tr>
+                                <th>{{ trans('main.page_name') }}</th>
+                                @foreach($actions as $action)
+                                    <th>{{ trans('main.act_' . $action) }}</th>
+                                @endforeach
+                                <th>{{ trans('main.all') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($pages as $page => $available)
+                                <tr>
+                                    <th scope="row">{{ trans('main.' . $page) }}</th>
+                                    @foreach($actions as $action)
+                                        <td>
+                                            @if(isset($available[$action]))
+                                                <input type="checkbox" name="permissions[]" value="{{ $page . '.' . $action }}" data-action="{{ $action }}" aria-label="{{ trans('main.' . $page) }}: {{ trans('main.act_' . $action) }}" {{ in_array($page . '.' . $action, $granted, true) ? 'checked' : '' }}>
+                                            @else
+                                                <span aria-hidden="true">–</span>
+                                            @endif
+                                        </td>
+                                    @endforeach
+                                    <td><input type="checkbox" data-check-row aria-label="{{ trans('main.' . $page) }}: {{ trans('main.select_all') }}"></td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
                 </div>
                 <div class="vv-actions justify-content-end mt-3">
                     <button type="submit" class="btn btn-primary px-4">{{ trans('main.save') }}</button>
@@ -44,14 +67,29 @@
 <script>
 document.querySelectorAll('[data-check-all]').forEach(function (all) {
     var form = all.closest('form');
-    var boxes = form.querySelectorAll('input[name="permissions[]"]');
+    var boxes = function (scope) { return Array.from(scope.querySelectorAll('input[name="permissions[]"]')); };
+    var checked = function (box) { return box.checked; };
     var sync = function () {
-        all.checked = Array.prototype.every.call(boxes, function (box) { return box.checked; });
+        all.checked = boxes(form).every(checked);
+        form.querySelectorAll('tbody tr').forEach(function (row) {
+            row.querySelector('[data-check-row]').checked = boxes(row).every(checked);
+        });
     };
-    all.addEventListener('change', function () {
-        boxes.forEach(function (box) { box.checked = all.checked; });
+
+    form.addEventListener('change', function (event) {
+        var box = event.target;
+        if (box === all) {
+            boxes(form).forEach(function (item) { item.checked = all.checked; });
+        } else if (box.hasAttribute('data-check-row')) {
+            boxes(box.closest('tr')).forEach(function (item) { item.checked = box.checked; });
+        } else if (box.dataset.action === 'view' && !box.checked) {
+            // A page that cannot be seen cannot be worked on
+            boxes(box.closest('tr')).forEach(function (item) { item.checked = false; });
+        } else if (box.checked) {
+            box.closest('tr').querySelector('[data-action="view"]').checked = true;
+        }
+        sync();
     });
-    boxes.forEach(function (box) { box.addEventListener('change', sync); });
     sync();
 });
 </script>

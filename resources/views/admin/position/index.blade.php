@@ -50,7 +50,7 @@
                                 <td>{{ $position->name_en }}</td>
                                 <td>{{ $position->members_count }}</td>
                                 <td>
-                                    @include('admin.partials.row-actions', ['edit' => route('admin.position.edit', $position->id), 'delete' => route('admin.position.destroy', $position->id), 'name' => $position->localName()])
+                                    @include('admin.partials.row-actions', ['resource' => 'position', 'editRoute' => 'admin.position.edit', 'edit' => route('admin.position.edit', $position->id), 'delete' => route('admin.position.destroy', $position->id), 'name' => $position->localName()])
                                 </td>
                             </tr>
                         @endforeach

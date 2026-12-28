@@ -9,6 +9,7 @@
     </div>
 </div>
 
+@allowed('admin.notifications.store')
 <div class="vv-card">
     <form action="{{ route('admin.notifications.store') }}" method="POST">
         @csrf
@@ -29,6 +30,7 @@
         </div>
     </form>
 </div>
+@endallowed
 
 <div class="vv-card">
     <div class="table-responsive">
@@ -48,7 +50,7 @@
                         <td class="fw-bold">{{ $item->name }}</td>
                         <td class="vv-clamp">{{ $item->desc }}</td>
                         <td>
-                            @include('admin.partials.row-actions', ['edit' => route('admin.notifications.edit', $item->id), 'delete' => route('admin.notifications.destroy', $item->id), 'name' => $item->name])
+                            @include('admin.partials.row-actions', ['resource' => 'notifications', 'editRoute' => 'admin.notifications.edit', 'edit' => route('admin.notifications.edit', $item->id), 'delete' => route('admin.notifications.destroy', $item->id), 'name' => $item->name])
                         </td>
                     </tr>
                 @endforeach

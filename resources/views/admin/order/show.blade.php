@@ -9,6 +9,9 @@
         return optional($model)->$locale ?: optional($model)->$other;
     };
     $pending = $order->order_status === 'pending';
+    $account = auth()->guard('admin')->user();
+    $canEdit = $pending && $account->canRoute('admin.order.updateQuantity');
+    $canStart = $pending && $account->canRoute('admin.start_order');
     $itemsTotal = $order->details->sum(function ($detail) {
         return (float) $detail->quantity * (float) $detail->price;
     });
@@ -30,7 +33,7 @@
     </div>
     <div class="vv-actions">
         <button type="button" class="btn btn-light" onclick="window.print()"><i class="fa fa-print"></i> {{ trans('main.print') }}</button>
-        @if($pending)
+        @if($canStart)
             <form action="{{ route('admin.start_order', $order->id) }}" method="POST" data-confirm="{{ trans('main.start_order_confirm') }}">
                 @csrf
                 <button type="submit" class="btn btn-primary"><i class="fa fa-play"></i> {{ trans('main.start_order') }}</button>
@@ -43,7 +46,7 @@
     <div class="vv-card">
         <h2>{{ trans('main.order_items') }} <span class="badge bg-primary-transparent">{{ $order->details->count() }}</span></h2>
 
-        @if($pending)
+        @if($canEdit)
             <form action="{{ route('admin.order.updateQuantity', $order->id) }}" method="POST">
                 @csrf
                 @method('PUT')
@@ -58,7 +61,7 @@
                         <th>{{ trans('main.unit_price') }}</th>
                         <th>{{ trans('main.quantity') }}</th>
                         <th class="text-end">{{ trans('main.line_total') }}</th>
-                        @if($pending)<th class="vv-col-actions">{{ trans('main.action') }}</th>@endif
+                        @if($canEdit)<th class="vv-col-actions">{{ trans('main.action') }}</th>@endif
                     </tr>
                 </thead>
                 <tbody>
@@ -86,14 +89,14 @@
                             </td>
                             <td dir="ltr">{{ number_format((float) $detail->price, 2) }}</td>
                             <td>
-                                @if($pending)
+                                @if($canEdit)
                                     <input type="number" name="quantities[{{ $detail->id }}]" value="{{ old('quantities.' . $detail->id, $detail->quantity) }}" min="1" required class="form-control vv-qty" aria-label="{{ trans('main.quantity') }}">
                                 @else
                                     <b>&times; {{ $detail->quantity }}</b>
                                 @endif
                             </td>
                             <td class="text-end fw-bold" dir="ltr">{{ number_format((float) $detail->quantity * (float) $detail->price, 2) }}</td>
-                            @if($pending)
+                            @if($canEdit)
                                 <td class="vv-col-actions">
                                     <div class="d-flex gap-2">
                                         <button type="button" class="vv-icon-btn" title="{{ trans('main.edit') }}" aria-label="{{ trans('main.edit') }}" onclick="this.closest('tr').querySelector('.vv-qty').select()"><i class="fa fa-pencil"></i></button>
@@ -119,7 +122,7 @@
             <div><dt>{{ trans('main.total_to_pay') }}</dt><dd dir="ltr">{{ number_format($toPay, 2) }}</dd></div>
         </dl>
 
-        @if($pending)
+        @if($canEdit)
                 <div class="vv-actions justify-content-end mt-3">
                     <button type="submit" class="btn btn-outline-primary"><i class="fa fa-save"></i> {{ trans('main.save_quantities') }}</button>
                 </div>

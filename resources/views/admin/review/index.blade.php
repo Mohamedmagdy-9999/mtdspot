@@ -6,14 +6,17 @@
             <h1>{{ trans('main.customer_reviews') }}</h1>
             <p>{{ trans('main.customer_reviews_help') }}</p>
         </div>
+        @allowed('admin.review.store')
         @if(App\Models\Comment::canAddManually())
             <button type="button" class="btn btn-primary px-3" data-bs-toggle="collapse" data-bs-target="#review-form" aria-controls="review-form">
                 <i class="fa fa-plus"></i> {{ trans('main.add_review') }}
             </button>
         @endif
+        @endallowed
     </div>
 
 
+    @allowed('admin.review.store')
     @if(App\Models\Comment::canAddManually())
         <div class="collapse {{ $errors->any() || $comments->isEmpty() ? 'show' : '' }}" id="review-form">
         <div class="vv-card">
@@ -37,6 +40,7 @@
             </form>
         </div>
     @endif
+    @endallowed
 
     <div class="vv-card">
         <div class="table-responsive">
@@ -70,6 +74,7 @@
                             <td><span class="status-badge {{ $comment->show_on_home ? 'active-status' : 'neutral-status' }}">{{ $comment->show_on_home ? trans('main.shown') : trans('main.hidden') }}</span></td>
                             <td>
                                 <div class="d-flex gap-2">
+                                @allowed('admin.review.toggle')
                                 <form action="{{ route('admin.review.toggle', $comment->id) }}" method="POST">
                                     @csrf
                                     @method('PUT')
@@ -77,8 +82,9 @@
                                         {{ $comment->show_on_home ? trans('main.hide') : trans('main.show') }}
                                     </button>
                                 </form>
+                                @endallowed
                                 {{-- A customer's own words can be removed but not rewritten --}}
-                                @include('admin.partials.row-actions', ['edit' => $comment->user_id ? null : route('admin.review.edit', $comment->id), 'delete' => route('admin.review.destroy', $comment->id), 'name' => $comment->user_name])
+                                @include('admin.partials.row-actions', ['resource' => 'review', 'editRoute' => 'admin.review.edit', 'edit' => $comment->user_id ? null : route('admin.review.edit', $comment->id), 'delete' => route('admin.review.destroy', $comment->id), 'name' => $comment->user_name])
                                 </div>
                             </td>
                         </tr>

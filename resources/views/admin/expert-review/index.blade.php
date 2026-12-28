@@ -4,12 +4,14 @@
     <div class="vv-head"><h1>{{ trans('main.expert_reviews') }}</h1></div>
 
 
+    @allowed('admin.expert-review.store')
     <div class="vv-card">
         <form action="{{ route('admin.expert-review.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
             @include('admin.expert-review._fields', ['review' => new App\Models\ExpertReview()])
         </form>
     </div>
+    @endallowed
 
     <div class="vv-card">
         <div class="table-responsive">
@@ -34,12 +36,16 @@
                             <td>{{ $review->is_active ? trans('main.shown') : trans('main.hidden') }}</td>
                             <td>
                                 <div class="d-flex gap-2">
+                                    @allowed('admin.expert-review.edit')
                                     <a href="{{ route('admin.expert-review.edit', $review->id) }}" class="btn btn-sm btn-primary" title="{{ trans('main.edit') }}"><i class="fa fa-pencil"></i></a>
+                                    @endallowed
+                                    @allowed('admin.expert-review.destroy')
                                     <form action="{{ route('admin.expert-review.destroy', $review->id) }}" method="POST" data-confirm="{{ trans('main.confirm_delete') }}">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-sm btn-danger" title="{{ trans('main.delete') }}"><i class="fa fa-trash"></i></button>
                                     </form>
+                                    @endallowed
                                 </div>
                             </td>
                         </tr>

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
@@ -51,7 +52,7 @@ class TeamLog extends Model
     public static function sectionFor($route)
     {
         foreach (Admin::PERMISSIONS + self::OWNER_SECTIONS as $section => $patterns) {
-            if (Str::is($patterns, (string) $route)) {
+            if (Str::is(Arr::flatten((array) $patterns), (string) $route)) {
                 return $section;
             }
         }
