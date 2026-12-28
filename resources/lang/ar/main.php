@@ -177,4 +177,6 @@ return [
     'stopped' => 'متوقف',
     'stop_offer' => 'إيقاف العرض',
     'resume_offer' => 'تشغيل العرض',
+    'filter_by_category' => 'تصفية المنتجات حسب القسم',
+    'all_categories' => 'كل الأقسام',
 ];

@@ -8,7 +8,9 @@
             <div class="hero__track">
                 @foreach($sliders as $slider)
                     <div class="hero__slide {{ $loop->first ? 'is-active' : '' }}">
-                        <img src="{{ $slider->image_url }}" alt="{{ $slider->name_en ?? 'Vibe Vamp' }}">
+                        @if($slider->image_url)
+                            <img src="{{ $slider->image_url }}" alt="{{ $slider->name_en ?? 'Vibe Vamp' }}">
+                        @endif
                         <div class="hero__caption">
                             <div class="container">
                                 <span class="hero__eyebrow">Vibe Vamp Beauty</span>

@@ -32,7 +32,13 @@
                     @foreach($sliders as $slider)
                         <tr>
                             <td>{{ $loop->iteration }}</td>
-                            <td><img src="{{ $slider->image_url }}" style="width:120px;height:56px;object-fit:cover;border-radius:10px" alt=""></td>
+                            <td>
+                                @if($slider->image_url)
+                                    <img src="{{ $slider->image_url }}" style="width:120px;height:56px;object-fit:cover;border-radius:10px" alt="">
+                                @else
+                                    -
+                                @endif
+                            </td>
                             <td>{{ $slider->name_en ?? '-' }}</td>
                             <td>{{ $slider->products_count }}</td>
                             <td>

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Slider;
 use App\Models\Product;
+use App\Models\Category;
 use App\Models\Log;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -14,8 +15,9 @@ class SliderController extends Controller
     {
         $sliders = Slider::withCount('products')->latest()->get();
         $products = Product::latest()->get();
+        $categories = Category::latest()->get();
 
-        return view('admin.slider.index', compact('sliders', 'products'));
+        return view('admin.slider.index', compact('sliders', 'products', 'categories'));
     }
 
     public function store(Request $request)
@@ -30,8 +32,9 @@ class SliderController extends Controller
     {
         $slider = Slider::with('products')->findOrFail($id);
         $products = Product::latest()->get();
+        $categories = Category::latest()->get();
 
-        return view('admin.slider.edit', compact('slider', 'products'));
+        return view('admin.slider.edit', compact('slider', 'products', 'categories'));
     }
 
     public function update(Request $request, $id)
@@ -66,9 +69,9 @@ class SliderController extends Controller
     private function save(Request $request, Slider $slider)
     {
         $data = $request->validate([
-            'image'        => ($slider->exists ? 'nullable' : 'required') . '|image|mimes:jpg,jpeg,png,webp|max:4096',
-            'name_ar'      => 'required|string|max:255',
-            'name_en'      => 'required|string|max:255',
+            'image'        => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
+            'name_ar'      => 'nullable|string|max:255',
+            'name_en'      => 'nullable|string|max:255',
             'desc_ar'      => 'nullable|string|max:2000',
             'desc_en'      => 'nullable|string|max:2000',
             'price'        => 'nullable|numeric|min:0',
@@ -87,6 +90,9 @@ class SliderController extends Controller
             $file->move(public_path('sliders'), $name);
             $slider->image = $name;
         }
+
+        // The image column does not accept NULL, so a slide without a picture stores an empty name
+        $slider->image = $slider->image ?? '';
 
         $slider->save();
         $slider->products()->sync($request->input('product_id', []));

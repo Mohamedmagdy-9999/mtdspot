@@ -7,7 +7,9 @@
     <div class="container">
         @if($live)
             <section class="offer">
-                <img class="offer__image" src="{{ $slider->image_url }}" alt="">
+                @if($slider->image_url)
+                    <img class="offer__image" src="{{ $slider->image_url }}" alt="">
+                @endif
                 <div class="offer__info">
                     <span class="section__eyebrow">Limited offer</span>
                     <h1>{{ $slider->name_en ?? 'Special offer' }}</h1>

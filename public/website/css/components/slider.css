@@ -42,6 +42,7 @@
 /* Offer page */
 .offer { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 2.5rem; align-items: center; padding-top: 2rem; }
 .offer__image { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 20px; background: var(--blush); }
+.offer__info:only-child { grid-column: 1 / -1; }
 .offer__info h1 { margin: .4rem 0 1rem; font-size: clamp(2rem, 4vw, 3rem); }
 .offer__desc { margin-bottom: 1.5rem; color: var(--muted); white-space: pre-line; }
 .offer__label { display: block; margin-bottom: .5rem; font-size: .72rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--pink); }

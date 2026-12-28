@@ -47,11 +47,11 @@
     <link href="{{ asset('admin/assets/plugins/bootstrap/css/' . $bootstrap) }}" rel="stylesheet">
     <link href="{{ asset('admin/assets/css/style.css') }}" rel="stylesheet">
     <link href="{{ asset('admin/assets/plugins/icons/icons.css') }}" rel="stylesheet">
-    <link href="{{ asset('admin/assets/plugins/select2/select2.min.css') }}" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.5/css/select2.min.css" rel="stylesheet">
     <link href="{{ asset('admin/assets/plugins/datatable/css/dataTables.bootstrap5.css') }}" rel="stylesheet">
     <link href="{{ asset('admin/assets/plugins/datatable/css/buttons.bootstrap5.min.css') }}" rel="stylesheet">
     <link href="{{ asset('admin/assets/plugins/datatable/responsive.bootstrap5.min.css') }}" rel="stylesheet">
-    <link href="{{ asset('admin/vv/admin.css') }}?v=1" rel="stylesheet">
+    <link href="{{ asset('admin/vv/admin.css') }}?v=2" rel="stylesheet">
     @livewireStyles
     @stack('styles')
 

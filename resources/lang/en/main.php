@@ -177,4 +177,6 @@ return [
     'stopped' => 'Stopped',
     'stop_offer' => 'Stop offer',
     'resume_offer' => 'Resume offer',
+    'filter_by_category' => 'Filter items by category',
+    'all_categories' => 'All categories',
 ];
