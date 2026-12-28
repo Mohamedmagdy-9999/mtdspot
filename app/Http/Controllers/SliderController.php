@@ -7,6 +7,9 @@ use App\Models\Product;
 use App\Models\Category;
 use App\Models\Log;
 use Illuminate\Http\Request;
+use Illuminate\Database\QueryException;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Str;
@@ -69,27 +72,52 @@ class SliderController extends Controller
         return back()->with('message', trans('main.deleted_successfully'));
     }
 
-    // Runs this project's two new migrations, for hosting without a terminal. Both only add what is missing.
+    // For hosting without a terminal. Runs the two new migrations, then adds any offer column still missing
+    // (for example when the migration files were not uploaded). Nothing existing is changed.
     public function updateDatabase()
     {
+        $errorCode = null;
         $migrations = [
             '2026_12_28_000001_add_reviews_and_missing_product_columns',
             '2026_12_28_000002_add_offer_fields_to_sliders',
         ];
 
-        try {
-            foreach ($migrations as $migration) {
+        // Each step is tried on its own, so one failure does not block the others
+        foreach ($migrations as $migration) {
+            try {
                 Artisan::call('migrate', ['--path' => 'database/migrations/' . $migration . '.php', '--force' => true]);
+            } catch (\Throwable $e) {
+                report($e);
             }
-        } catch (\Throwable $e) {
-            report($e);
-
-            return back()->with('error', trans('main.database_update_failed'));
         }
 
-        // The command succeeds even when the files are not on the server
+        $tables = [
+            'sliders' => [
+                'name_ar' => 'string', 'name_en' => 'string', 'desc_ar' => 'text', 'desc_en' => 'text',
+                'price' => 'decimal', 'discount' => 'decimal', 'expire_date' => 'dateTime', 'is_active' => 'boolean',
+            ],
+            'slider_products' => ['slider_id' => 'unsignedBigInteger', 'product_id' => 'unsignedBigInteger'],
+        ];
+
+        foreach ($tables as $tableName => $columns) {
+            foreach ($columns as $column => $type) {
+                try {
+                    if (!Schema::hasColumn($tableName, $column)) {
+                        Schema::table($tableName, function (Blueprint $table) use ($column, $type) {
+                            $definition = $table->{$type}($column);
+                            $column === 'is_active' ? $definition->default(true) : $definition->nullable();
+                        });
+                    }
+                } catch (\Throwable $e) {
+                    report($e);
+                    // MySQL error number only, for example 1142 (no permission to alter the table)
+                    $errorCode = $e instanceof QueryException ? ($e->errorInfo[1] ?? null) : null;
+                }
+            }
+        }
+
         if (!Slider::hasOfferColumns()) {
-            return back()->with('error', trans('main.database_update_failed'));
+            return back()->with('error', trans('main.database_update_failed') . ($errorCode ? " (MySQL $errorCode)" : ''));
         }
 
         $this->log('تحديث قاعدة البيانات');

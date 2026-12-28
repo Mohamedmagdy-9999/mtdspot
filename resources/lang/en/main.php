@@ -182,5 +182,5 @@ return [
     'update_database' => 'Update database',
     'database_update_needed' => 'The database needs an update before offers can be saved. Open the Slider page and press Update database.',
     'database_updated' => 'Database updated.',
-    'database_update_failed' => 'The database was not updated. Check that the migration files are uploaded, then see storage/logs.',
+    'database_update_failed' => 'The database was not updated. Send the error number below, or the last error in storage/logs, to your developer.',
 ];
