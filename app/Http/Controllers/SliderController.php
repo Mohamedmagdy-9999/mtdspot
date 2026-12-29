@@ -127,7 +127,7 @@ class SliderController extends Controller
             }
         }
 
-        if (!Slider::hasOfferColumns() || !Slider::hasShopTables() || !\App\Models\Comment::canAddManually() || !Schema::hasColumn('settings', 'linkedin') || !\App\Models\SupportChat::ready() || !\App\Models\Position::ready() || !\App\Models\TeamLog::ready() || !\App\Models\SupplierInvoice::ready() || !\App\Models\Notification::canTarget() || !\App\Models\UserPurchaseDetail::canReturn() || !\App\Models\UserPurchase::hasShipping()) {
+        if (!Slider::hasOfferColumns() || !Slider::hasShopTables() || !\App\Models\Comment::canAddManually() || !Schema::hasColumn('settings', 'linkedin') || !\App\Models\SupportChat::ready() || !\App\Models\Position::ready() || !\App\Models\TeamLog::ready() || !\App\Models\SupplierInvoice::ready() || !\App\Models\Notification::canTarget() || !\App\Models\UserPurchaseDetail::canReturn() || !\App\Models\UserPurchase::hasShipping() || !Schema::hasColumn('user_purchases', 'stock_taken')) {
             return back()->with('error', trans('main.database_update_failed') . ($errorCode ? " (MySQL $errorCode)" : ''));
         }
 
