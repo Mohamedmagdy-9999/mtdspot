@@ -171,31 +171,38 @@
     @endif
     </div>
 
-    <aside>
-        <div class="vv-card">
+    <aside class="vv-side">
+        <div class="vv-card vv-side__wide">
             <h2>{{ trans('main.customer') }}</h2>
             @if($customer)
-                <div class="vv-person mb-2">
-                    <span class="vv-avatar">{{ mb_strtoupper(mb_substr($customer->name, 0, 1)) }}</span>
-                    <div><b>{{ $customer->name }} {{ $customer->last_name }}</b><small>#{{ $customer->id }}</small></div>
-                </div>
-                <dl class="vv-facts">
-                    <div><dt>{{ trans('main.phone') }}</dt><dd dir="ltr">@if($customer->phone)<a href="tel:{{ $customer->phone }}">{{ $customer->phone }}</a>@else - @endif</dd></div>
-                    <div><dt>{{ trans('main.email') }}</dt><dd>{{ $customer->email ?: '-' }}</dd></div>
-                </dl>
-
-                <dl class="vv-facts">
-                    <div><dt>{{ trans('main.total_orders') }}</dt><dd>{{ $customerItems['orders'] }}</dd></div>
-                    <div><dt>{{ trans('main.ordered_items') }}</dt><dd>{{ $customerItems['ordered'] }}</dd></div>
-                </dl>
-                @foreach($canReturn ? ['received', 'returned'] : ['received'] as $key)
-                    @php($percent = $customerItems['ordered'] ? round($customerItems[$key] * 100 / $customerItems['ordered']) : 0)
-                    <div class="vv-bar">
-                        <div class="vv-bar__text"><span>{{ trans('main.' . $key . '_items') }}</span><b dir="ltr">{{ $customerItems[$key] }} / {{ $customerItems['ordered'] }} ({{ $percent }}%)</b></div>
-                        <div class="vv-bar__track"><i style="width: {{ min($percent, 100) }}%"></i></div>
+                <div class="vv-customer">
+                    <div class="vv-person">
+                        <span class="vv-avatar">{{ mb_strtoupper(mb_substr($customer->name, 0, 1)) }}</span>
+                        <div><b>{{ $customer->name }} {{ $customer->last_name }}</b><small>#{{ $customer->id }}</small></div>
                     </div>
-                @endforeach
-                <small class="text-muted d-block">{{ trans('main.customer_items_note') }}</small>
+                    <ul class="vv-contact">
+                        <li><i class="fa fa-phone"></i> @if($customer->phone)<a href="tel:{{ $customer->phone }}" dir="ltr">{{ $customer->phone }}</a>@else - @endif</li>
+                        <li><i class="fa fa-envelope"></i> <span>{{ $customer->email ?: '-' }}</span></li>
+                    </ul>
+                </div>
+
+                <div class="vv-kpis">
+                    <div class="vv-kpi"><span>{{ trans('main.total_orders') }}</span><strong>{{ $customerItems['orders'] }}</strong></div>
+                    <div class="vv-kpi"><span>{{ trans('main.ordered_items') }}</span><strong>{{ $customerItems['ordered'] }}</strong></div>
+                    @foreach(['received' => 'good', 'returned' => 'bad'] as $key => $tone)
+                        @php
+                            $known = $key === 'received' || $canReturn;
+                            $percent = $customerItems['ordered'] ? round($customerItems[$key] * 100 / $customerItems['ordered']) : 0;
+                        @endphp
+                        <div class="vv-kpi vv-kpi--{{ $tone }}">
+                            <span>{{ trans('main.' . $key . '_items') }}</span>
+                            <strong dir="ltr">{{ $known ? $percent . '%' : '-' }}</strong>
+                            <small dir="ltr">{{ $known ? $customerItems[$key] . ' / ' . $customerItems['ordered'] : '' }}</small>
+                            <span class="vv-kpi__track"><i style="width: {{ $known ? min($percent, 100) : 0 }}%"></i></span>
+                        </div>
+                    @endforeach
+                </div>
+                <p class="vv-note">{{ trans('main.customer_items_note') }}@unless($canReturn) {{ trans('main.returns_update_needed') }}@endunless</p>
             @else
                 <p class="text-muted mb-0">{{ trans('main.unknown_user') }}</p>
             @endif
@@ -204,16 +211,21 @@
         <div class="vv-card">
             <h2>{{ trans('main.delivery_address') }}</h2>
             @if($address)
-                <p class="fw-bold mb-1">{{ collect([$named($address->governorate), $named($address->city)])->filter()->implode(' · ') }}</p>
-                <p class="mb-2">{{ $address->address }}</p>
-                <dl class="vv-facts">
-                    <div><dt>{{ trans('main.building') }}</dt><dd>{{ $address->building_no ?: '-' }}</dd></div>
-                    <div><dt>{{ trans('main.floor') }}</dt><dd>{{ $address->floor_no ?: '-' }}</dd></div>
-                    <div><dt>{{ trans('main.flat') }}</dt><dd>{{ $address->flat_no ?: '-' }}</dd></div>
-                    @if($address->phone)
-                        <div><dt>{{ trans('main.phone') }}</dt><dd dir="ltr">{{ $address->phone }}</dd></div>
-                    @endif
-                </dl>
+                <div class="vv-address">
+                    <i class="fa fa-map-marker"></i>
+                    <div>
+                        <b>{{ collect([$named($address->governorate), $named($address->city)])->filter()->implode(' · ') }}</b>
+                        <p>{{ $address->address }}</p>
+                    </div>
+                </div>
+                <div class="vv-chips">
+                    <div><span>{{ trans('main.building') }}</span><b>{{ $address->building_no ?: '-' }}</b></div>
+                    <div><span>{{ trans('main.floor') }}</span><b>{{ $address->floor_no ?: '-' }}</b></div>
+                    <div><span>{{ trans('main.flat') }}</span><b>{{ $address->flat_no ?: '-' }}</b></div>
+                </div>
+                @if($address->phone)
+                    <ul class="vv-contact mt-3"><li><i class="fa fa-phone"></i> <a href="tel:{{ $address->phone }}" dir="ltr">{{ $address->phone }}</a></li></ul>
+                @endif
             @else
                 <p class="text-muted mb-0">{{ trans('main.no_address') }}</p>
             @endif
@@ -221,9 +233,10 @@
 
         <div class="vv-card">
             <h2>{{ trans('main.payment') }}</h2>
-            <dl class="vv-facts">
+            <dl class="vv-rows">
                 <div><dt>{{ trans('main.payment_method') }}</dt><dd>{{ $order->status == 1 ? trans('main.visa') : trans('main.cash') }}</dd></div>
                 <div><dt>{{ trans('main.coupon') }}</dt><dd>{{ $order->coupon->code ?? '-' }}</dd></div>
+                <div class="vv-rows__total"><dt>{{ trans('main.total_to_pay') }}</dt><dd dir="ltr">{{ number_format($toPay, 2) }}</dd></div>
             </dl>
         </div>
     </aside>
