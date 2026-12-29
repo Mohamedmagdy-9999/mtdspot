@@ -118,14 +118,18 @@ class HomeController extends Controller
         return response()->json(['status' => 200, 'message' => 'success', 'data' => !$favorite]);
     }
 
-    // The signed-in user's bagged or saved offers. Deleted offers are left out.
+    // The signed-in user's bagged or saved offers. Expired, stopped and deleted offers are left out.
     private function userOffers($model)
     {
         if (!Slider::hasShopTables()) {
             return collect();
         }
 
-        return $model::with('slider.products')->has('slider')->where('user_id', auth()->id())->latest()->get();
+        return $model::with('slider.products')
+            ->whereHas('slider', function ($query) {
+                $query->live();
+            })
+            ->where('user_id', auth()->id())->latest()->get();
     }
 
     private function offerData(Slider $slider)

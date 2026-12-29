@@ -101,6 +101,7 @@
                 <div class="summary__row"><span>Subtotal</span><span id="checkout-subtotal"></span></div>
                 <div class="summary__row" id="discount-row" hidden><span>Discount</span><span id="checkout-discount"></span></div>
                 <div class="summary__row" id="shipping-row" hidden><span>Delivery</span><span id="checkout-shipping"></span></div>
+                <div class="summary__row" id="days-row" hidden><span>Delivery time</span><span id="checkout-days"></span></div>
                 <div class="summary__row summary__row--total"><span>Total</span><span id="checkout-total"></span></div>
                 <button type="button" class="btn btn--primary btn--block" data-place-order style="margin-top: 1.25rem;" disabled>Place order</button>
             </aside>
@@ -137,6 +138,14 @@
     // Delivery cost of each saved address. The server works it out again when the order is placed.
     const chargesDelivery = @json(\App\Models\UserPurchase::hasShipping());
     let shippingByAddress = {};
+    let daysByAddress = {};
+
+    // The admin types delivery days as free text: a bare number or range gets the word "days"
+    function deliveryTime(city) {
+        const days = String((city && city.delivery_days) || '').trim();
+        if (!/^\d+(\s*-\s*\d+)?$/.test(days)) return days;
+        return days + (days === '1' ? ' day' : ' days');
+    }
     let discount = 0;
     let appliedCoupon = null;
 
@@ -153,6 +162,9 @@
         const shipping = selected ? shippingByAddress[selected.value] || 0 : 0;
         $('shipping-row').hidden = !chargesDelivery || !selected;
         $('checkout-shipping').textContent = shipping ? VV.money(shipping) : 'Free';
+        const days = selected ? daysByAddress[selected.value] || '' : '';
+        $('days-row').hidden = !days;
+        $('checkout-days').textContent = days;
         $('checkout-total').textContent = $('mobile-total').textContent = VV.money(subtotal - discount + shipping);
     }
 
@@ -183,6 +195,7 @@
     async function loadAddresses(selectId) {
         const data = await VV.request(@json(route('user.addresses')));
         const addresses = data.data || [];
+        daysByAddress = Object.fromEntries(addresses.map((a) => [a.id, deliveryTime(a.city)]));
         shippingByAddress = chargesDelivery
             ? Object.fromEntries(addresses.map((a) => [a.id, Number(a.city && a.city.shipping_price) || 0]))
             : {};
@@ -193,6 +206,10 @@
                     <strong>${VV.escape((a.city && a.city.name_en) || a.city_name || 'Shipping address')}</strong>
                     <span>${VV.escape(a.address)}, Building ${VV.escape(a.building_no)}, Floor ${VV.escape(a.floor_no)}, Flat ${VV.escape(a.flat_no)}</span>
                     <span>${VV.escape(a.phone || '')}</span>
+                    <span>${[
+                        chargesDelivery ? 'Delivery: ' + (Number(a.city && a.city.shipping_price) ? VV.money(a.city.shipping_price) : 'Free') : '',
+                        deliveryTime(a.city) ? 'Arrives in ' + VV.escape(deliveryTime(a.city)) : ''
+                    ].filter(Boolean).join(' · ')}</span>
                 </div>
                 <input type="radio" name="address_id" value="${VV.escape(a.id)}" ${(selectId ? a.id == selectId : index === 0) ? 'checked' : ''}>
             </label>
