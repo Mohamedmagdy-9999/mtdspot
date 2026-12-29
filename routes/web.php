@@ -81,12 +81,13 @@ Route::middleware('auth')->group(function () {
         Route::get('cart_items', 'HomeController@getCartItems')->name('getCartItems');
         Route::delete('cart_item/remove/{id}', 'HomeController@removeCartItem')->name('removeCartItem');
         Route::post('cart_item/update/{id}', 'HomeController@updateCartItem')->name('updateCartItem');
+       // The bag and checkout are one side panel (partials/bag-drawer) that opens over the home page
        Route::get('user_cart', function() {
-            return view('website.cart');
+            return redirect()->route('home', ['bag' => 1]);
         })->name('user_cart');
 
         Route::get('checkout', function() {
-            return view('website.checkout');
+            return redirect()->route('home', ['bag' => 'checkout']);
         })->name('checkout');
 
          Route::post('create_order', 'HomeController@create_order')->name('create_order');

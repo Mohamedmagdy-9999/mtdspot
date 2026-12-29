@@ -1,0 +1,44 @@
+/* Bag and checkout side panel */
+body.has-bag { overflow: hidden; }
+.bag { position: fixed; inset: 0 0 0 auto; width: min(480px, 100%); max-width: 100%; height: 100%; max-height: 100%; margin: 0; padding: 0; border: 0; background: var(--white); color: var(--text); box-shadow: var(--shadow-lg); overflow: hidden; }
+.bag[open] { display: flex; flex-direction: column; animation: bag-in .25s ease; }
+.bag::backdrop { background: rgba(59, 13, 36, .45); }
+@keyframes bag-in { from { transform: translateX(100%); } }
+
+.bag__header { display: flex; align-items: center; gap: .75rem; padding: 1rem 1.25rem; border-bottom: 1px solid var(--border); }
+.bag__title { display: flex; flex: 1; align-items: center; gap: .65rem; font-size: 1.35rem; }
+.bag__title i { font-size: 1.1rem; color: var(--pink); }
+.bag__icon { display: grid; place-items: center; flex: 0 0 38px; height: 38px; border-radius: 50%; font-size: 1.15rem; }
+.bag__icon:hover { background: var(--blush); color: var(--pink); }
+.bag:not([data-step="checkout"]) .bag__back { display: none; }
+.bag__body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 0 1.25rem; }
+.bag__view { display: none; }
+.bag[data-step="bag"] [data-view="bag"], .bag[data-step="checkout"] [data-view="checkout"], .bag[data-step="done"] [data-view="done"] { display: block; }
+.bag__section { padding: 1.25rem 0; border-bottom: 1px solid var(--border); }
+.bag__section:last-child { border-bottom: 0; }
+.bag .choices { grid-template-columns: minmax(0, 1fr); }
+.bag__footer { padding: 1rem 1.25rem; border-top: 1px solid var(--border); }
+.bag__footer[hidden] { display: none; }
+.bag__action { display: flex; justify-content: center; gap: .75rem; min-height: 54px; font-size: 1rem; }
+.bag__empty { padding: 4rem 0; text-align: center; }
+.bag__empty > i { font-size: 2.5rem; color: var(--pink); }
+.bag__empty p { margin: .35rem 0 1.25rem; color: var(--muted); }
+.bag .done { margin: 0; padding: 3rem 0; border: 0; box-shadow: none; }
+
+.bag-item { display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 1rem; padding: 1.25rem 0; border-bottom: 1px solid var(--border); }
+.bag-item:last-child { border-bottom: 0; }
+.bag-item.is-busy { opacity: .45; pointer-events: none; }
+.bag-item__image { width: 100px; height: 100px; object-fit: cover; border-radius: var(--radius-sm); background: var(--blush); }
+.bag-item__info { display: flex; flex-direction: column; align-items: flex-start; gap: .4rem; min-width: 0; overflow-wrap: anywhere; }
+.bag-item__name { font-weight: 600; line-height: 1.4; }
+.bag-item__name:hover { color: var(--pink); }
+.bag-item__total { font-size: .9375rem; color: var(--wine); }
+.bag-item__controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .9rem; margin-top: .2rem; }
+.bag-qty { display: flex; align-items: center; border: 1px solid var(--border); border-radius: 8px; }
+.bag-qty button { width: 36px; height: 36px; font-size: 1.15rem; }
+.bag-qty button:disabled { opacity: .3; cursor: not-allowed; }
+.bag-qty output { min-width: 32px; text-align: center; font-weight: 600; }
+.bag-item__link { font-size: .8125rem; color: var(--muted); text-decoration: underline; text-underline-offset: 4px; }
+.bag-item__link:hover { color: var(--pink); }
+
+@media (prefers-reduced-motion: reduce) { .bag[open] { animation: none; } }

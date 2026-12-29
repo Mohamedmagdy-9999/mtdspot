@@ -16,7 +16,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@400;500;600;700;800&display=swap">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link rel="stylesheet" href="{{ asset('website/css/main.css') }}?v=15">
+    <link rel="stylesheet" href="{{ asset('website/css/main.css') }}?v=16">
 </head>
 <body>
     <a href="#content" class="skip-link">Skip to content</a>
@@ -165,6 +165,10 @@
 
     <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
 
+    @auth
+        @include('website.partials.bag-drawer')
+    @endauth
+
     <script>
         window.VV = {
             auth: @json(auth()->check()),
@@ -181,6 +185,9 @@
         };
     </script>
     <script src="{{ asset('website/js/main.js') }}?v=5"></script>
+    @auth
+        <script src="{{ asset('website/js/bag.js') }}?v=1"></script>
+    @endauth
     @if($chatReady)
         <script src="{{ asset('website/js/chat.js') }}?v=1"></script>
     @endif
