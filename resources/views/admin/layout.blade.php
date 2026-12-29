@@ -166,6 +166,17 @@
                 </div>
             @endif
 
+            {{-- Updates the feature pages do not ask for themselves --}}
+            @if($me && $me->isOwner() && !(\App\Models\UserPurchase::hasShipping() && \App\Models\UserPurchaseDetail::canReturn()))
+                <div class="alert alert-warning d-flex flex-wrap align-items-center justify-content-between gap-3">
+                    <span>{{ trans('main.orders_update_needed') }}</span>
+                    <form action="{{ route('admin.update_database') }}" method="POST">
+                        @csrf
+                        <button type="submit" class="btn btn-primary">{{ trans('main.update_database') }}</button>
+                    </form>
+                </div>
+            @endif
+
             @yield('content')
         </div>
         <footer class="vv-footer">&copy; {{ date('Y') }} Vibe Vamp</footer>

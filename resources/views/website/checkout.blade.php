@@ -160,8 +160,8 @@
         $('checkout-discount').textContent = '−' + VV.money(discount);
         const selected = document.querySelector('input[name="address_id"]:checked');
         const shipping = selected ? shippingByAddress[selected.value] || 0 : 0;
-        $('shipping-row').hidden = !chargesDelivery || !selected;
-        $('checkout-shipping').textContent = shipping ? VV.money(shipping) : 'Free';
+        $('shipping-row').hidden = !chargesDelivery;
+        $('checkout-shipping').textContent = !selected ? 'Choose an address' : (shipping ? VV.money(shipping) : 'Free');
         const days = selected ? daysByAddress[selected.value] || '' : '';
         $('days-row').hidden = !days;
         $('checkout-days').textContent = days;

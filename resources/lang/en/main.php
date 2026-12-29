@@ -518,4 +518,5 @@ return [
     'customer_items_note' => 'All orders of this customer, except cancelled ones. Percentages are of the items ordered.',
     'returns_update_needed' => 'Press "Update database" once to record returns.',
     'delivery_cost' => 'Delivery cost',
+    'orders_update_needed' => 'Press "Update database" once to charge delivery at checkout and to record returns.',
 ];
