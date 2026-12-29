@@ -13,7 +13,7 @@ class UserPurchase extends Model
      protected $appends = ['delivery_date'];
 
     // Kept out of the mobile API responses, which keep their shape
-    protected $hidden = ['shipping_price'];
+    protected $hidden = ['shipping_price', 'stock_taken'];
 
     public static function hasShipping()
     {
@@ -37,6 +37,29 @@ class UserPurchase extends Model
         }
 
         return static::hasShipping();
+    }
+
+    // Only orders marked stock_taken give pieces back when they are edited or deleted: older orders never took any.
+    // Adds the column when missing, like ensureShipping().
+    public static function ensureStockTaken()
+    {
+        $has = function () {
+            return \Illuminate\Support\Facades\Schema::hasColumn('user_purchases', 'stock_taken');
+        };
+
+        if ($has()) {
+            return true;
+        }
+
+        try {
+            \Illuminate\Support\Facades\Schema::table('user_purchases', function ($table) {
+                $table->boolean('stock_taken')->default(false);
+            });
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
+        return $has();
     }
 
     public function user()

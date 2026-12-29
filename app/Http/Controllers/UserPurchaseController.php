@@ -6,6 +6,7 @@ use App\Models\UserPurchase;
 use Illuminate\Http\Request;
 use App\Models\UserPurchaseDetail;
 use App\Models\Log;
+use App\Models\Product;
 use Illuminate\Support\Facades\DB;
 class UserPurchaseController extends Controller
 {
@@ -140,6 +141,11 @@ class UserPurchaseController extends Controller
         }
 
         DB::transaction(function () use ($order) {
+            if ($order->stock_taken) {
+                foreach ($order->details as $detail) {
+                    Product::returnStock($detail->product_id, $detail->quantity);
+                }
+            }
             $order->details()->delete();
             $order->delete();
             $this->log('حذف الطلب ' . $order->id);
@@ -158,7 +164,11 @@ class UserPurchaseController extends Controller
         }
 
         DB::transaction(function () use ($order, $item) {
-            $order->details()->findOrFail($item)->delete();
+            $detail = $order->details()->findOrFail($item);
+            if ($order->stock_taken) {
+                Product::returnStock($detail->product_id, $detail->quantity);
+            }
+            $detail->delete();
             $this->updateTotals($order);
             $this->log('حذف منتج من الطلب ' . $order->id);
         });
@@ -238,6 +248,17 @@ class UserPurchaseController extends Controller
                 }
 
                 $quantity = (int) $request->quantities[$detail->id];
+
+                // An edited order takes the extra pieces from stock, or gives the spare ones back
+                $change = $quantity - (int) $detail->quantity;
+                if ($order->stock_taken && $change > 0 && Product::takeStock([$detail->product_id => $change])) {
+                    DB::rollBack();
+
+                    return redirect()->back()->with('error', trans('main.not_enough_stock'));
+                }
+                if ($order->stock_taken && $change < 0) {
+                    Product::returnStock($detail->product_id, -$change);
+                }
 
                 $detail->quantity = $quantity;
                 $detail->save();

@@ -15,6 +15,46 @@ class Product extends Model
 
     protected $hidden = ['category_id', 'supplier_id', 'images','created_at','updated_at','category','supplier','colors'];
 
+    // Takes the ordered pieces ([product id => quantity]) out of stock. Call inside a transaction and roll it back
+    // when this returns [product, pieces left]; null means everything was taken. An empty stock is not tracked.
+    // Check and subtraction are one UPDATE, so two orders at the same moment cannot both get the last piece.
+    public static function takeStock(array $needed)
+    {
+        // Always in the same order, so two orders cannot block each other
+        ksort($needed);
+
+        foreach ($needed as $id => $quantity) {
+            $product = static::find($id);
+            $quantity = (int) $quantity;
+
+            if (!$product || !is_numeric($product->stock) || $quantity < 1) {
+                continue;
+            }
+
+            $taken = \DB::table('products')->where('id', $id)
+                ->whereRaw('CAST(stock AS SIGNED) >= ?', [$quantity])
+                ->update(['stock' => \DB::raw('CAST(stock AS SIGNED) - ' . $quantity)]);
+
+            if (!$taken) {
+                $left = \DB::table('products')->where('id', $id)->lockForUpdate()->value('stock');
+
+                return [$product, max(0, (int) $left)];
+            }
+        }
+
+        return null;
+    }
+
+    public static function returnStock($id, $quantity)
+    {
+        $product = static::find($id);
+
+        if ($product && is_numeric($product->stock) && (int) $quantity > 0) {
+            \DB::table('products')->where('id', $id)
+                ->update(['stock' => \DB::raw('CAST(stock AS SIGNED) + ' . (int) $quantity)]);
+        }
+    }
+
     public function getImagesUrlsAttribute()
     {
         if (!$this->images) {

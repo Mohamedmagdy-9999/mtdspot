@@ -90,6 +90,7 @@ class SliderController extends Controller
             '2026_12_28_000010_add_user_to_notifications',
             '2026_12_28_000011_add_returns_to_order_items',
             '2026_12_28_000012_add_shipping_to_orders',
+            '2026_12_28_000013_add_stock_taken_to_orders',
         ];
 
         // Each step is tried on its own, so one failure does not block the others

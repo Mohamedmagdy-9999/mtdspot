@@ -519,4 +519,5 @@ return [
     'returns_update_needed' => 'Press "Update database" once to record returns.',
     'delivery_cost' => 'Delivery cost',
     'orders_update_needed' => 'Press "Update database" once to charge delivery at checkout and to record returns.',
+    'not_enough_stock' => 'There is not enough stock for this quantity.',
 ];

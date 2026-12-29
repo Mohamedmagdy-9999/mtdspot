@@ -724,7 +724,29 @@ class ApiController extends Controller
                     return $item->slider->bagPrice() * $item->quantity;
                 });
 
+                // Before the transaction: changing a table would end it
+                $tracksStock = UserPurchase::ensureStockTaken();
+
                 DB::beginTransaction();
+
+                $needed = [];
+                foreach ($request->input('items', []) as $line) {
+                    $needed[$line['product_id']] = ($needed[$line['product_id']] ?? 0) + $line['quantity'];
+                }
+                foreach ($this->offerOrderLines($cartOffers) as $line) {
+                    $needed[$line['product']->id] = ($needed[$line['product']->id] ?? 0) + $line['quantity'];
+                }
+
+                if ($short = Product::takeStock($needed)) {
+                    DB::rollBack();
+                    [$product, $left] = $short;
+
+                    return response()->json([
+                        'status' => 400,
+                        'message' => $left ? 'المتاح من ' . $product->name_ar . ' هو ' . $left . ' فقط' : 'نفدت كمية ' . $product->name_ar,
+                        'data' => [],
+                    ]);
+                }
 
                 $order = new UserPurchase();
                 $order->user_id = $user->id;
@@ -736,6 +758,9 @@ class ApiController extends Controller
                 $order->coupon_id = $coupon->id ?? null;
                 $order->user_address_id = $request->user_address_id;
                 $order->status = $request->status;
+                if ($tracksStock) {
+                    $order->stock_taken = 1;
+                }
                
                 $order->payment_referrence = $request->payment_referrence;
                 $order->save();

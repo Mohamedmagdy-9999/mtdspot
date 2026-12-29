@@ -633,7 +633,29 @@ class HomeController extends Controller
                     ]);
                 }
 
+                // Before the transaction: changing a table would end it
+                $tracksStock = UserPurchase::ensureStockTaken();
+
                 DB::beginTransaction();
+
+                $needed = [];
+                foreach ($request->input('items', []) as $line) {
+                    $needed[$line['product_id']] = ($needed[$line['product_id']] ?? 0) + $line['quantity'];
+                }
+                foreach ($this->offerOrderLines($cartOffers) as $line) {
+                    $needed[$line['product']->id] = ($needed[$line['product']->id] ?? 0) + $line['quantity'];
+                }
+
+                if ($short = Product::takeStock($needed)) {
+                    DB::rollBack();
+                    [$product, $left] = $short;
+
+                    return response()->json([
+                        'status' => 400,
+                        'message' => $left ? 'Only ' . $left . ' left of ' . $product->name_en : $product->name_en . ' is sold out',
+                        'data' => [],
+                    ]);
+                }
 
 
                 $order = new UserPurchase();
@@ -649,6 +671,9 @@ class HomeController extends Controller
                     $order->shipping_price = (float) optional($address->city)->shipping_price;
                 }
                 $order->status = $request->status;
+                if ($tracksStock) {
+                    $order->stock_taken = 1;
+                }
                
                 $order->payment_referrence = $request->payment_referrence;
                 $order->save();
