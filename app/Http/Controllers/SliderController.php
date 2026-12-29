@@ -88,6 +88,7 @@ class SliderController extends Controller
             '2026_12_28_000008_create_team_logs',
             '2026_12_28_000009_create_supplier_invoices',
             '2026_12_28_000010_add_user_to_notifications',
+            '2026_12_28_000011_add_returns_to_order_items',
         ];
 
         // Each step is tried on its own, so one failure does not block the others
@@ -124,7 +125,7 @@ class SliderController extends Controller
             }
         }
 
-        if (!Slider::hasOfferColumns() || !Slider::hasShopTables() || !\App\Models\Comment::canAddManually() || !Schema::hasColumn('settings', 'linkedin') || !\App\Models\SupportChat::ready() || !\App\Models\Position::ready() || !\App\Models\TeamLog::ready() || !\App\Models\SupplierInvoice::ready() || !\App\Models\Notification::canTarget()) {
+        if (!Slider::hasOfferColumns() || !Slider::hasShopTables() || !\App\Models\Comment::canAddManually() || !Schema::hasColumn('settings', 'linkedin') || !\App\Models\SupportChat::ready() || !\App\Models\Position::ready() || !\App\Models\TeamLog::ready() || !\App\Models\SupplierInvoice::ready() || !\App\Models\Notification::canTarget() || !\App\Models\UserPurchaseDetail::canReturn()) {
             return back()->with('error', trans('main.database_update_failed') . ($errorCode ? " (MySQL $errorCode)" : ''));
         }
 

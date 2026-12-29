@@ -50,7 +50,55 @@ class UserPurchaseController extends Controller
     public function show($id)
     {
         $order = UserPurchase::with('user', 'coupon', 'address.city', 'address.governorate', 'details.product', 'details.category', 'details.supplier', 'details.slider')->findOrFail($id);
-        return view('admin.order.show',compact('order'));
+        $canReturn = UserPurchaseDetail::canReturn();
+        $customerItems = $order->user ? $this->customerItems($order->user_id, $canReturn) : null;
+
+        return view('admin.order.show', compact('order', 'canReturn', 'customerItems'));
+    }
+
+    // Pieces ordered, received and sent back by one customer, over all orders that were not cancelled
+    private function customerItems($userId, $canReturn)
+    {
+        $orders = UserPurchase::where('user_id', $userId)
+            ->where(function ($query) {
+                $query->whereNull('order_status')->orWhere('order_status', '!=', 'cancelled');
+            })
+            ->pluck('id');
+        $lines = UserPurchaseDetail::whereIn('user_purchase_id', $orders);
+
+        return [
+            'orders' => $orders->count(),
+            'ordered' => (int) (clone $lines)->sum('quantity'),
+            'received' => (int) (clone $lines)->where('transefer', 'delivered')->sum('quantity'),
+            'returned' => $canReturn ? (int) (clone $lines)->sum('returned_quantity') : 0,
+        ];
+    }
+
+    // Save how many pieces of each delivered line came back. Order totals and stock are not changed.
+    public function updateReturns(Request $request, $id)
+    {
+        if (!UserPurchaseDetail::canReturn()) {
+            return back()->with('error', trans('main.returns_update_needed'));
+        }
+
+        $request->validate([
+            'returns' => 'required|array',
+            'returns.*' => 'required|integer|min:0',
+        ]);
+
+        $order = UserPurchase::findOrFail($id);
+
+        DB::transaction(function () use ($request, $order) {
+            foreach ($order->details()->where('transefer', 'delivered')->get() as $detail) {
+                if (isset($request->returns[$detail->id])) {
+                    // Never more than was bought
+                    $detail->update(['returned_quantity' => min((int) $request->returns[$detail->id], (int) $detail->quantity)]);
+                }
+            }
+            $this->log('تسجيل مرتجعات الطلب ' . $order->id);
+        });
+
+        return back()->with('message', trans('main.updated_successfully'));
     }
 
     /**

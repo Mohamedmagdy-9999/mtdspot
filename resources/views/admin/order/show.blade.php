@@ -20,6 +20,8 @@
     $toPay = $afterCoupon > 0 ? $afterCoupon : $total;
     $customer = $order->user;
     $address = $order->address;
+    $delivered = $order->details->where('transefer', 'delivered');
+    $canSaveReturns = $canReturn && $account->canRoute('admin.order.returns');
 @endphp
 
 <div class="vv-head">
@@ -43,6 +45,7 @@
 </div>
 
 <div class="vv-detail">
+    <div>
     <div class="vv-card">
         <h2>{{ trans('main.order_items') }} <span class="badge bg-primary-transparent">{{ $order->details->count() }}</span></h2>
 
@@ -138,6 +141,36 @@
         @endif
     </div>
 
+    @if($delivered->count() && $canReturn)
+        <div class="vv-card vv-returns">
+            <h2>{{ trans('main.returns') }}</h2>
+            <form action="{{ route('admin.order.returns', $order->id) }}" method="POST">
+                @csrf
+                @method('PUT')
+                <dl class="vv-totals">
+                    @foreach($delivered as $detail)
+                        <div>
+                            <dt>{{ $named($detail->product) ?: '-' }} &times; {{ $detail->quantity }}</dt>
+                            <dd>
+                                @if($canSaveReturns)
+                                    <input type="number" name="returns[{{ $detail->id }}]" value="{{ old('returns.' . $detail->id, (int) $detail->returned_quantity) }}" min="0" max="{{ $detail->quantity }}" required class="form-control vv-qty" aria-label="{{ trans('main.returned_items') }}">
+                                @else
+                                    <b>{{ (int) $detail->returned_quantity }}</b>
+                                @endif
+                            </dd>
+                        </div>
+                    @endforeach
+                </dl>
+                @if($canSaveReturns)
+                    <div class="vv-actions justify-content-end mt-3">
+                        <button type="submit" class="btn btn-outline-primary"><i class="fa fa-undo"></i> {{ trans('main.save_returns') }}</button>
+                    </div>
+                @endif
+            </form>
+        </div>
+    @endif
+    </div>
+
     <aside>
         <div class="vv-card">
             <h2>{{ trans('main.customer') }}</h2>
@@ -150,6 +183,19 @@
                     <div><dt>{{ trans('main.phone') }}</dt><dd dir="ltr">@if($customer->phone)<a href="tel:{{ $customer->phone }}">{{ $customer->phone }}</a>@else - @endif</dd></div>
                     <div><dt>{{ trans('main.email') }}</dt><dd>{{ $customer->email ?: '-' }}</dd></div>
                 </dl>
+
+                <dl class="vv-facts">
+                    <div><dt>{{ trans('main.total_orders') }}</dt><dd>{{ $customerItems['orders'] }}</dd></div>
+                    <div><dt>{{ trans('main.ordered_items') }}</dt><dd>{{ $customerItems['ordered'] }}</dd></div>
+                </dl>
+                @foreach($canReturn ? ['received', 'returned'] : ['received'] as $key)
+                    @php($percent = $customerItems['ordered'] ? round($customerItems[$key] * 100 / $customerItems['ordered']) : 0)
+                    <div class="vv-bar">
+                        <div class="vv-bar__text"><span>{{ trans('main.' . $key . '_items') }}</span><b dir="ltr">{{ $customerItems[$key] }} / {{ $customerItems['ordered'] }} ({{ $percent }}%)</b></div>
+                        <div class="vv-bar__track"><i style="width: {{ min($percent, 100) }}%"></i></div>
+                    </div>
+                @endforeach
+                <small class="text-muted d-block">{{ trans('main.customer_items_note') }}</small>
             @else
                 <p class="text-muted mb-0">{{ trans('main.unknown_user') }}</p>
             @endif

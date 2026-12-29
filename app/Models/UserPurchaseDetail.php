@@ -11,9 +11,14 @@ class UserPurchaseDetail extends Model
 
     protected $guarded  = [];
 
-    // slider_id is for the admin order page only, so API responses keep their shape
-    protected $hidden = ['product','color','slider_id','slider'];
+    // slider_id and returned_quantity are for the admin order page only, so API responses keep their shape
+    protected $hidden = ['product','color','slider_id','slider','returned_quantity'];
     protected $appends = ['product_name','product_images_url','color_name','product_code','product_stock'];
+    public static function canReturn()
+    {
+        return \Illuminate\Support\Facades\Schema::hasColumn('user_purchase_details', 'returned_quantity');
+    }
+
     // The offer this line was bought in, if any
     public function slider()
     {

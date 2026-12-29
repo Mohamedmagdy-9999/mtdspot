@@ -28,7 +28,7 @@ class Admin extends Authenticatable
         'reports' => ['view' => ['admin.report.*']],
         'orders' => [
             'view' => ['admin.order.index', 'admin.order.show'],
-            'edit' => ['admin.order.updateQuantity', 'admin.order.removeItem'],
+            'edit' => ['admin.order.updateQuantity', 'admin.order.removeItem', 'admin.order.returns'],
             'start' => ['admin.start_order'],
             'delete' => ['admin.order.destroy'],
         ],

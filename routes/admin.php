@@ -55,6 +55,7 @@
           Route::resource('order', 'UserPurchaseController');
           Route::put('orders/{id}/update-quantity', 'UserPurchaseController@updateQuantity')
          ->name('order.updateQuantity');
+          Route::put('orders/{id}/returns', 'UserPurchaseController@updateReturns')->name('order.returns');
           Route::resource('coupon', 'CouponController');
           Route::resource('governorate', 'GovernorateController');
           Route::resource('city', 'CityController');
