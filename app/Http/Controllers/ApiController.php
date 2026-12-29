@@ -14,6 +14,8 @@ use App\Models\Supplier;
 use App\Models\Color;
 use App\Models\ProductColor;
 use App\Models\Slider;
+use App\Models\CartOffer;
+use Illuminate\Support\Facades\DB;
 use App\Models\UserPurchase;
 use App\Models\UserPurchaseDetail;
 use Str;
@@ -33,6 +35,7 @@ use App\Models\Term;
 use App\Models\Notification;
 class ApiController extends Controller
 {
+    use Concerns\OfferOrderLines;
    
 
     public function setting()
@@ -686,7 +689,9 @@ class ApiController extends Controller
                 $validated = $request->validate([
                     'total' => 'required',
                   
-                    'items' => 'required|array|min:1',
+                    'items' => 'required_without:offers|array',
+                    'offers' => 'array',
+                    'offers.*' => 'integer',
                     'items.*.product_id' => 'required|integer|exists:products,id',
                     'items.*.price' => 'required|numeric',
                     'items.*.quantity' => 'required|integer|min:1',
@@ -697,11 +702,33 @@ class ApiController extends Controller
                 $coupon = Coupon::where('code', $request->code)->first();
 
 
+                // Offers are priced here, never from the request. The request only says which bag rows to order.
+                $offerIds = $request->input('offers', []);
+                $cartOffers = count($offerIds) === 0 ? collect()
+                    : CartOffer::with('slider.products')->has('slider')
+                        ->where('user_id', $user->id)->whereIn('id', $offerIds)->get();
+
+                if ($cartOffers->count() !== count($offerIds)
+                    || $cartOffers->contains(function ($item) { return !$item->slider->isAvailable(); })) {
+                    return response()->json([
+                        'status' => 400,
+                        'message' => 'An offer in your bag is no longer available',
+                        'data' => [],
+                    ]);
+                }
+
+                $offersTotal = $cartOffers->sum(function ($item) {
+                    return $item->slider->bagPrice() * $item->quantity;
+                });
+
+                DB::beginTransaction();
+
                 $order = new UserPurchase();
                 $order->user_id = $user->id;
-                $order->total = $request->total;
+                $order->total = (float) $request->total + $offersTotal;
                
-                $order->total_after_coupon = $request->total_after_coupon;
+                $order->total_after_coupon = $request->total_after_coupon === null ? null
+                    : (float) $request->total_after_coupon + $offersTotal;
                 $order->service = $request->service;
                 $order->coupon_id = $coupon->id ?? null;
                 $order->user_address_id = $request->user_address_id;
@@ -726,7 +753,7 @@ class ApiController extends Controller
 
                 
 
-                foreach ($request->items as $item) {
+                foreach ($request->input('items', []) as $item) {
                     $details = new UserPurchaseDetail();
                     $details->product_id = $item['product_id'];
                     $details->user_purchase_id = $order->id;
@@ -762,6 +789,22 @@ class ApiController extends Controller
                         ->update(['type' => 2]); // 2 = تم طلبها
                 }
 
+                foreach ($this->offerOrderLines($cartOffers) as $line) {
+                    UserPurchaseDetail::create([
+                        'user_purchase_id' => $order->id,
+                        'slider_id' => $line['slider_id'],
+                        'product_id' => $line['product']->id,
+                        'category_id' => $line['product']->category_id,
+                        'supplier_id' => $line['product']->supplier_id,
+                        'quantity' => $line['quantity'],
+                        'price' => $line['price'],
+                        'transefer' => $order->status == 0 ? 'pending' : 'created',
+                    ]);
+                }
+                if ($cartOffers->isNotEmpty()) {
+                    CartOffer::whereIn('id', $cartOffers->pluck('id'))->delete();
+                }
+
                 // حفظ الكوبون للمستخدم (لو موجود)
                 if ($coupon) {
                     UserCoupon::create([
@@ -769,6 +812,8 @@ class ApiController extends Controller
                         'coupon_id' => $coupon->id,
                     ]);
                 }
+
+                DB::commit();
 
                 return response()->json([
                     'status' => 200,
@@ -787,9 +832,12 @@ class ApiController extends Controller
                 'data' => [],
             ]);
         } catch (\Exception $e) {
+            DB::rollBack();
+            report($e);
+
             return response()->json([
                 'status' => 500,
-                'message' => 'حدث خطأ أثناء إضافة الطلب: ' . $e->getMessage(),
+                'message' => 'حدث خطأ أثناء إضافة الطلب',
                 'data' => [],
             ]);
         }
