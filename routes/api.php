@@ -51,16 +51,15 @@ Route::get('reviews', 'ApiController@reviews');
 Route::get('expert_reviews', 'ApiController@expert_reviews');
 Route::get('notifications', 'ApiController@notifications');
 
-// Offers as one bag or wishlist item
-Route::middleware('auth:api')->group(function () {
-    Route::get('offer_cart', 'ApiOfferController@cart');
-    Route::post('add_offer_to_cart', 'ApiOfferController@addToCart');
-    Route::post('remove_offer_from_cart/{id}', 'ApiOfferController@removeFromCart');
-    Route::get('my_favorite_offers', 'ApiOfferController@favorites');
-    Route::post('toggle_favorite_offer/{id}', 'ApiOfferController@toggleFavorite');
-});
-
 Route::post('delete_account/{id}', 'ApiController@delete_account');
+
+// Offers: timer, bag and favorite
+Route::get('offer/{id}', 'ApiController@offer')->whereNumber('id');
+Route::post('offer/{id}/add_to_cart', 'ApiController@addOfferToCart')->whereNumber('id');
+Route::post('offer/{id}/remove_from_cart', 'ApiController@removeOfferFromCart')->whereNumber('id');
+Route::post('offer/{id}/favorite', 'ApiController@toggleFavoriteOffer')->whereNumber('id');
+Route::get('offer_cart', 'ApiController@offerCart');
+Route::get('offer_favorites', 'ApiController@offerFavorites');
 
 Route::prefix('v-admin')->group(function () {
     

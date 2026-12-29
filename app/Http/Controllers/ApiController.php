@@ -14,7 +14,6 @@ use App\Models\Supplier;
 use App\Models\Color;
 use App\Models\ProductColor;
 use App\Models\Slider;
-use App\Models\CartOffer;
 use Illuminate\Support\Facades\DB;
 use App\Models\UserPurchase;
 use App\Models\UserPurchaseDetail;
@@ -33,6 +32,8 @@ use App\Models\Governorate;
 use App\Models\About;
 use App\Models\Term;
 use App\Models\Notification;
+use App\Models\CartOffer;
+use App\Models\FavoriteOffer;
 class ApiController extends Controller
 {
     use Concerns\OfferOrderLines;
@@ -1151,6 +1152,147 @@ class ApiController extends Controller
                 'message' => 'success',
                 'data' => [],
         ]);
+    }
+
+    // One offer with what the app needs for its countdown
+    public function offer($id)
+    {
+        $slider = Slider::hasShopTables() ? Slider::with('products')->find($id) : null;
+
+        if (!$slider) {
+            return $this->offerNotFound();
+        }
+
+        return $this->success($this->offerData($slider) + [
+            'desc_ar' => $slider->desc_ar,
+            'desc_en' => $slider->desc_en,
+            // Only public product fields: the supplier's price stays private
+            'products' => $slider->products->map(function ($product) {
+                return [
+                    'id' => $product->id,
+                    'name_ar' => $product->name_ar,
+                    'name_en' => $product->name_en,
+                    'price' => $product->price,
+                    'image' => $product->clean_image_link_1,
+                ];
+            })->values(),
+        ]);
+    }
+
+    // A whole offer goes in the bag as one item; calling again adds one more
+    public function addOfferToCart($id)
+    {
+        if (!auth('api')->check()) {
+            return $this->unauthorized();
+        }
+
+        $slider = Slider::hasShopTables() ? Slider::with('products')->find($id) : null;
+
+        if (!$slider) {
+            return $this->offerNotFound();
+        }
+
+        if (!$slider->isAvailable()) {
+            return response()->json(['message' => 'This offer has ended', 'status' => 400, 'data' => []]);
+        }
+
+        $item = CartOffer::firstOrNew(['user_id' => auth('api')->id(), 'slider_id' => $slider->id]);
+        $item->quantity = min(99, $item->exists ? $item->quantity + 1 : 1);
+        $item->save();
+
+        return $this->success(['slider_id' => $slider->id, 'quantity' => $item->quantity]);
+    }
+
+    public function removeOfferFromCart($id)
+    {
+        if (!auth('api')->check()) {
+            return $this->unauthorized();
+        }
+
+        if (Slider::hasShopTables()) {
+            CartOffer::where('user_id', auth('api')->id())->where('slider_id', $id)->delete();
+        }
+
+        return $this->success([]);
+    }
+
+    public function offerCart()
+    {
+        if (!auth('api')->check()) {
+            return $this->unauthorized();
+        }
+
+        return $this->success($this->userOffers(CartOffer::class)->map(function ($item) {
+            // id is the bag row, which create_order takes in `offers`
+            return $this->offerData($item->slider) + ['id' => $item->id, 'quantity' => (int) $item->quantity];
+        })->values());
+    }
+
+    // data is true when the offer is now a favorite, false when it was removed
+    public function toggleFavoriteOffer($id)
+    {
+        if (!auth('api')->check()) {
+            return $this->unauthorized();
+        }
+
+        $slider = Slider::hasShopTables() ? Slider::find($id) : null;
+
+        if (!$slider) {
+            return $this->offerNotFound();
+        }
+
+        $favorite = FavoriteOffer::where('user_id', auth('api')->id())->where('slider_id', $slider->id)->first();
+        $favorite ? $favorite->delete() : FavoriteOffer::create(['user_id' => auth('api')->id(), 'slider_id' => $slider->id]);
+
+        return $this->success(!$favorite);
+    }
+
+    public function offerFavorites()
+    {
+        if (!auth('api')->check()) {
+            return $this->unauthorized();
+        }
+
+        return $this->success($this->userOffers(FavoriteOffer::class)->map(function ($item) {
+            return $this->offerData($item->slider);
+        })->values());
+    }
+
+    // The signed-in user's bagged or saved offers. Deleted offers are left out.
+    private function userOffers($model)
+    {
+        if (!Slider::hasShopTables()) {
+            return collect();
+        }
+
+        return $model::with('slider.products')->has('slider')->where('user_id', auth('api')->id())->latest()->get();
+    }
+
+    private function offerData(Slider $slider)
+    {
+        return [
+            'slider_id' => $slider->id,
+            'name_ar' => $slider->name_ar,
+            'name_en' => $slider->name_en,
+            'image' => $slider->image_url,
+            'price' => $slider->bagPrice(),
+            'old_price' => $slider->discount ? (float) $slider->discount : null,
+            'available' => $slider->isAvailable(),
+            // Count down from seconds_left, so a wrong clock on the phone does not matter
+            'expire_date' => optional($slider->expire_date)->toIso8601String(),
+            'server_time' => now()->toIso8601String(),
+            'seconds_left' => $slider->expire_date ? max(0, now()->diffInSeconds($slider->expire_date, false)) : null,
+        ];
+    }
+
+    private function success($data)
+    {
+        return response()->json(['message' => 'success', 'status' => 200, 'data' => $data]);
+    }
+
+    private function offerNotFound()
+    {
+        return response()->json(['message' => 'Offer not found', 'status' => 404, 'data' => []]);
     }
 
     private function unauthorized()
