@@ -26,10 +26,10 @@
             <div>
                 <section class="box">
                     <div class="box__title">
-                        <h3><i class="fas fa-location-dot"></i> Delivery address</h3>
+                        <h3><b class="co-num">1</b> Delivery address</h3>
                         <button type="button" class="btn btn--outline btn--sm" id="toggle-address" aria-expanded="false"><i class="fas fa-plus"></i> New address</button>
                     </div>
-                    <div class="choices" id="addresses-list"><p>Loading addresses…</p></div>
+                    <div class="choices co-addresses" id="addresses-list"><p>Loading addresses…</p></div>
 
                     <form class="address-form" id="address-form" hidden>
                         <div class="form__grid">
@@ -74,7 +74,7 @@
                 </section>
 
                 <section class="box">
-                    <div class="box__title"><h3><i class="fas fa-wallet"></i> Payment method</h3></div>
+                    <div class="box__title"><h3><b class="co-num">2</b> Payment method</h3></div>
                     <div class="choices">
                         <label class="choice">
                             <i class="fas fa-money-bill-wave"></i>
@@ -90,20 +90,33 @@
                 </section>
             </div>
 
-            <aside class="box order-box">
-                <div class="box__title"><h3>Your order</h3></div>
+            <aside class="box order-box co-summary">
+                <div class="box__title">
+                    <h3>Order summary</h3>
+                    <span class="co-count" id="checkout-count"></span>
+                </div>
                 <div class="mini-list" id="checkout-items"></div>
+
                 <div class="coupon">
                     <input id="coupon-code" class="form__input" placeholder="Coupon code" aria-label="Coupon code">
                     <button type="button" class="btn btn--outline btn--sm" id="apply-coupon">Apply</button>
                 </div>
                 <small id="coupon-msg" role="status"></small>
-                <div class="summary__row"><span>Subtotal</span><span id="checkout-subtotal"></span></div>
-                <div class="summary__row" id="discount-row" hidden><span>Discount</span><span id="checkout-discount"></span></div>
-                <div class="summary__row" id="shipping-row" hidden><span>Delivery</span><span id="checkout-shipping"></span></div>
-                <div class="summary__row" id="days-row" hidden><span>Delivery time</span><span id="checkout-days"></span></div>
-                <div class="summary__row summary__row--total"><span>Total</span><span id="checkout-total"></span></div>
-                <button type="button" class="btn btn--primary btn--block" data-place-order style="margin-top: 1.25rem;" disabled>Place order</button>
+
+                <div class="co-rows">
+                    <div class="summary__row"><span>Subtotal</span><span id="checkout-subtotal"></span></div>
+                    <div class="summary__row co-rows__discount" id="discount-row" hidden><span>Discount</span><span id="checkout-discount"></span></div>
+                    <div class="summary__row" id="shipping-row" hidden><span>Delivery</span><span id="checkout-shipping"></span></div>
+                </div>
+                <div class="summary__row summary__row--total co-total"><span>Total</span><span id="checkout-total"></span></div>
+
+                <div class="co-eta" id="days-row" hidden>
+                    <i class="fas fa-truck-fast"></i>
+                    <div><small>Estimated delivery</small><strong id="checkout-days"></strong></div>
+                </div>
+
+                <button type="button" class="btn btn--primary btn--block" data-place-order disabled>Place order</button>
+                <p class="co-note" id="checkout-note" hidden></p>
             </aside>
         </div>
 
@@ -136,7 +149,7 @@
     let productsSubtotal = 0;
     let subtotal = 0;
     // Delivery cost of each saved address. The server works it out again when the order is placed.
-    const chargesDelivery = @json(\App\Models\UserPurchase::hasShipping());
+    const chargesDelivery = @json(\App\Models\UserPurchase::ensureShipping());
     let shippingByAddress = {};
     let daysByAddress = {};
 
@@ -164,6 +177,10 @@
         $('checkout-shipping').textContent = !selected ? 'Choose an address' : (shipping ? VV.money(shipping) : 'Free');
         const days = selected ? daysByAddress[selected.value] || '' : '';
         $('days-row').hidden = !days;
+        // Cash is collected on delivery, so say how much to have ready
+        const cash = document.querySelector('input[name="status"]:checked').value === '0';
+        $('checkout-note').hidden = !cash || !selected || !subtotal;
+        $('checkout-note').textContent = 'You pay ' + VV.money(subtotal - discount + shipping) + ' in cash when your order arrives.';
         $('checkout-days').textContent = days;
         $('checkout-total').textContent = $('mobile-total').textContent = VV.money(subtotal - discount + shipping);
     }
@@ -179,6 +196,8 @@
             window.location.href = VV.urls.cart;
             return;
         }
+        const pieces = lines.reduce((sum, item) => sum + Number(item.quantity), 0);
+        $('checkout-count').textContent = pieces + (pieces === 1 ? ' item' : ' items');
         productsSubtotal = cartItems.reduce((sum, item) => sum + item.quantity * item.price, 0);
         subtotal = lines.reduce((sum, item) => sum + item.quantity * item.price, 0);
         $('checkout-items').innerHTML = lines.map((item) => `
@@ -199,21 +218,25 @@
         shippingByAddress = chargesDelivery
             ? Object.fromEntries(addresses.map((a) => [a.id, Number(a.city && a.city.shipping_price) || 0]))
             : {};
-        $('addresses-list').innerHTML = addresses.length ? addresses.map((a, index) => `
-            <label class="choice">
+        $('addresses-list').innerHTML = addresses.length ? addresses.map((a, index) => {
+            const price = Number(a.city && a.city.shipping_price) || 0;
+            const time = deliveryTime(a.city);
+            return `
+            <label class="choice co-address">
                 <i class="fas fa-house"></i>
-                <div>
+                <div class="co-address__body">
                     <strong>${VV.escape((a.city && a.city.name_en) || a.city_name || 'Shipping address')}</strong>
-                    <span>${VV.escape(a.address)}, Building ${VV.escape(a.building_no)}, Floor ${VV.escape(a.floor_no)}, Flat ${VV.escape(a.flat_no)}</span>
-                    <span>${VV.escape(a.phone || '')}</span>
-                    <span>${[
-                        chargesDelivery ? 'Delivery: ' + (Number(a.city && a.city.shipping_price) ? VV.money(a.city.shipping_price) : 'Free') : '',
-                        deliveryTime(a.city) ? 'Arrives in ' + VV.escape(deliveryTime(a.city)) : ''
-                    ].filter(Boolean).join(' · ')}</span>
+                    <span dir="auto">${VV.escape(a.address)}</span>
+                    <span>Building ${VV.escape(a.building_no)} · Floor ${VV.escape(a.floor_no)} · Flat ${VV.escape(a.flat_no)}</span>
+                    ${a.phone ? `<span><i class="fas fa-phone"></i> ${VV.escape(a.phone)}</span>` : ''}
+                    <span class="co-tags">
+                        ${chargesDelivery ? `<span class="co-tag co-tag--price">${price ? 'Delivery ' + VV.money(price) : 'Free delivery'}</span>` : ''}
+                        ${time ? `<span class="co-tag"><i class="far fa-clock"></i> ${VV.escape(time)}</span>` : ''}
+                    </span>
                 </div>
                 <input type="radio" name="address_id" value="${VV.escape(a.id)}" ${(selectId ? a.id == selectId : index === 0) ? 'checked' : ''}>
-            </label>
-        `).join('') : '';
+            </label>`;
+        }).join('') : '';
         // With no saved address, show the form straight away
         if (!addresses.length) showForm(true);
         updateTotals();
@@ -225,6 +248,7 @@
     }
 
     $('addresses-list').addEventListener('change', updateTotals);
+    document.querySelectorAll('input[name="status"]').forEach((input) => input.addEventListener('change', updateTotals));
 
     $('toggle-address').addEventListener('click', () => showForm(form.hidden));
 

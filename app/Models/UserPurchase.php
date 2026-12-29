@@ -20,6 +20,25 @@ class UserPurchase extends Model
         return \Illuminate\Support\Facades\Schema::hasColumn('user_purchases', 'shipping_price');
     }
 
+    // Adds the delivery column when the "Update database" button has not been pressed, so checkout can
+    // charge delivery. The same change as the add_shipping_to_orders migration; safe to run again.
+    public static function ensureShipping()
+    {
+        if (static::hasShipping()) {
+            return true;
+        }
+
+        try {
+            \Illuminate\Support\Facades\Schema::table('user_purchases', function ($table) {
+                $table->decimal('shipping_price', 10, 2)->default(0);
+            });
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
+        return static::hasShipping();
+    }
+
     public function user()
     {
         return $this->belongsTo(User::class,'user_id');
