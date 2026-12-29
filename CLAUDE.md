@@ -93,13 +93,12 @@ These are deliberately stricter than parts of the existing code.
 ## Known issues (not fixed; ask before changing)
 
 - Plain-text passwords are saved in `test` (website, API, password reset, supplier).
-- `ApiController@delete_account` and `@delete_address` accept any ID with no ownership check; so does `HomeController@removeCartItem`.
 - `create_order` (website and API) takes total, item prices and order status from the request.
 - `HomeController@coupons` uses `Carbon` without importing it; `payment()` uses `Order` without importing it.
 - Some schema used by the code (for example extra `products` columns) has no migration in the repo.
 - Checkout "Visa / Mastercard" creates the order without charging the card.
 - The website applies a flat 10% for any valid coupon, whatever the coupon says.
-- City `shipping_price` is not added to the checkout total.
+- City `shipping_price` is added by the website checkout only (stored in `user_purchases.shipping_price`, not part of `total`). The mobile API does not add it.
 - Livewire components (books, courses, packages) look like leftovers from another project.
 
 ## Running and checking

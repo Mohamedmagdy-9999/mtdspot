@@ -648,6 +648,16 @@ class HomeController extends Controller
                 $couponApplies = $coupon && $coupon->end_date >= now()
                     && !UserCoupon::where('user_id', $user->id)->where('coupon_id', $coupon->id)->exists();
 
+                // Delivery is priced here from the city of the customer's own address
+                $address = UserAddress::with('city')->where('user_id', $user->id)->find($request->user_address_id);
+                if (!$address) {
+                    return response()->json([
+                        'status' => 400,
+                        'message' => 'Please choose a delivery address',
+                        'data' => [],
+                    ]);
+                }
+
                 DB::beginTransaction();
 
 
@@ -659,7 +669,10 @@ class HomeController extends Controller
                     : (float) $request->total_after_coupon + round($offersTotal * ($couponApplies ? 0.9 : 1), 2);
                 $order->service = $request->service;
                 $order->coupon_id = $coupon->id ?? null;
-                $order->user_address_id = $request->user_address_id;
+                $order->user_address_id = $address->id;
+                if (UserPurchase::hasShipping()) {
+                    $order->shipping_price = (float) optional($address->city)->shipping_price;
+                }
                 $order->status = $request->status;
                
                 $order->payment_referrence = $request->payment_referrence;
@@ -887,7 +900,13 @@ class HomeController extends Controller
     // إزالة عنصر من السلة
     public function removeCartItem($id)
     {
-        $item = CartItem::find($id);
+        // Only an open item in the signed-in user's own cart
+        $item = CartItem::where('id', $id)
+            ->where('type', 0)
+            ->whereHas('cart', function ($query) {
+                $query->where('user_id', auth()->id());
+            })
+            ->first();
         if($item){
             $item->delete();
             return response()->json(['status'=>200,'message'=>'تم حذف المنتج']);
@@ -915,7 +934,7 @@ class HomeController extends Controller
 
     public function user_address()
     {
-        $addresses = UserAddress::where('user_id', auth()->id())
+        $addresses = UserAddress::with('city')->where('user_id', auth()->id())
             ->orderBy('created_at', 'desc')
             ->get();
 

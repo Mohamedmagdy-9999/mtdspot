@@ -177,7 +177,10 @@ class SupplierController extends Controller
 
     public function delivered(Request $request,$id)
     {
-        $order = UserPurchaseDetail::findOrFail($id);
+        // Only this supplier's own item, and only once the order has been sent to them
+        $order = UserPurchaseDetail::where('supplier_id', auth('supplier')->id())
+            ->where('transefer', 'created')
+            ->findOrFail($id);
         $order->update([
             'transefer' => 'delivered',
         ]);

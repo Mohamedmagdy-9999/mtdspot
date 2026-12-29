@@ -12,6 +12,14 @@ class UserPurchase extends Model
 
      protected $appends = ['delivery_date'];
 
+    // Kept out of the mobile API responses, which keep their shape
+    protected $hidden = ['shipping_price'];
+
+    public static function hasShipping()
+    {
+        return \Illuminate\Support\Facades\Schema::hasColumn('user_purchases', 'shipping_price');
+    }
+
     public function user()
     {
         return $this->belongsTo(User::class,'user_id');

@@ -566,29 +566,28 @@ class ApiController extends Controller
 
     public function delete_address($id)
     {
-        try {
-            $address = UserAddress::findOrFail($id);
-            $address->delete();
+        if (!auth('api')->check()) {
+            return $this->unauthorized();
+        }
 
-            return response()->json([
-                'status' => 200,
-                'message' => 'تم حذف العنوان بنجاح',
-                'data' => [],
-            ]);
+        // Only the signed-in user's own address
+        $address = UserAddress::where('user_id', auth('api')->id())->find($id);
 
-        } catch (ModelNotFoundException $e) {
+        if (!$address) {
             return response()->json([
                 'status' => 404,
                 'message' => 'العنوان غير موجود',
                 'data' => [],
             ]);
-        } catch (\Exception $e) {
-            return response()->json([
-                'status' => 500,
-                'message' => 'حدث خطأ أثناء الحذف: ' . $e->getMessage(),
-                'data' => [],
-            ]);
         }
+
+        $address->delete();
+
+        return response()->json([
+            'status' => 200,
+            'message' => 'تم حذف العنوان بنجاح',
+            'data' => [],
+        ]);
     }
 
 
@@ -1011,28 +1010,30 @@ class ApiController extends Controller
 
     public function order_history_details($id)
     {
-        try {
-            $user = auth('api')->user();
+        if (!auth('api')->check()) {
+            return $this->unauthorized();
+        }
 
-            // جلب الطلب مع التفاصيل والمنتجات
-            $order = UserPurchase::with(['details.product', 'address'])
-                ->findOrFail($id);
+        // Only the signed-in user's own order
+        $order = UserPurchase::with(['details.product', 'address'])
+            ->where('user_id', auth('api')->id())
+            ->find($id);
 
-            $order->makeVisible('address');
-
+        if (!$order) {
             return response()->json([
-                'status' => 200,
-                'message' => 'تم جلب سجل الطلبات بنجاح',
-                'data' => $order,
-            ]);
-
-        } catch (\Exception $e) {
-            return response()->json([
-                'status' => 500,
-                'message' => 'حدث خطأ أثناء جلب سجل الطلبات: ' . $e->getMessage(),
+                'status' => 404,
+                'message' => 'الطلب غير موجود',
                 'data' => [],
             ]);
         }
+
+        $order->makeVisible('address');
+
+        return response()->json([
+            'status' => 200,
+            'message' => 'تم جلب سجل الطلبات بنجاح',
+            'data' => $order,
+        ]);
     }
 
 
@@ -1079,7 +1080,21 @@ class ApiController extends Controller
 
     public function delete_account($id)
     {
-        $user = User::findOrFail($id);
+        $user = auth('api')->user();
+
+        if (!$user) {
+            return $this->unauthorized();
+        }
+
+        // Users can only delete their own account
+        if ((int) $id !== (int) $user->id) {
+            return response()->json([
+                'status' => 403,
+                'message' => 'Forbidden',
+                'data' => [],
+            ], 403);
+        }
+
         $user->update([
             'status' => 1,
         ]);
@@ -1088,6 +1103,15 @@ class ApiController extends Controller
                 'message' => 'success',
                 'data' => [],
         ]);
+    }
+
+    private function unauthorized()
+    {
+        return response()->json([
+            'message' => 'Unauthorized',
+            'status' => 401,
+            'data' => [],
+        ], 401);
     }
 
     public function reviews()

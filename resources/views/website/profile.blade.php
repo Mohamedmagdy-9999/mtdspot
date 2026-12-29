@@ -95,7 +95,7 @@
                                     <h3>Order {{ $order->order_code ?? '#' . $order->id }}</h3>
                                     <small>{{ optional($order->created_at)->format('d M Y, h:i A') }}</small>
                                 </div>
-                                <div class="card__price">{{ number_format((float) ($order->total_after_coupon ?? $order->total), 2) }} EGP</div>
+                                <div class="card__price">{{ number_format((float) ($order->total_after_coupon ?? $order->total) + (float) $order->shipping_price, 2) }} EGP</div>
                             </div>
 
                             @if($order->order_status)

@@ -100,6 +100,7 @@
                 <small id="coupon-msg" role="status"></small>
                 <div class="summary__row"><span>Subtotal</span><span id="checkout-subtotal"></span></div>
                 <div class="summary__row" id="discount-row" hidden><span>Discount</span><span id="checkout-discount"></span></div>
+                <div class="summary__row" id="shipping-row" hidden><span>Delivery</span><span id="checkout-shipping"></span></div>
                 <div class="summary__row summary__row--total"><span>Total</span><span id="checkout-total"></span></div>
                 <button type="button" class="btn btn--primary btn--block" data-place-order style="margin-top: 1.25rem;" disabled>Place order</button>
             </aside>
@@ -133,6 +134,9 @@
     let cartOffers = [];
     let productsSubtotal = 0;
     let subtotal = 0;
+    // Delivery cost of each saved address. The server works it out again when the order is placed.
+    const chargesDelivery = @json(\App\Models\UserPurchase::hasShipping());
+    let shippingByAddress = {};
     let discount = 0;
     let appliedCoupon = null;
 
@@ -145,7 +149,11 @@
         $('checkout-subtotal').textContent = VV.money(subtotal);
         $('discount-row').hidden = discount === 0;
         $('checkout-discount').textContent = '−' + VV.money(discount);
-        $('checkout-total').textContent = $('mobile-total').textContent = VV.money(subtotal - discount);
+        const selected = document.querySelector('input[name="address_id"]:checked');
+        const shipping = selected ? shippingByAddress[selected.value] || 0 : 0;
+        $('shipping-row').hidden = !chargesDelivery || !selected;
+        $('checkout-shipping').textContent = shipping ? VV.money(shipping) : 'Free';
+        $('checkout-total').textContent = $('mobile-total').textContent = VV.money(subtotal - discount + shipping);
     }
 
     async function loadItems() {
@@ -175,6 +183,9 @@
     async function loadAddresses(selectId) {
         const data = await VV.request(@json(route('user.addresses')));
         const addresses = data.data || [];
+        shippingByAddress = chargesDelivery
+            ? Object.fromEntries(addresses.map((a) => [a.id, Number(a.city && a.city.shipping_price) || 0]))
+            : {};
         $('addresses-list').innerHTML = addresses.length ? addresses.map((a, index) => `
             <label class="choice">
                 <i class="fas fa-house"></i>
@@ -188,12 +199,15 @@
         `).join('') : '';
         // With no saved address, show the form straight away
         if (!addresses.length) showForm(true);
+        updateTotals();
     }
 
     function showForm(show) {
         form.hidden = !show;
         $('toggle-address').setAttribute('aria-expanded', show);
     }
+
+    $('addresses-list').addEventListener('change', updateTotals);
 
     $('toggle-address').addEventListener('click', () => showForm(form.hidden));
 

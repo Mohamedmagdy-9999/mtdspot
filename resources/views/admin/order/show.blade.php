@@ -18,6 +18,8 @@
     $total = (float) $order->total;
     $afterCoupon = (float) $order->total_after_coupon;
     $toPay = $afterCoupon > 0 ? $afterCoupon : $total;
+    $shipping = (float) $order->shipping_price;
+    $due = $toPay + $shipping;
     $customer = $order->user;
     $address = $order->address;
     $delivered = $order->details->where('transefer', 'delivered');
@@ -122,7 +124,10 @@
             @if($total - $toPay > 0.005)
                 <div><dt>{{ trans('main.coupon_discount') }}</dt><dd dir="ltr">−{{ number_format($total - $toPay, 2) }}</dd></div>
             @endif
-            <div><dt>{{ trans('main.total_to_pay') }}</dt><dd dir="ltr">{{ number_format($toPay, 2) }}</dd></div>
+            @if($shipping > 0)
+                <div><dt>{{ trans('main.delivery_cost') }}</dt><dd dir="ltr">{{ number_format($shipping, 2) }}</dd></div>
+            @endif
+            <div><dt>{{ trans('main.total_to_pay') }}</dt><dd dir="ltr">{{ number_format($due, 2) }}</dd></div>
         </dl>
 
         @if($canEdit)
@@ -236,7 +241,7 @@
             <dl class="vv-rows">
                 <div><dt>{{ trans('main.payment_method') }}</dt><dd>{{ $order->status == 1 ? trans('main.visa') : trans('main.cash') }}</dd></div>
                 <div><dt>{{ trans('main.coupon') }}</dt><dd>{{ $order->coupon->code ?? '-' }}</dd></div>
-                <div class="vv-rows__total"><dt>{{ trans('main.total_to_pay') }}</dt><dd dir="ltr">{{ number_format($toPay, 2) }}</dd></div>
+                <div class="vv-rows__total"><dt>{{ trans('main.total_to_pay') }}</dt><dd dir="ltr">{{ number_format($due, 2) }}</dd></div>
             </dl>
         </div>
     </aside>

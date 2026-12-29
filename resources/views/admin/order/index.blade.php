@@ -39,7 +39,7 @@
                                 <div><b>{{ $order->user->name ?? '-' }} {{ $order->user->last_name ?? '' }}</b><small dir="ltr">{{ $order->user->phone ?? '' }}</small></div>
                             </div>
                         </td>
-                        <td class="fw-bold" data-order="{{ (float) ($order->total_after_coupon ?: $order->total) }}" dir="ltr">{{ number_format((float) ($order->total_after_coupon ?: $order->total), 2) }}</td>
+                        <td class="fw-bold" data-order="{{ (float) ($order->total_after_coupon ?: $order->total) + (float) $order->shipping_price }}" dir="ltr">{{ number_format((float) ($order->total_after_coupon ?: $order->total) + (float) $order->shipping_price, 2) }}</td>
                         <td>{{ $order->status == 1 ? trans('main.visa') : trans('main.cash') }}</td>
                         <td>@include('admin.partials.order-status', ['status' => $order->order_status])</td>
                         <td>{{ $order->coupon->code ?? '-' }}</td>
