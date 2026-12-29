@@ -71,7 +71,7 @@
     <link href="{{ asset('admin/assets/plugins/datatable/css/dataTables.bootstrap5.css') }}" rel="stylesheet">
     <link href="{{ asset('admin/assets/plugins/datatable/css/buttons.bootstrap5.min.css') }}" rel="stylesheet">
     <link href="{{ asset('admin/assets/plugins/datatable/responsive.bootstrap5.min.css') }}" rel="stylesheet">
-    <link href="{{ asset('admin/vv/admin.css') }}?v=13" rel="stylesheet">
+    <link href="{{ asset('admin/vv/admin.css') }}?v=14" rel="stylesheet">
     @livewireStyles
     @stack('styles')
 

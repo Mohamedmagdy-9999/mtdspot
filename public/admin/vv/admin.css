@@ -460,7 +460,7 @@ html[dir="rtl"] .vv-back i { transform: scaleX(-1); }
 .vv-kpi__track i { display: block; height: 100%; border-radius: 3px; }
 .vv-kpi--good i { background: #2f855a; }
 .vv-kpi--bad i { background: #c0262d; }
-.vv-note { margin: 12px 0 0; font-size: 12px; color: var(--vv-muted); }
+.vv-side .vv-note { margin: 12px 0 0; font-size: 12px; color: var(--vv-muted); }
 .vv-address { display: flex; gap: 12px; margin-bottom: 14px; overflow-wrap: anywhere; }
 .vv-address > i { margin-top: 3px; font-size: 20px; color: var(--vv-primary); }
 .vv-address p { margin: 2px 0 0; }
@@ -474,9 +474,10 @@ html[dir="rtl"] .vv-back i { transform: scaleX(-1); }
 .vv-rows > .vv-rows__total { border-bottom: 0; }
 .vv-rows__total dd { font-size: 18px; color: var(--vv-primary); }
 @media print {
-    .vv-kpi__track, .vv-kpi__track i { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    /* Customer figures are for staff on screen, never on the printed order */
+    .vv-side .vv-kpis, .vv-side .vv-note { display: none !important; }
+    .vv-side .vv-customer { margin-bottom: 0; }
     .vv-detail { display: block; }
     .vv-side { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 16px; gap: 12px; }
     .vv-side > .vv-card { break-inside: avoid; }
-    .vv-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
