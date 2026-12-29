@@ -61,6 +61,10 @@ Route::post('offer/{id}/favorite', 'ApiController@toggleFavoriteOffer')->whereNu
 Route::get('offer_cart', 'ApiController@offerCart');
 Route::get('offer_favorites', 'ApiController@offerFavorites');
 
+// Chat with the store (same conversation as the website chat)
+Route::get('chat/messages', 'ApiController@chatMessages');
+Route::post('chat/messages', 'ApiController@sendChatMessage')->middleware('throttle:15,1');
+
 Route::prefix('v-admin')->group(function () {
     
    

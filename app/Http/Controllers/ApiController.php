@@ -34,6 +34,8 @@ use App\Models\Term;
 use App\Models\Notification;
 use App\Models\CartOffer;
 use App\Models\FavoriteOffer;
+use App\Models\SupportChat;
+use App\Models\SupportMessage;
 class ApiController extends Controller
 {
     use Concerns\OfferOrderLines;
@@ -1293,6 +1295,74 @@ class ApiController extends Controller
     private function offerNotFound()
     {
         return response()->json(['message' => 'Offer not found', 'status' => 404, 'data' => []]);
+    }
+
+    // Chat with the store. The website chat reads the same conversation.
+    public function chatMessages(Request $request)
+    {
+        if (!auth('api')->check()) {
+            return $this->unauthorized();
+        }
+        if (!SupportChat::ready()) {
+            return $this->chatUnavailable();
+        }
+
+        $chat = SupportChat::where('user_id', auth('api')->id())->first();
+        $messages = $chat
+            ? $chat->messages()->latest('id')->take(100)->get()->reverse()->values()
+            : collect();
+
+        // "peek" only counts new replies; opening the page marks them as read
+        if ($chat && $chat->user_unread && !$request->boolean('peek')) {
+            $chat->timestamps = false;
+            $chat->update(['user_unread' => 0]);
+        }
+
+        return $this->success([
+            'unread'   => $chat ? (int) $chat->user_unread : 0,
+            'messages' => $messages->map(function ($message) {
+                return [
+                    'id'         => $message->id,
+                    'from_admin' => (bool) $message->from_admin,
+                    'body'       => $message->body,
+                    'image'      => $message->image_url,
+                    'time'       => optional($message->created_at)->format('d M, h:i A'),
+                ];
+            }),
+        ]);
+    }
+
+    public function sendChatMessage(Request $request)
+    {
+        if (!auth('api')->check()) {
+            return $this->unauthorized();
+        }
+        if (!SupportChat::ready()) {
+            return $this->chatUnavailable();
+        }
+
+        $request->validate([
+            'body'  => 'required_without:image|nullable|string|max:2000',
+            'image' => SupportMessage::IMAGE_RULES,
+        ], [
+            'body.required_without' => 'Write a message or choose a picture.',
+            'image.max'             => 'The picture must be smaller than 1 MB.',
+        ]);
+
+        $chat = SupportChat::firstOrCreate(['user_id' => auth('api')->id()]);
+        $chat->messages()->create([
+            'body'  => $request->input('body'),
+            'image' => $request->file('image') ? SupportMessage::storeImage($request->file('image')) : null,
+        ]);
+        $chat->admin_unread++;
+        $chat->save();
+
+        return $this->success(null);
+    }
+
+    private function chatUnavailable()
+    {
+        return response()->json(['message' => 'Chat is not available', 'status' => 404, 'data' => null], 404);
     }
 
     private function unauthorized()
